@@ -1,0 +1,36 @@
+// 物理倒地：13 個質點 + 距離約束(Verlet)，再換算回骨架
+import * as T from 'three';
+import {clamp,rand} from './util.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),N=['pel','neck','head','shL','shR','elL','elR','haL','haR','hiL','hiR','knL','knR','ftL','ftR'];
+const SRC={pel:'hips',neck:'neck',shL:'uaL',shR:'uaR',elL:'faL',elR:'faR',haL:'haL',haR:'haR',hiL:'thL',hiR:'thR',knL:'shL',knR:'shR',ftL:'ftL',ftR:'ftR'};
+const RAD={pel:.1,neck:.07,head:.1,shL:.085,shR:.085,elL:.048,elR:.048,haL:.042,haR:.042,hiL:.1,hiR:.1,knL:.062,knR:.062,ftL:.05,ftR:.05};
+// 剛性：[a,b,長度(綁定姿勢),強度]
+const J={pel:[0,.94,0],neck:[0,1.46,-.01],head:[0,1.655,.0],shL:[.185,1.41,0],shR:[-.185,1.41,0],hiL:[.092,.92,0],hiR:[-.092,.92,0]};const D=(a,b)=>Math.hypot(J[a][0]-J[b][0],J[a][1]-J[b][1],J[a][2]-J[b][2]);
+const STR=[['pel','hiL',1],['pel','hiR',1],['hiL','hiR',1],['neck','shL',1],['neck','shR',1],['shL','shR',1],['pel','neck',1],['shL','hiL',.55],['shR','hiR',.55],['shL','hiR',.55],['shR','hiL',.55],['shL','pel',.8],['shR','pel',.8],['neck','head',1],['head','shL',.35],['head','shR',.35]].map(([a,b,k])=>[a,b,D(a,b),k]).concat([['shL','elL',.2804,1],['shR','elR',.2804,1],['elL','haL',.25,1],['elR','haR',.25,1],['hiL','knL',.42,1],['hiR','knR',.42,1],['knL','ftL',.41,1],['knR','ftR',.41,1]]);
+// 最短距離：避免關節過度折疊或互相穿過
+const MIN=[['shL','haL',.2],['shR','haR',.2],['hiL','ftL',.36],['hiR','ftR',.36],['head','pel',.5],['knL','knR',.13],['ftL','ftR',.12],['elL','pel',.2],['elR','pel',.2],['haL','pel',.17],['haR','pel',.17],['haL','neck',.16],['haR','neck',.16],['haL','head',.15],['haR','head',.15],['knL','neck',.42],['knR','neck',.42],['elL','hiL',.16],['elR','hiR',.16]];
+const q1=new T.Quaternion(),m4=new T.Matrix4(),X=V(),Y=V(),Z=V(),A=V(),B=V();
+export class Ragdoll{
+ constructor(act,dir,o={}){this.a=act;this.s=act.sc;const W=act.G.world;act.root.updateMatrixWorld(true);this.p={};this.o={};for(const n of N){this.p[n]=n=='head'?act.b.head.localToWorld(V(0,.1,0)):act.b[SRC[n]].getWorldPosition(V());}
+  const st=Math.min(6,o.stag||1),dt=1/60;for(const n of N){const h=clamp((this.p[n].y-act.pos.y)/(1.6*this.s)),v=V(act.vel.x*.8,0,act.vel.z*.8);const k=(o.head?(n=='head'?3.6:n=='neck'?2:h*.8):(.35+h*1.25))*(.75+st*.62)*(o.boom?1.5:1);v.addScaledVector(dir,k);v.y+=o.boom?2.6+rand(1.4):h*.35*Math.min(st,2);v.x+=rand(-.35,.35);v.z+=rand(-.35,.35);if(n.startsWith('kn'))v.addScaledVector(this.fw(V()),.9);this.o[n]=this.p[n].clone().addScaledVector(v,-dt)}
+  // 膝蓋先軟，不會直挺挺倒下
+  const P0=this.p;this.ton=[['shL','haL'],['shR','haR'],['hiL','ftL'],['hiR','ftR'],['pel','knL'],['pel','knR'],['neck','elL'],['neck','elR'],['knL','neck'],['knR','neck']].map(([a,b])=>[a,b,P0[a].distanceTo(P0[b])]);this.t=0;this.acc=0;this.still=0;this.tw=[rand(-1,1),rand(-1,1)];act.root.position.set(0,0,0);act.root.rotation.set(0,0,0);act.fall.position.set(0,0,0);act.fall.quaternion.identity();this.f0=this.fw(V()).clone();this.pose()}
+ fw(o){X.copy(this.p.shL||V()).sub(this.p.shR||V());Y.copy(this.p.neck).sub(this.p.pel);return o.crossVectors(X,Y).normalize()}// x(左) × y(上) = z(前)
+ step(dt){const P=this.p,O=this.o,W=this.a.G.world,s=this.s,g=-9.8*dt*dt,dr=Math.pow(.985,dt*60);for(const n of N){const p=P[n],o=O[n],vx=(p.x-o.x)*dr,vy=(p.y-o.y)*dr,vz=(p.z-o.z)*dr;o.copy(p);p.x+=vx;p.y+=vy+g;p.z+=vz}
+  const F=this.fw(A).clone();for(let it=0;it<7;it++){for(const[a,b,L,k]of STR){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1e-6,f=(d-L*s)/d*.5*k;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;q.x-=dx*f;q.y-=dy*f;q.z-=dz*f}
+   // 肌肉還沒完全鬆掉：頭半秒慢慢癱軟
+   const tk=.34*Math.exp(-this.t*5);if(tk>.012)for(const[a,b,L]of this.ton){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1e-6,f=(d-L)/d*.5*tk;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;q.x-=dx*f;q.y-=dy*f;q.z-=dz*f}
+   for(const[a,b,L]of MIN){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1e-6;if(d>=L*s)continue;const f=(d-L*s)/d*.5;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;q.x-=dx*f;q.y-=dy*f;q.z-=dz*f}
+   // 膝只能往前彎、肘只能往後彎
+   for(const[r,m,e,sg]of[['hiL','knL','ftL',1],['hiR','knR','ftR',1],['shL','elL','haL',-1],['shR','elR','haR',-1]]){const c=((P[m].x-(P[r].x+P[e].x)*.5)*F.x+(P[m].y-(P[r].y+P[e].y)*.5)*F.y+(P[m].z-(P[r].z+P[e].z)*.5)*F.z)*sg;if(c<.012){const f=(.012-c)*.45*sg;P[m].addScaledVector(F,f);P[e].addScaledVector(F,-f*.6)}}
+   for(const n of N){const p=P[n],r=RAD[n]*s,h=W.ground(p.x,p.z,this.gy+.5);if(h>-50&&p.y<h+r){const o=O[n];p.y=h+r;const fr=n[0]=='f'||n[0]=='h'?.32:.45;o.x+=(p.x-o.x)*fr;o.z+=(p.z-o.z)*fr;if(o.y<p.y-.002&&it==0&&this.t<1.4&&(o.y-p.y)<-.022&&!this.snd&&(n=='pel'||n=='neck'||n=='head')){this.snd=1;this.a.G.audio.play('fall',{p});this.a.G.fx.dust(p,V(0,.5,0),5)}o.y=Math.max(o.y,p.y-.001)}}
+   if(it==3)for(const n of['pel','neck','head','knL','knR','haL','haR','ftL','ftR']){const p=P[n],px=p.x,pz=p.z;this.wall(p,RAD[n]*s)}}}
+ wall(p,r){for(const b of this.a.G.world.boxes){if(!b.on||(b.see&&b.tag)||b.y1<p.y-.03||b.y0>p.y+r)continue;const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d)}else{const a=p.x-b.x0,c=b.x1-p.x,e=p.z-b.z0,f=b.z1-p.z,m=Math.min(a,c,e,f);if(m===a)p.x=b.x0-r;else if(m===c)p.x=b.x1+r;else if(m===e)p.z=b.z0-r;else p.z=b.z1+r}}}
+ update(dt){this.t+=dt;this.gy=this.a.pos.y;if(this.rest)return;this.acc=Math.min(.05,this.acc+dt);while(this.acc>1/60){this.acc-=1/60;this.step(1/60)}let m=0;for(const n of N)m=Math.max(m,this.p[n].distanceToSquared(this.o[n]));this.still=m<2.6e-6?this.still+dt:0;if((this.still>.5&&this.t>1)||this.t>6)this.rest=true;this.a.pos.x=this.p.pel.x;this.a.pos.z=this.p.pel.z;this.pose()}
+ basis(x,y,q){Y.copy(y).normalize();Z.crossVectors(x,Y).normalize();X.crossVectors(Y,Z);return q.setFromRotationMatrix(m4.makeBasis(X,Y,Z))}
+ pose(){const P=this.p,b=this.a.b,s=this.s,Q={};const set=(n,par,q)=>{Q[n]=q.clone();b[n].quaternion.copy(par?Q[par].clone().invert().multiply(q):q)};
+  b.hips.position.set(P.pel.x/s,P.pel.y/s,P.pel.z/s);const hx=V().subVectors(P.hiL,P.hiR),sx=V().subVectors(P.shL,P.shR),up=V().subVectors(P.neck,P.pel);const qh=this.basis(hx,up,new T.Quaternion()),qc=this.basis(sx,up,new T.Quaternion());set('hips',null,qh);set('spine','hips',qh.clone().slerp(qc,.5));set('chest','spine',qc);
+  const hu=V().subVectors(P.head,P.neck);const qn=this.basis(sx,hu.clone().lerp(up.clone().normalize().multiplyScalar(hu.length()),.45),new T.Quaternion());set('neck','chest',qn);const qd=this.basis(sx,hu,new T.Quaternion()).multiply(q1.setFromAxisAngle(V(0,1,0),this.tw[0]*.75*Math.min(1,this.t*2.5)));set('head','neck',qd);
+  const limb=(n,par,a,c,side)=>{const y=V().subVectors(P[a],P[c]);const px=V(1,0,0).applyQuaternion(Q[par]);if(Math.abs(px.dot(y.clone().normalize()))>.94)px.copy(V(0,0,1).applyQuaternion(Q[par])).cross(y).negate();set(n,par,this.basis(px,y,new T.Quaternion()))};
+  for(const S of['L','R']){limb('ua'+S,'chest','sh'+S,'el'+S);limb('fa'+S,'ua'+S,'el'+S,'ha'+S);set('ha'+S,'fa'+S,Q['fa'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),-.22)));limb('th'+S,'hips','hi'+S,'kn'+S);limb('sh'+S,'th'+S,'kn'+S,'ft'+S);set('ft'+S,'sh'+S,Q['sh'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),.62)))}}
+}

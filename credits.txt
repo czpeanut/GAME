@@ -1,0 +1,6 @@
+# 素材來源
+- 地表材質、道具、武器掃描、天空：Poly Haven（CC0 公眾領域）https://polyhaven.com
+- 音效：OpenGameArt 之 CC0 收錄；槍聲為 The Free Firearm Sound Library（CC0）；腳步為 Fantozzi's Footsteps（CC0）
+- 字型：Noto Sans CJK TC、Noto Serif CJK TC（SIL Open Font License 1.1）
+- 引擎：three.js r170（MIT）
+- 人物、關卡、貨輪、車輛、招牌：本作自製；招牌店名皆為虛構
