@@ -60,6 +60,7 @@ export const WEAPON={
  molotov(m){m.cyl('glass','#5a3a14',0,0,0,.034,.15,'y',.034).cyl('glass','#5a3a14',0,.1,0,.03,.05,'y',.013).cyl('glass','#5a3a14',0,.15,0,.013,.06,'y').box('cloth','#c9beab',0,.2,0,.02,.06,.012,.2).box('cloth','#d8cfa8',0,0,.0,.05,.06,.069)},
  bang(m){m.cyl('dark','#30343a',0,0,0,.02,.1,'y').box('steel',ST,.014,.06,0,.006,.05,.012,0,0,-.2).cyl('steel',ST,0,.058,0,.01,.02,'y')},
 };
+WEAPON.cleaver=WEAPON.machete;
 const wcache={};
 export function weaponGroup(k){const sc=scanWeapon(k);if(sc)return sc;const m=new MB();WEAPON[k](m);return m.build()}
 // 敵人手上的武器：單一網格
