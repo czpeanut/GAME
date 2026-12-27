@@ -32,9 +32,9 @@ export class World{
    .replace('#include <map_fragment>',`#include <map_fragment>
     {vec3 N=normalize(vWN);gUp=clamp(N.y,0.,1.);vec2 au=(vWP.xz-uAOr.xy)/uAOr.zw;gOpen=vWP.y>3.2?1.:texture2D(uAO,au+N.xz*.9/uAOr.zw).g;
     vec4 a=texture2D(uNz,vWP.xz*.031+vWP.y*.013),b=texture2D(uNz,vWP.xz*.17+vWP.y*vec2(.11,.07));float side=1.-abs(N.y);
-    `+(mode==1?`diffuseColor.rgb=min(diffuseColor.rgb,vec3(.86))*mix(.74,1.26,a.r)*mix(.86,1.14,b.g);
-    vec2 sv=vec2(dot(vWP.xz,vec2(N.z,-N.x)),vWP.y);float st=texture2D(uNz,vec2(sv.x*.42,sv.y*.022)).b*side;diffuseColor.rgb*=1.-uGr*.5*smoothstep(.52,.86,st)*side;
-    float ft=side*smoothstep(1.1*(.35+b.r),0.,vWP.y)*step(-.3,vWP.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.36,.31,.26),ft*.75*uGr);`:`diffuseColor.rgb*=mix(.84,1.1,a.r);`)+`
+    `+(mode==1?`diffuseColor.rgb=min(diffuseColor.rgb,vec3(.86))*mix(.86,1.14,a.r)*mix(.93,1.07,b.g);
+    vec2 sv=vec2(dot(vWP.xz,vec2(N.z,-N.x)),vWP.y);float st=texture2D(uNz,vec2(sv.x*.42,sv.y*.022)).b*side;diffuseColor.rgb*=1.-uGr*.42*smoothstep(.62,.9,st)*side;
+    float ft=side*smoothstep(1.1*(.35+b.r),0.,vWP.y)*step(-.3,vWP.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.36,.31,.26),ft*.6*uGr);`:`diffuseColor.rgb*=mix(.84,1.1,a.r);`)+`
     gDmp=uWet*gOpen*mix(.55,1.,gUp);gPud=0.;`+(mode==1?`gPud=uWet*gOpen*step(.9,N.y)*smoothstep(.47,.56,a.g*.6+b.r*.4);`:'')+`
     diffuseColor.rgb*=1.-.48*gDmp-.2*gPud;}`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
@@ -49,7 +49,7 @@ export class World{
     #ifdef USE_ROUGHNESSMAP
     wao*=mix(.35,1.,texture2D(roughnessMap,vRoughnessMapUv).r);
     #endif
-    `:'')+`float ind=mix(.74,1.,gOpen);reflectedLight.indirectDiffuse*=wao*wao*ind;reflectedLight.directDiffuse*=mix(.45,1.,wao);reflectedLight.directSpecular*=mix(.4,1.,wao);reflectedLight.indirectSpecular*=wao*mix(.35,1.,gOpen)*(1.+gPud*1.4);`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=1.-clamp(max(gPud,gDmp*gUp*.26),0.,.98);')}}
+    `:'')+`float ind=mix(.74,1.,gOpen);if(giO.w>.5){wao=mix(1.,wao,.42);ind=1.;}reflectedLight.indirectDiffuse*=wao*wao*ind;reflectedLight.directDiffuse*=mix(.45,1.,wao);reflectedLight.directSpecular*=mix(.4,1.,wao);reflectedLight.indirectSpecular*=wao*mix(.35,1.,gOpen)*(1.+gPud*1.4);`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=1.-clamp(max(gPud,gDmp*gUp*.26),0.,.98);')}}
  B(m){return this.buf[m]||(this.buf[m]={p:[],n:[],u:[],c:[],i:[]})}
  // 箱體：x,z 為中心，y 為底
  box(x,y,z,w,h,d,mat='concrete',o={}){const b=this.B(mat),s=1/(o.uv||metresOf(mat=='carp'?'paint':this.alias[mat]||mat,this.G.q.tex)),c=o.c||[1,1,1],hw=w/2,hd=d/2,ry=o.ry||0,cs=Math.cos(ry),sn=Math.sin(ry),jit=o.j??.06,k=1+(this.rnd()-.5)*jit*2;

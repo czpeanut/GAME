@@ -50,12 +50,13 @@ export class Post{
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
    void main(){vec2 c=u-.5;float r=length(c*vec2(asp,1.))/length(vec2(asp,1.)*.5);vec2 q=u;float ca=(.0012+hurt*.009+white*.01)*r;vec3 s=vec3(texture2D(t,q+c*ca).r,texture2D(t,q).g,texture2D(t,q-c*ca).b);
+    if(blur<.05){vec2 e=.75/vec2(textureSize(t,0));vec3 av=(min(texture2D(t,q+vec2(e.x,e.y)).rgb,4.)+min(texture2D(t,q+vec2(-e.x,e.y)).rgb,4.)+min(texture2D(t,q+vec2(e.x,-e.y)).rgb,4.)+min(texture2D(t,q-e).rgb,4.))*.25;s=max(s+clamp((s-av)*.22,-.08,.08),0.);}
     vec3 B0=texture2D(b0,q).rgb,B1=texture2D(b1,q).rgb,B2=texture2D(b2,q).rgb;if(blur>.01)s=mix(s,mix(s,B2+s*.5,.6),blur);s+=B0*.35+B1*.4+B2*.5;s*=ex*tint;
     float L=dot(s,vec3(.3,.59,.11));s=mix(vec3(L),s,sat*(1.-low*.75));
     if(nv>.01){float g=L*9.+.02;g=g/(1.+g*.75);vec3 k=vec3(.12,1.,.42)*g*1.05;k*=.88+.12*sin(u.y*900.);k*=smoothstep(1.05,.62,r*1.05);s=mix(s,k,nv);}
-    s=aces(s*1.05);s=pow(s,vec3(1./2.2));
-    float vg=smoothstep(1.25,.28,r);s*=mix(.32,1.,vg);
-    float gr=h(u*vec2(917.,613.)+fract(tm)*7.)-.5;s+=gr*(.034+nv*.13)*(1.-.4*L);
+    s=aces(s*1.05);s=pow(s,vec3(1./2.2));{float y=dot(s,vec3(.3,.59,.11));s=mix(s,s*s*(3.-2.*s),.28);s+=(s-y)*.06*(1.-abs(y*2.-1.));}
+    float vg=smoothstep(1.25,.28,r);s*=mix(.62,1.,vg);
+    float gr=h(u*vec2(917.,613.)+fract(tm)*7.)-.5;s+=gr*(.012+nv*.13)*(1.-.4*L);
     float pul=.6+.4*sin(tm*6.);s=mix(s,vec3(.32,.0,.0),clamp(hurt*smoothstep(.25,1.1,r)*1.1+low*pul*smoothstep(.55,1.15,r)*.55,0.,.9));
     if(mask>.01){vec2 m=c*vec2(asp/1.25,1.);float a=min(asp,1.6);m=c*vec2(asp/a*1.0,1.12);float e=length(max(abs(m*vec2(1.,1.))-vec2(.30,.2),0.));float ed=smoothstep(.13,.235,e+abs(c.x)*abs(c.y)*.12);vec3 rb=vec3(.018,.019,.018)*(1.+n(u*240.)*.5);float fg=smoothstep(.02,.2,e)*(.35+fog*.9)*n(u*5.+tm*.05);vec3 w=s*(1.-.06)+vec3(.4,.43,.42)*fg*.22;float sc=smoothstep(.985,1.,n(vec2(u.x*3.,u.y*90.)+u.x*40.))*.1;w+=sc;if(crack>.01){float a1=abs(n(u*7.)-.5);w+=smoothstep(.012,.0,a1)*crack*.35*smoothstep(.0,.3,length(c-vec2(.22,-.12))<.3?1.:0.);}w=mix(w,rb,ed);s=mix(s,w,mask);}
     s=mix(s,vec3(1.),white);s*=1.-fade;gl_FragColor=vec4(s,1.);}`,depthTest:false})}

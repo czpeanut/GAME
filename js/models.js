@@ -78,7 +78,20 @@ export function makeChar(o){if(!atlas){atlas=charAtlas(LOWQ);atlas._keep=true}bo
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
 export function look(kind){const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
- thug:()=>{const g=M(),C=pick([['#2f3440','#e0533d','#23262d'],['#e8e2d4','#2f6f86','#2b3444'],['#8f2f38','#f0d9a8','#22252c'],['#3b6b62','#f2b13c','#2a2c30'],['#4d4a78','#e87a5a','#24262e'],['#d99a3a','#3a3f4a','#33405a'],['#5c6470','#c9f04a','#1f2127']]);return{body:pick(['tee_jeans','tank_shorts','tee_shorts','tee_shorts','jacket','tank_shorts']),head:pick(['m_short','m_fringe','m_fringe','m_slick','m_buzz']),face:pick([0,6,0,6,2]),eye:pick([0,1,0]),gear:g,skin:pick(SK),tattoo:Math.random()<.6,shirt:C[0],acc:C[1],pants:C[2],shoes:pick(['#f0ede6','#2a2d33','#c8463a']),sole:'#e9e7e0',strap:pick(['#2f6ad0','#2f6ad0','#d8483e']),hair:pick(['#1a1416','#2b1c18','#8a5a32','#c9a46a','#5e2a30','#4a5262']),hat:pick(['#e9e4d8','#c23a32','#2f5f9a','#26282e','#e0a83a']),hatR:.28,mask:pick(['#23262c','#cfd8da','#c23a32'])}},
+ thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
+  const A=[
+   {body:'tee_jeans',head:'m_buzz',gear:['half','gaiter'],shirt:'#ea6a1e',acc:'#e9f23c',pants:'#3a4660',hat:'#f4c51c',mask:'#d8d4c4',shoes:'#6b4a2c',tattoo:false},// 工地工人：黃安全帽、螢光衣
+   {body:'tank_shorts',head:'m_short',gear:[],shirt:'#efece2',acc:'#c9c4b4',pants:'#2c3f66',shoes:'#2f6ad0',tattoo:true,face:2},// 白吊嘎、藍白拖
+   {body:'jacket',head:'m_buzz',gear:['half','mask'],shirt:'#12a08c',acc:'#f3f1e8',pants:'#23262d',hat:'#0f8c7a',mask:'#cfd8da',shoes:'#e9e6de',tattoo:false},// 外送員
+   {body:'tee_shorts',head:'m_slick',gear:[],shirt:'#c4202a',acc:'#f5cf3a',pants:'#1d1e22',shoes:'#f0ede6',tattoo:true,hair:'#c9a46a'},// 廟會陣頭
+   {body:'tee_jeans',head:'m_buzz',gear:['cap'],shirt:'#5f8f3e',acc:'#ece3c4',pants:'#4c4636',hat:'#3f7a34',shoes:'#2b2723',tattoo:false,face:6},// 檳榔攤、果菜行
+   {body:'tee_shorts',head:'m_fringe',gear:[],shirt:'#2457b8',acc:'#f4f2ea',pants:'#2457b8',shoes:'#f0ede6',tattoo:false,hair:'#1a1416'},// 籃球衣少年
+   {body:'jacket',head:'m_buzz',gear:['cap','mask'],shirt:'#26282e',acc:'#d8dade',pants:'#3a3d45',hat:'#1b1c20',mask:'#23262c',shoes:'#c8463a',tattoo:false},// 黑外套
+   {body:'tank_shorts',head:'m_buzz',gear:[],shirt:'#23252b',acc:'#e0533d',pants:'#8a3a34',shoes:'#2a2d33',tattoo:true,face:2},// 刺青黑背心
+   {body:'tee_jeans',head:'m_short',gear:['mask'],shirt:'#e9a7b4',acc:'#ffffff',pants:'#5d6f8c',mask:'#f0f4f4',shoes:'#e9e6de',tattoo:false},// 早餐店粉紅T
+   {body:'jacket',head:'m_slick',gear:[],shirt:'#7a4aa0',acc:'#f0c84a',pants:'#1f2127',shoes:'#f0ede6',tattoo:true,hair:'#8a5a32'},// 紫色運動外套
+   {body:'tee_shorts',head:'m_buzz',gear:['half'],shirt:'#d9d2bf',acc:'#b23a2e',pants:'#6a5b43',hat:'#c23a32',shoes:'#2f6ad0',tattoo:false,face:6}];
+  const k=(cacheL.thug||[]).length;return{eye:pick([0,1,0]),face:pick([0,6,0,2]),skin:SK[k%4],sole:'#e9e7e0',strap:'#2f6ad0',hair:pick(['#1a1416','#2b1c18','#4a3022']),hatR:.28,...Object.fromEntries(Object.entries(A[k%A.length]).map(([q,v])=>{if(!/shirt|acc|pants|hat|mask/.test(q))return[q,v];const c=new T.Color(v),h={};c.getHSL(h);c.setHSL(h.h,h.s*.74,h.l*.86);return[q,'#'+c.getHexString()]}))}},
  brute:()=>({body:'brute',head:'m_bald',face:2,skin:pick(SK),tattoo:true,shirt:pick(['#23262c','#8f2f38']),pants:'#2f343d',shoes:'#1f2024',bulk:1.3,scale:1.08}),
  gunner:()=>({body:'jacket',head:'m_slick',face:2,skin:pick(SK),shirt:'#a62f2c',acc:'#e8c25a',pants:'#1f2229',shoes:'#23201f',hair:'#1a1416',bulk:1.05}),
  deserter:()=>({body:'soldier',head:pick(['m_short','m_buzz','m_fringe']),face:pick([0,4,6]),gear:pick([['helmet'],['helmet'],['helmet','gaiter'],['cap']]),skin:pick(SK),camo:'camA',hatCamo:1,vest:'#59623f',pouch:'#4a5234',glove:'#2b2e28',hat:'#5a643f',mask:'#343a2b',shoes:'#3a2f26'}),
