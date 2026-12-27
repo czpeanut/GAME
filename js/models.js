@@ -80,7 +80,8 @@ export function makeChar(o){if(o.real&&real(o.real)){const bones=BONES.map(n=>{c
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
 let rk=0;
-export function look(kind){if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
+const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1']},ak={};
+export function look(kind){if(ARMY[kind]){const R=ARMY[kind].filter(k=>real(k));if(R.length){const i=ak[kind]=(ak[kind]||0)+1;return{real:R[i%R.length],scale:kind=='plaH'?1.07:.99+Math.random()*.04}}}if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
  thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
   const A=[
    {body:'tee_jeans',head:'m_buzz',gear:['half','gaiter'],shirt:'#ea6a1e',acc:'#e9f23c',pants:'#3a4660',hat:'#f4c51c',mask:'#d8d4c4',shoes:'#6b4a2c',tattoo:false},// 工地工人：黃安全帽、螢光衣
