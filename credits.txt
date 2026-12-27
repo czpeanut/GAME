@@ -4,3 +4,8 @@
 - 字型：Noto Sans CJK TC、Noto Serif CJK TC（SIL Open Font License 1.1）
 - 引擎：three.js r170（MIT）
 - 人物、關卡、貨輪、車輛、招牌：本作自製；招牌店名皆為虛構
+
+NVIDIA SimReady Assets (data/p) - CC BY 4.0
+https://huggingface.co/datasets/nvidia/simready-assets
+https://creativecommons.org/licenses/by/4.0/
+Changes: simplified, re-unwrapped, converted, recoloured and rescaled.
