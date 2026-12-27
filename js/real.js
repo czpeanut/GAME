@@ -1,0 +1,20 @@
+// 寫實人物：MakeHuman CC0 基底，造型依設計圖重新製作（見 credits.txt）
+import * as T from 'three';
+import {getBin} from './util.js';
+import {RIM} from './assets.js';
+const D={};let LIST=[];
+export const realList=()=>LIST;
+export const real=k=>D[k];
+// 每章帶四到五種造型
+const SET=[['m1','m2','m4','m6','b1'],['m2','m7','m5','m8','b1'],['m1','m3','m6','m8','b1'],['m4','m5'],['m1','m2','m3','m4','b1'],['m3'],['m2','m5']];
+const mat=(d)=>{const m=new T.MeshStandardMaterial({map:d.map,normalMap:d.nrm,normalScale:new T.Vector2(.8,.8),alphaTest:.5,roughness:1,metalness:1,envMapIntensity:1.1});m._shared=true;m.side=T.DoubleSide;m.shadowSide=T.DoubleSide;m.onBeforeCompile=s=>{s.uniforms.uRim=RIM.uRim;s.uniforms.uFill=RIM.uFill;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 rm;varying vec2 vRM;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRM=rm;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vRM;uniform vec3 uRim;uniform float uFill;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=vRM.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=vRM.y;')
+  .replace('#include <opaque_fragment>','vec3 vd=normalize(vViewPosition);float fr=1.-clamp(dot(normal,vd),0.,1.);float rk=smoothstep(.62,.96,fr)*(.35+.65*clamp(normal.y*.6+.55,0.,1.));outgoingLight+=uRim*rk*(.12+diffuseColor.rgb*.8);outgoingLight+=diffuseColor.rgb*uFill*(.62+.38*normal.y)*mix(vec3(1.),uRim*3.,.35);\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'real';return m};
+async function one(k,low){if(D[k])return D[k];const B=await getBin(`h/${k}.json`),L=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L))),o=4+L;
+ const tx=async(r,srgb,max)=>{let b=await createImageBitmap(new Blob([new Uint8Array(B,o+r[0],r[1])],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});if(b.width>max){const c=await createImageBitmap(b,{resizeWidth:max,resizeHeight:max,resizeQuality:'high'});b.close();b=c}const t=new T.Texture(b);t.flipY=false;t.anisotropy=low?2:8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;t._keep=true;return t};
+ const[map,nrm]=await Promise.all([tx(H.tex,1,low?1024:2048),tx(H.nrm,0,low?512:1024)]);
+ const G=H.lod.map(l=>{const g=new T.BufferGeometry(),P=new Uint16Array(B,o+l.p,l.nv*4),v=new Float32Array(l.nv*3);for(let i=0;i<l.nv;i++)for(let c=0;c<3;c++)v[i*3+c]=l.lo[c]+P[i*4+c]/65535*(l.hi[c]-l.lo[c]);const at=(n,A,s,q)=>g.setAttribute(n,new T.BufferAttribute(A,s,q));at('position',v,3,false);const N=new Int8Array(B,o+l.n,l.nv*4),n=new Int8Array(l.nv*3);for(let i=0;i<l.nv;i++)for(let c=0;c<3;c++)n[i*3+c]=N[i*4+c];at('normal',n,3,true);at('uv',new Uint16Array(B,o+l.u,l.nv*2),2,true);at('skinIndex',new Uint8Array(B,o+l.j,l.nv*4),4,false);at('skinWeight',new Uint8Array(B,o+l.w,l.nv*4),4,true);at('rm',new Uint8Array(B,o+l.r,l.nv*2),2,true);g.setIndex(new T.BufferAttribute(new Uint16Array(B,o+l.i,l.ni),1));g._sharedGeo=true;return g});
+ const d={map,nrm,G,low,bind:H.bind.map(a=>new T.Matrix4().fromArray(a))};d.mat=mat(d);return D[k]=d}
+export async function loadReal(lv,low){const S=SET[lv]||[];const keep=new Set(S);for(const k in D)if(!keep.has(k)){const d=D[k];d.map.dispose();d.nrm.dispose();d.G.forEach(g=>g.dispose());d.mat.dispose();delete D[k]}await Promise.all(S.map(k=>one(k,low).catch(e=>console.warn('人物 '+k,e.message))));LIST=S.filter(k=>D[k]&&k!='b1')}
+export function bindReal(k,bones){const d=D[k],e=new T.SkinnedMesh(d.low?d.G[1]:d.G[0],d.mat);e._sharedGeo=true;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.add(bones[0]);e.bind(new T.Skeleton(bones,d.bind.map(m=>m.clone())),new T.Matrix4());
+ if(!d.low){const c=new T.Vector3();e.onBeforeRender=(r,s,cam)=>{const q=c.setFromMatrixPosition(e.matrixWorld).distanceTo(cam.position)>13?1:0;e.userData.want=q};e.userData.lod=()=>{const g=d.G[e.userData.want||0];if(e.geometry!==g)e.geometry=g}}return e}

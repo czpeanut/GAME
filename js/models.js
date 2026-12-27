@@ -5,6 +5,7 @@ import {charAtlas,compose,charPatch,TH} from './assets.js';
 import {rng,clamp,lerp,rand,pick} from './util.js';
 import {upgrade,carMesh} from './props.js';
 import {zhiReady,bindZhi,ZBP} from './zhi.js';
+import {real,realList,bindReal} from './real.js';
 import {weapon as scanWeapon,pin,GAIN} from './scan.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const hex=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
@@ -71,14 +72,15 @@ const BI=Object.fromEntries(BONES.map((b,i)=>[b,i]));
 const BP0={hips:[null,0,.94,0],spine:['hips',0,1.07,0],chest:['spine',0,1.24,0],neck:['chest',0,1.47,-.01],head:['neck',0,1.55,.005],uaL:['chest',.185,1.41,0],faL:['uaL',.2,1.13,0],haL:['faL',.2,.88,0],uaR:['chest',-.185,1.41,0],faR:['uaR',-.2,1.13,0],haR:['faR',-.2,.88,0],thL:['hips',.092,.92,0],shL:['thL',.098,.5,0],ftL:['shL',.1,.09,0],thR:['hips',-.092,.92,0],shR:['thR',-.098,.5,0],ftR:['shR',-.1,.09,0]};
 let bodyMat;
 export const setLow=v=>LOWQ=v;let LOWQ=false;
-export function makeChar(o){if(!atlas){atlas=charAtlas(LOWQ);atlas._keep=true}bodyMat=bodyMat||Object.assign(charPatch(new T.MeshStandardMaterial({map:atlas,vertexColors:true,roughness:1,metalness:0})),{_shared:true});
+export function makeChar(o){if(o.real&&real(o.real)){const bones=BONES.map(n=>{const b=new T.Bone();b.name=n;return b});BONES.forEach((n,i)=>{const p=BP0[n],q=p[0]?BP0[p[0]]:[0,0,0,0];bones[i].position.set(p[1]-(p[0]?q[1]:0),p[2]-(p[0]?q[2]:0),p[3]-(p[0]?q[3]:0));bones[i].rotation.order='YXZ';if(p[0])bones[BI[p[0]]].add(bones[i])});const mesh=bindReal(o.real,bones),root=new T.Group();root.add(mesh);root.scale.setScalar(o.scale||1);return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo:null}}if(!atlas){atlas=charAtlas(LOWQ);atlas._keep=true}bodyMat=bodyMat||Object.assign(charPatch(new T.MeshStandardMaterial({map:atlas,vertexColors:true,roughness:1,metalness:0})),{_shared:true});
  const Z=o.body=='zhi'&&zhiReady(),BP=Z?{...BP0,...ZBP}:BP0,geo=Z?null:o._geo||(o._geo=compose(o)),bones=BONES.map(n=>{const b=new T.Bone();b.name=n;return b});BONES.forEach((n,i)=>{const p=BP[n],q=p[0]?BP[p[0]]:[0,0,0,0];bones[i].position.set(p[1]-(p[0]?q[1]:0),p[2]-(p[0]?q[2]:0),p[3]-(p[0]?q[3]:0));bones[i].rotation.order='YXZ';if(p[0])bones[BI[p[0]]].add(bones[i])});
  if(Z){const mesh=bindZhi(bones,BONES,n=>BP[n].slice(1)),root=new T.Group();root.add(mesh);root.scale.setScalar(o.scale||1);return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo:null}}
  // 模型以手臂外張的姿勢雕塑，綁定時擺成同樣姿勢
  bones[BI.uaL].rotation.z=TH();bones[BI.uaR].rotation.z=-TH();const mesh=new T.SkinnedMesh(geo,bodyMat),root=new T.Group();mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));bones[BI.uaL].rotation.z=bones[BI.uaR].rotation.z=0;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);const s=o.scale||1;root.scale.set(s,s,s);if(o.child)bones[4].scale.setScalar(1.4);
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
-export function look(kind){const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
+let rk=0;
+export function look(kind){if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
  thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
   const A=[
    {body:'tee_jeans',head:'m_buzz',gear:['half','gaiter'],shirt:'#ea6a1e',acc:'#e9f23c',pants:'#3a4660',hat:'#f4c51c',mask:'#d8d4c4',shoes:'#6b4a2c',tattoo:false},// 工地工人：黃安全帽、螢光衣

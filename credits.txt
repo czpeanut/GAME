@@ -9,3 +9,7 @@ NVIDIA SimReady Assets (data/p) - CC BY 4.0
 https://huggingface.co/datasets/nvidia/simready-assets
 https://creativecommons.org/licenses/by/4.0/
 Changes: simplified, re-unwrapped, converted, recoloured and rescaled.
+
+寫實人物基底（人體、皮膚、衣物裁片）：MakeHuman 專案素材，CC0 1.0
+http://www.makehumancommunity.org
+造型、刺青、印花、髮型、配件與骨架轉換：本作自製
