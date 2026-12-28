@@ -1,0 +1,174 @@
+# AGENTS.md — 焦土台灣：焦土歸途 Multi-Agent 協作與溝通規範
+
+本文件定義多個 AI Agent（與人類開發者）在 `/home/antigravity/czpeanut/GAME` 共同開發 **《焦土台灣：焦土歸途》** 時的模組邊界、介面契約、檔案鎖定規則與交接流程。所有參與開發的 Agent 在修改程式碼前，必須先閱讀本文件與「共用交接看板」。
+
+---
+
+## 1. 專案總覽與技術限制
+
+- **遊戲類型**：繁體中文 3D 第一人稱生存動作射擊遊戲（7 章劇情 + 2 結局）。
+- **視覺風格**：墨線廢土畫風（Ink-Line Wasteland：即時景深輪廓與折線墨線後製、暗部排線、紙質感低飽和配保留紅色、手繪感 UI 邊框）。
+- **技術架構**：
+  - 純原生 **ES Modules**，**無 build step、無 bundler、無外部 npm runtime 相依**。
+  - 3D 引擎：`lib/three.module.min.js`（透過 `index.html` 的 `importmap` 對應 `'three'`）。
+  - 部署目標：GitHub Pages 靜態託管（根目錄有 `.nojekyll`，路徑必須維持相對路徑）。
+  - 測試與自動化鉤子：必須保留 `window.__ok`、`window.__fast`、`window.__q`、`window.__G`、`window.__stop`。
+- **語言規範**：所有使用者可見文字、註解與文件一律使用**繁體中文**；保留與本次任務無關的既有註解。
+
+---
+
+## 2. 模組地圖與所有權矩陣
+
+| 檔案 / 目錄 | 職責 | 主要匯出 / 全域介面 | 關鍵相依 | 風險等級 |
+|---|---|---|---|---|
+| `index.html` | 入口頁面、Canvas、HUD、觸控鈕、過場黑邊與略過鈕、載入畫面 | `#cv`, `#slide`, `#cinebar`, `#skipbtn`, `#hud`, `#card`, `#menu` | `style.css`, `js/main.js` | 高（共享殼層） |
+| `style.css` | 墨線廢土 UI、HUD、字幕、過場黑邊、標題卡動畫 | `.sl`, `.cn`, `.t`, `#cinebar`, `#card`, `#skipbtn` | `font/*.woff2` | 中 |
+| `js/util.js` | 基礎數學、插值、角度差、亂數、Base64 二進位載入 | `clamp`, `lerp`, `damp`, `smooth`, `angDiff`, `rand`, `pick`, `rng`, `easeIn`, `easeOut`, `easeIO`, `getBin` | 無 | 高（全專案共用） |
+| `js/main.js` | 主迴圈、渲染管線、輸入、HUD、存檔、劇情腳本 API、過場播放 | `G`, `G.slides`, `G.card`, `G.say`, `G.frame`, `G.stepOnly` | 幾乎所有 `js/` | 高（總樞紐） |
+| `js/motion.js` | 程式化人物動作、雙足 IK、彈簧慣性、揮擊片段、受擊、起身、雙手槍械/重武 IK | `initMotion`, `animate`, `impulse`, `partOf`, `clip`, `guardPose`, `reactPose`, `beginUp`, `stepUp`, `heavyClip`, `heavyHold`, `gunAim`, `gunCarry`, `gunRecoil` | `three`, `util.js` | 高 |
+| `js/ragdoll.js` | Verlet 物理布娃娃、關節彎折面约束、回寫骨架 | `Ragdoll` | `three`, `util.js` | 中 |
+| `js/actors.js` | `Actor`, `Enemy`, `NPC`, `Drone`, `IFV` AI 與動作狀態機 | `Actor`, `Enemy`, `NPC`, `Drone`, `IFV` | `models.js`, `ragdoll.js`, `motion.js`, `util.js` | 高 |
+| `js/player.js` | 玩家移動、近戰/槍械操作、第一人稱雙手 IK、換彈/投擲/包紮、過場運鏡 | `W`, `CAL`, `Player`, `arcPose` | `models.js`, `assets.js`, `util.js` | 高 |
+| `js/models.js` | 蒙皮人物建構、武器幾何、車輛與大型靜態道具 | `MB`, `wmat`, `WEAPON`, `weaponGroup`, `weaponMesh`, `BONES`, `makeChar`, `look`, `props`, `carGroup`, `ifv`, `drone`, `ferry` | `textures.js`, `assets.js`, `props.js`, `zhi.js`, `real.js`, `scan.js`, `guns.js` | 高 |
+| `js/real.js` | MakeHuman CC0 寫實敵人網格與綁定矩陣載入、LOD 切換 | `loadReal`, `bindReal`, `real`, `realList` | `data/h/*.json`, `assets.js` | 高 |
+| `js/zhi.js` | 李致晴雕塑網格（`ZBP` 骨架）與三視圖材質投影 | `loadZhi`, `bindZhi`, `zhiReady`, `ZBP` | `data/z/*`, `assets.js` | 高 |
+| `js/assets.js` | 程序化人物零件組合、臉部/迷彩/刺青圖集、第一人稱手部模型 | `TH`, `loadAssets`, `compose`, `RIM`, `charPatch`, `roPatch`, `fpHand`, `fpArm`, `fpUpper`, `charAtlas` | `data/models.json` | 中 |
+| `js/slides.js` | 2D 分鏡過場動畫引擎（戰情雷達、動態天氣/光影、轉場文字板） | `SLIDES`, `still`, `renderSlide` | `util.js`, `data/s/*.jpg` | 中 |
+| `js/music.js` | Crysis 3 風格混合管弦＋電子動態自適應配樂引擎（Web Audio API） | `CrysisScore` | 原生 Web Audio API | 低–中 |
+| `js/audio.js` | 音效取樣解碼、空間化混音、環境音、耳鳴、配樂橋接 | `Sound` | `util.js`, `music.js`, `data/sound.json` | 中 |
+| `js/levels.js` | 七章關卡建構、敵人與物品配置、劇情對話與 3D 過場腳本 | `LEVELS`, `FRAGS` | `sr.js`, `models.js`, `world.js`, `ship.js`, `scan.js`, `textures.js` | 高 |
+| `js/world.js` | 關卡網格、碰撞盒、視線/射線查詢、尋路 Flow Field、燈光 | `World`, `sky`, `skyTex`, `coneMat`, `mergeStatic` | `dress.js`, `scan.js`, `gi.js` | 高 |
+| `js/fx.js` | 粒子、血跡貼花、雨/沙/灰燼、SSAO/SSR、墨線與最終後製著色器 | `FX`, `Post` | `textures.js`, `util.js` | 中–高 |
+| `js/gi.js`, `js/far.js`, `js/dress.js`, `js/tw.js`, `js/st.js`, `js/sr.js`, `js/scan.js`, `js/guns.js`, `js/cars.js`, `js/moto.js`, `js/fleet.js`, `js/props.js`, `js/ship.js`, `js/pile.js`, `js/textures.js` | 場景烘焙光線、遠景、台灣街景建築與招牌、載具、掃描道具、槍械外觀、貼圖 | 各模組專責匯出 | `three`, `util.js` | 低–中 |
+| `data/` | 烘焙模型、貼圖、音效與過場插畫（`models.json`, `props.json`, `sound.json`, `gi/`, `h/`, `p/`, `s/`, `t/`, `z/`） | 靜態資產 | — | 高（只讀除非重建管線） |
+
+---
+
+## 3. Agent 角色分工與寫入邊界
+
+| 角色 | 職責 | 可寫檔案 | 只讀參考 |
+|---|---|---|---|
+| **Coordinator / Architect** | 拆解任務、維護介面契約、合併跨模組改動、更新本看板 | `AGENTS.md`, `index.html`, `js/main.js`（介面整合） | 全專案 |
+| **Character & Animation Engineer** | 修復骨架 IK、步伐狀態機、持槍/近戰/受擊/倒地/起身、第一人稱手臂動作 | `js/motion.js`, `js/ragdoll.js`, `js/actors.js`, `js/player.js` | `js/models.js`, `js/real.js`, `js/zhi.js`, `js/assets.js` |
+| **Cinematics & Narrative Director** | 設計 2D 分鏡動畫、章節標題卡、3D 過場運鏡與角色演戲節奏 | `js/slides.js`, `style.css`（過場區塊）, `js/levels.js`（過場/姿勢區塊） | `data/s/*`, `js/main.js`, `js/player.js` |
+| **Audio & Music Composer** | 設計與調整動態配樂、轉場提示音、音效混音與閃避曲線 | `js/music.js`, `js/audio.js` | `js/main.js`, `data/sound.json` |
+| **World & Tech Artist** | 場景結構、台灣街景道具、貼圖材質、墨線後製 Shader 調校 | `js/world.js`, `js/tw.js`, `js/st.js`, `js/fx.js`, `js/cars.js`, `js/moto.js`, `js/guns.js`, `js/far.js`, `js/dress.js` | `data/*` |
+| **QA & Verification Engineer** | 語法檢查、數值骨架驗證、瀏覽器自動化巡檢、回報 Bug | 僅測試腳本（置於 scratch 目錄，不污染 repo） | 全專案 |
+
+---
+
+## 4. 協作溝通與交接協議
+
+### 4.1 任務指派單範本（Task Brief）
+
+任何派發給子 Agent 的任務應包含下列 5 欄：
+
+```markdown
+- **Owner**：（角色名稱）
+- **Allowed Files**：（精確列出可編輯檔案，不得越界）
+- **Interface Contracts**：（本任務需遵守或新增的函式簽章與參數格式）
+- **Do-Not-Touch**：（禁止修改的檔案、既有全域鉤子或素材）
+- **Acceptance Criteria**：（具體可驗證的完成條件與測試指令）
+```
+
+### 4.2 核心跨模組介面契約（Interface Contracts）
+
+#### A. 骨架與動作契約（`js/motion.js` ↔ `js/actors.js` / `js/levels.js`）
+呼叫 `animate(a, dt, S)` 時，`S` 狀態物件欄位定義如下：
+
+| 欄位 | 型別 | 意義 |
+|---|---|---|
+| `st` | `'' \| 'fight' \| 'gun'` | 站姿與骨盆/雙腳張距模式 |
+| `pose` | `(T0, ti) => void` | 上半身（或 `fk:true` 時含雙腿）目標歐拉角覆寫函式 |
+| `hip` / `hr` | `[x,y,z]` | 骨盆位移與旋轉偏移 |
+| `feet` | `[[xL,zL],[xR,zR]]` | 站立腳掌預設偏移（公尺） |
+| `foot` | `[specL\|null, specR\|null]` | 單腳 IK 覆寫：`[tx, ty, tz, weight, pitch]` |
+| `plant` | `boolean` | 強制雙腳踩地不進入循環步態 |
+| `fk` / `fkw` | `boolean / 0..1` | 停用雙腿 IK 並使用 FK 姿勢（倒地/起身過渡用） |
+| `crouch` | `0..1` | 蹲伏權重 |
+| `drop` | `number` | 額外骨盆下沉（公尺） |
+| `k` / `hk` | `number` | 上半身 / 骨盆彈簧剛度 |
+| `look` / `lw` | `{x,y,z} / 0..1` | 視線目標世界座標與權重 |
+| `grip` | `boolean` | 啟用左手 IK 扶槍 / 握柄（**嚴禁無條件設為 `true`**，逃跑、畏縮、踢擊、閒置動作時必須關閉） |
+| `gun` | `{h, d, p?, k?, roll?}` | 右手分析式槍械 IK 目標（角色局部座標 `h` 為握把、`d` 為槍口方向） |
+| `wp` / `wk` | `{h, d, p?, e?, abs?} / number` | 雙手重武器（大鎚/斧）IK 目標 |
+| `still` | `boolean` | 靜止模式（屍體用：關閉呼吸、身體搖晃與隨機轉頭） |
+
+輔助匯出函式：
+- `gunAim(S, wk, elev = 0)`：設定標準側身瞄準骨架與 `S.gun` / `S.grip`。
+- `gunCarry(S, wk)`：設定戰術低姿持槍（Low-Ready）骨架與 `S.gun` / `S.grip`。
+- `gunRecoil(a, k = 1)`：觸發角色槍枝視覺後座力上揚與後退。
+
+#### B. 音樂與音效契約（`js/audio.js` / `js/music.js` ↔ `js/main.js` / `js/levels.js`）
+透過 `G.audio` 操作，呼叫前不需自行判斷 `ctx` 是否存在：
+- `setVol(v)`：主音量（0–1）。
+- `setMusicVol(v)`：獨立背景音樂音量（0–1）。
+- `setMood(mood, opt?)`：切換音樂情緒，支援 `'menu' | 'intro' | 'explore' | 'tension' | 'combat' | 'boss' | 'emotion'`，`opt` 可含 `{chapter, hope, ending}`。
+- `setIntensity(combat, tension, boss)`：每幀傳入交戰度（0–1）、警戒張力（0–1）與 Boss 旗標（boolean），驅動自適應編曲層次。
+- `cue(name)`：觸發單次過場／事件音效，支援 `'card' | 'alert' | 'clear' | 'death'`。
+- `duckMusic(k)`：對話或巨響耳鳴時的音樂閃避（0–1）。
+
+#### C. 過場演出契約（`js/slides.js` / `js/main.js` / `js/player.js` ↔ `js/levels.js`）
+- `G.slides(key)`：播放 `'intro' | 'std' | 'true'` 分鏡過場；自動預載圖片、顯示電影黑邊與略過提示、淡入淡出轉場。支援 `window.__fast`。
+- `G.card(kicker, title, sub)`：顯示章節標題卡並觸發 `G.audio.cue('card')`。支援點擊略過與 `window.__fast`。
+- `G.say(lines, {cine})`：
+  - `cine` 可傳 `true` 或物件 `{look, pos, fov, hold, mood, hope}`。
+  - `pos` 為選填鏡頭世界座標（平滑推鏡）；`fov` 為選填電影焦距（預設 `58`）；`mood` 可臨時切換過場配樂並於結束後自動恢復。
+  - 對話期間自動呼叫 `G.audio.duckMusic(1)`。
+
+### 4.3 檔案鎖定與衝突解決規則
+
+1. **單一寫入者原則**：同一時間禁止兩個 Agent 平行修改同一檔案（特別是 `js/main.js`、`js/levels.js`、`js/actors.js`、`style.css`）。
+2. **向後相容原則**：新增參數一律放在 `opt` 物件或給預設值，禁止移除既有匯出函式或破壞既有呼叫端。
+3. **共享檔變更通知**：任何需要修改 `index.html`、`js/main.js`、`js/util.js` 或 `AGENTS.md` 契約欄位的變動，必須同步告知 Coordinator 並在下方交接看板登記。
+4. **交接紀律**：每輪工作結束前，需附上修改檔案清單、公開 API 異動、以及實測通過的驗證指令結果。
+
+### 4.4 共用交接看板（Shared Handoff Board）
+
+| 任務 / 模組 | Owner | 狀態 | 修改檔案 | API / 契約異動 | 驗證結果 |
+|---|---|---|---|---|---|
+| 建立協作規範文件 | Coordinator | `DONE` | `AGENTS.md` | 定義模組邊界、介面契約、檔案鎖定與交接看板 | 已建立並同步驗證結果 |
+| 角色動作模組修復 | Character & Animation Engineer | `DONE` | `js/motion.js`, `js/ragdoll.js`, `js/actors.js`, `js/player.js`, `js/levels.js` | 新增 `gunAim`, `gunCarry`, `gunRecoil`, `S.still`, `S.gun`, `ensureRest`, `lookT`, `gunMode`, `noGrip` | `node --check` 通過；`BP0` 與 `ZBP` 零 `NaN`、待機屈膝 `9.88°`、五種槍械瞄準軸誤差 `0.00°`、左掌誤差 `0.0000m`、屍體靜止漂移 `4.215e-8 rad`、布娃娃倒地起身通過 |
+| 過場動畫與電影 UI 升級 | Cinematics & Narrative Director | `DONE` | `js/slides.js`, `index.html`, `style.css`, `js/main.js`, `js/levels.js` | 新增 `renderSlide`, `#cinebar`, `#skipbtn`, `G.skipAll`, `cine.pos/fov/mood` | 瀏覽器實測通過：主選單、雷達分鏡、飛機分鏡、電影黑邊、`#sub` 抬升、`#skipbtn` 與 `Esc` 略過、第一章標題卡與 3D 過場正常，零未捕捉錯誤 |
+| Crysis 3 風格自適應配樂 | Audio & Music Composer | `DONE` | `js/music.js`, `js/audio.js`, `js/main.js`, `js/levels.js` | 新增 `CrysisScore`, `setMusicVol`, `setMood`, `setIntensity`, `cue`, `duckMusic` | `node --check` 通過；瀏覽器設定面板 `#s-mvol`（「音樂音量」）顯示 `0.75` 且可調至 `0.50` |
+
+---
+
+## 5. 關鍵技術規範與避坑指南
+
+1. **角色骨架與武器座標系**
+   - 角色根節點局部座標：`+Z` 朝前、`+Y` 朝上、`+X` 朝左（左手在 `+X`、右手在 `-X`），所有骨骼 `rotation.order = 'YXZ'`。
+   - 武器模型原點在右手握把，局部 `-Z` 為槍口前方、`+Y` 為瞄具上方、`+X` 為右側。
+   - 三套人物網格來源共用同一組 17 根骨名，但靜止臂軸向量不同：
+     - `BP0`（程序化人物與 `real.js` MakeHuman 敵人）
+     - `ZBP`（`zhi.js` 李致晴：上臂與前臂非垂直向下）
+     - **規定**：IK 必須透過快取靜止軸偏移四元數補償（`uaRest` / `faRest`），**不要為了修正動作去改動 `zhi.js` 的頂點蒙皮權重**。
+2. **數值穩定性**
+   - `util.js` 的 `clamp(NaN)` 會回傳 `NaN`；所有除法分母必須加下限（如 `Math.max(1e-5, ...)`），所有向量 `.normalize()` 前必須檢查 `lengthSq()`。
+   - `motion.js` 步態切換（`!gaitOn ↔ gaitOn`）必須重置或延續 `f.u0` / `f.tm` / `f.du`，避免 `undefined` 產生 `NaN`。
+   - 視角與鏡頭彈簧在低幀率下必須切子步或限制 `dt <= 0.05`。
+3. **記憶體與共用資源**
+   - 共用材質與幾何會標記 `_shared` 或 `_sharedGeo`；切關卡時由 `disposeLv()` 清理，不可任意覆寫全域共用材質。
+   - 動態產生的 Web Audio 一次性節點必須設定 `stop()` 時間，避免長時間遊玩累積節點。
+4. **Web Audio 解鎖與暫停**
+   - 瀏覽器在第一次使用者手勢（`pointerdown` / `keydown`）前會鎖定 `AudioContext`；排程器必須檢查 `this.on` 與 `ctx.state === 'running'`。
+   - 遊戲暫停時 `G.audio.ctx.suspend()`，恢復時 `resume()`，音樂排程器需依 `ctx.currentTime` 自動銜接不爆音。
+
+---
+
+## 6. 驗證清單（Verification Checklist）
+
+每次提交整合改動前，依序執行：
+
+1. **語法檢查**：
+   ```bash
+   node --check js/motion.js js/ragdoll.js js/actors.js js/player.js js/slides.js js/music.js js/audio.js js/main.js js/levels.js
+   ```
+2. **骨架與 IK 數值測試**（Node + Three.js 模組驗證）：
+   - 模擬 `BP0` 與 `ZBP` 跑完待機、步行→奔跑→急停、蹲下、五種槍械 `gunAim`/`gunCarry`、重武揮擊、普通揮擊、受擊、靜止屍體、布娃娃倒地與起身。
+   - 確認零 `NaN`、待機膝蓋彎曲角 `< 12°`、瞄準槍口誤差 `< 2.5°`、左手扶槍誤差 `< 0.02m`、屍體靜止不呼吸不轉頭。
+3. **瀏覽器實機巡檢**（本地 `python3 -m http.server`）：
+   - 確認 `window.__ok === true`，Console 與 WebGL 零錯誤。
+   - 驗證設定面板「音樂音量」滑桿運作正常。
+   - 驗證片頭分鏡過場（雷達、雨幕、轉場淡入淡出、電影黑邊、略過按鈕）與第一章標題卡及 3D 過場鏡頭。
+   - 確認 `git status` 與 `git diff --stat` 無殘留暫存檔。

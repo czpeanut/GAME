@@ -91,3 +91,27 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#slide{pointe
 #load p{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#load .bg{opacity:.55}#load i{height:8px;border:2px solid var(--ink);background:#ddd4bf33;border-radius:var(--hd);overflow:hidden}
 @media(max-height:460px){.ttl h1{-webkit-text-stroke-width:5px;text-shadow:3px 4px 0 var(--ink)}}
 #kit span,#prompt{text-shadow:none!important}#card{justify-content:start}#card span{-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;color:#ece4d2;font-weight:600}
+
+/* ---- 過場電影黑邊與跳過按鈕 ---- */
+#cinebar{position:fixed;inset:0;z-index:3;pointer-events:none}
+#cinebar i{position:absolute;left:0;right:0;height:8.5vh;background:#050506;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+#cinebar i:first-child{top:0;border-bottom:2px solid #c8322b55;transform:translateY(-110%)}
+#cinebar i:last-child{bottom:0;border-top:2px solid #c8322b55;transform:translateY(110%)}
+body.cn #cinebar i,body.sl #cinebar i{transform:translateY(0)}
+body.cn #hud>*:not(#sub):not(#flash){opacity:0!important;pointer-events:none!important;transition:opacity .4s}
+body.cn #hud>*{transition:opacity .4s}
+body.cn #sub,body.sl #sub{bottom:max(10.5vh,92px)!important;z-index:8;transition:bottom .45s cubic-bezier(.22,.61,.36,1)}
+.sl #cinebar{z-index:5}
+.sl #sub{position:fixed;left:50%;transform:translateX(-50%);width:min(860px,90vw);text-align:center;font-size:clamp(18px,2.2vw,25px);line-height:1.55;visibility:visible!important}
+#skipbtn{position:fixed;right:26px;bottom:2.4vh;z-index:8;padding:6px 14px;min-height:34px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#e9e4d8b8;background:#0b0b0d80;border:1px solid #e9e4d838;border-radius:3px;backdrop-filter:blur(3px);transition:opacity .3s,color .2s,border-color .2s,background .2s}
+#skipbtn:hover,#skipbtn:focus-visible{color:#fff;border-color:#d9483d;background:#1b1111cc;outline:0}
+#card p,#card h2,#card span{position:relative}
+#card p{animation:cdUp .65s .1s both cubic-bezier(.22,.61,.36,1)}
+#card h2{animation:cdUp .75s .24s both cubic-bezier(.22,.61,.36,1);padding-bottom:.12em}
+#card h2::after{content:"";display:block;height:3px;margin:.18em 0 .12em;width:min(360px,48vw);background:linear-gradient(90deg,#d9483d,#e9e4d8 65%,transparent);transform-origin:0 50%;animation:cdRule .9s .42s both cubic-bezier(.22,.61,.36,1)}
+#card span{animation:cdUp .7s .48s both cubic-bezier(.22,.61,.36,1)}
+@keyframes cdUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cdRule{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#cinebar i,#card p,#card h2,#card h2::after,#card span{animation:none;transition:none}}
+@media(max-height:460px){#cinebar i{height:10vh}#skipbtn{bottom:1.5vh;right:14px;font-size:12px}}
+
