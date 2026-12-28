@@ -1,7 +1,7 @@
 // 掃描道具與街景：取代 models.js 裡的方盒子版本（介面相同，碰撞體不變）
 import * as T from 'three';
 import {canvasTex,FONT} from './textures.js';
-import {lerp,pick} from './util.js';
+import {lerp,pick,clamp} from './util.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,hex=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 // 夾角小於門檻的面共用平滑法線
 export function crease(g,deg=38){const G=g.index?g.toNonIndexed():g,p=G.attributes.position,n=p.count,F=new Float32Array(n*3),N=new Float32Array(n*3),H=new Map(),a=V(),b=V(),c=V(),e=V();for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);e.copy(b).sub(a).cross(c.sub(a));const ar=e.length();for(let k=0;k<3;k++){F[(i+k)*3]=e.x;F[(i+k)*3+1]=e.y;F[(i+k)*3+2]=e.z;const K=Math.round(p.getX(i+k)*2e3)+','+Math.round(p.getY(i+k)*2e3)+','+Math.round(p.getZ(i+k)*2e3);(H.get(K)||H.set(K,[]).get(K)).push(i+k)}}
@@ -11,12 +11,30 @@ const cache={};
 const CT={sedan:{L:4.5,base:.22,pts:[[-2.12,.26],[-2.2,.36],[-2.24,.55],[-2.2,.68],[-2.02,.78],[-1.6,.86],[-1.02,.93],[0,.96],[1.3,1.0],[1.9,1.02],[2.16,1.0],[2.2,.86],[2.23,.62],[2.18,.34],[2.08,.26]],cab:[[-1.2,.9],[-.82,1.14],[-.36,1.36],[0,1.43],[.45,1.46],[.86,1.43],[1.22,1.3],[1.72,1.0]],ax:1.34,h:1.45,cz:.2,cl:2.3,pil:[.18]},
  hatch:{L:4.05,base:.24,pts:[[-1.88,.28],[-1.97,.4],[-2.01,.6],[-1.96,.74],[-1.76,.86],[-1.36,.94],[-1.0,.98],[0,1.0],[1.6,1.04],[1.9,1.02],[1.97,.84],[2.0,.56],[1.94,.32],[1.86,.28]],cab:[[-1.3,.94],[-.92,1.2],[-.5,1.43],[-.1,1.52],[.5,1.56],[1.05,1.54],[1.45,1.46],[1.7,1.24],[1.86,1.0]],ax:1.22,h:1.54,cz:.3,cl:2.6,pil:[.12,1.05]},
  van:{L:4.5,base:.28,pts:[[-2.2,.45],[-2.22,.85],[-2.05,1.0],[-1.5,1.08],[2.18,1.1],[2.22,.45]],cab:[[-1.75,1.02],[-1.05,1.84],[1.95,1.9],[2.16,1.75],[2.2,1.05]],ax:1.4,h:1.9,cz:.3,cl:3.6,pil:[-.35,.75]},
- truck:{L:4.3,base:.3,pts:[[-2.08,.45],[-2.14,.62],[-2.12,1.0],[-1.95,1.08],[-.62,1.08],[-.58,.8],[2.13,.8],[2.15,.55],[2.12,.48]],cab:[[-2.06,1.0],[-1.76,1.74],[-1.5,1.8],[-.78,1.8],[-.64,1.7],[-.6,1.0]],ax:1.32,h:1.8,cz:-1.35,cl:1.5,pil:[],bay:1},
+ truck:{L:4.52,base:.3,pts:[[-2.08,.45],[-2.14,.62],[-2.12,1.0],[-1.95,1.08],[-.62,1.08],[-.58,.8],[2.13,.8],[2.15,.55],[2.12,.48]],cab:[[-2.06,1.0],[-1.76,1.74],[-1.5,1.8],[-.78,1.8],[-.64,1.7],[-.6,1.0]],ax:1.32,h:1.9,cz:-1.5,cl:1.4,pil:[],bay:1},
  pickup:{L:4.7,base:.3,pts:[[-2.3,.48],[-2.33,.82],[-2.15,.98],[-1.15,1.05],[2.3,1.05],[2.34,.48]],cab:[[-1.3,1.0],[-.68,1.62],[.28,1.64],[.5,1.02]],ax:1.45,h:1.64,cz:-.4,cl:1.7,pil:[],bed:1}};
 function car(t){if(cache[t])return cache[t];const C=CT[t]||CT.sedan,W=1.72,ax=C.ax,R=.37;const tap=(x,y,z)=>{const e=Math.min(1,Math.abs(z)/(C.L/2));return x*(1-.13*Math.pow(e,7))*(y>.95?1-Math.min(.34,(y-.95)*.34):1-Math.max(0,.55-y)*.12)};
  const warp=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,tap(p.getX(i),p.getY(i),p.getZ(i)));return g};
  const ext=(pts,w,bev,seg=2,arch)=>{const s=new T.Shape();pts.forEach((p,i)=>i?s.lineTo(-p[0],p[1]):s.moveTo(-p[0],p[1]));if(arch){s.lineTo(-ax-R,C.base);for(const c of[ax,-ax]){s.lineTo(-c-R,C.base);for(let k=1;k<=12;k++){const a=PI-k/12*PI;s.lineTo(-c+Math.cos(a)*R,Math.max(C.base,.33+Math.sin(a)*R*1.02))}}}const g=new T.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:seg,steps:1,curveSegments:8});g.translate(0,0,-(w-bev*2)/2);g.rotateY(PI/2);return g};
  const box=(x,y,z,w,h,d,rx=0)=>{const g=new T.BoxGeometry(w,h,d);g.rotateX(rx);g.translate(x,y,z);return g};
+ // 平頭小貨車（台灣常見的藍色小發財車）：駕駛座在前輪上方、三面欄板貨斗、貨架
+ if(t=='truck'){const w=1.64,A=-1.42,Z=1.28,r=.29,body=[],glass=[],dark=[],chrome=[],red=[],arch=(c,q)=>{const o=[];for(let k=0;k<=12;k++){const a=k/12*PI;o.push([c+Math.cos(a)*q,.30+Math.sin(a)*q])}return o},TA=(g,k=.075)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);p.setX(i,p.getX(i)*(1-Math.max(0,y-1.02)*k*1.6)*(1-.05*Math.pow(clamp((-z-1.7)/.5),2)))}return crease(g,40)};
+  body.push(TA(ext([[-.84,.36],...arch(A,.40).map(q=>[q[0],Math.max(.36,q[1])]),[-2.12,.36],[-2.19,.42],[-2.21,.62],[-2.20,.98],[-2.12,1.10],[-1.86,1.80],[-1.78,1.87],[-1.60,1.905],[-1.02,1.905],[-.90,1.87],[-.84,1.78]],w,.05,3)));
+  // 擋風玻璃、側窗、後窗
+  const pn=(P,m=glass)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();m.push(g)};
+  const fz=y=>-2.12+(y-1.10)/.70*.26-.066;pn([[.70,1.13,fz(1.13)],[-.70,1.13,fz(1.13)],[-.64,1.74,fz(1.74)],[.64,1.74,fz(1.74)]]);for(const q of[-1,1]){const X=y=>q*((w/2)*(1-Math.max(0,y-1.02)*.12)+.006),a=[X(1.13),1.13,-1.98],b=[X(1.13),1.13,-.98],c=[X(1.76),1.76,-1.02],d=[X(1.76),1.76,-1.74];pn(q>0?[a,b,c,d].reverse():[a,b,c,d]);
+   dark.push(box(q*(w/2+.004),.76,-.93,.006,.72,.012),box(q*(w/2+.004),.76,-1.98,.006,.5,.012),box(q*(w/2+.002),.415,-1.42,.02,.06,.0+1.1));chrome.push(box(q*(w/2+.012),1.02,-1.06,.022,.03,.13));
+   dark.push(box(q*(w/2+.13),1.36,-2.02,.17,.24,.05),box(q*(w/2+.05),1.24,-2.0,.14,.02,.02));// 後照鏡
+   chrome.push(box(q*.60,.80,-2.268,.30,.17,.03));dark.push(box(q*.60,.80,-2.262,.34,.21,.02));red.push(box(q*.62,.66,-2.266,.24,.05,.02));red.push(box(q*.60,.56,2.245,.24,.10,.03));
+   dark.push(box(q*.46,.50,.72,.07,.12,2.9))}
+  pn([[-.56,1.25,-.770],[.56,1.25,-.770],[.54,1.70,-.770],[-.54,1.70,-.770]]);
+  dark.push(box(0,.47,-2.252,1.50,.16,.07),box(0,.985,-2.266,1.34,.02,.012));for(let k=0;k<4;k++)dark.push(box(0,.60+k*.022,-2.267,.62,.010,.012));for(const e of[-.32,.22])dark.push(box(e,1.135,-2.21,.55,.012,.016));
+  // 貨斗：木底板、三面欄板含壓筋與鉸鏈
+  body.push(box(0,.72,.72,w,.07,2.94));dark.push(box(0,.764,.72,w-.1,.012,2.82));for(const q of[-1,1]){body.push(box(q*(w/2-.02),.93,.72,.035,.34,2.92));for(let k=0;k<7;k++)body.push(box(q*(w/2+.006),.93,-.58+k*.434,.024,.30,.045));body.push(box(q*(w/2-.004),1.095,.72,.055,.03,2.94),box(q*(w/2-.004),.775,.72,.05,.025,2.94));for(const z of[-.35,.72,1.79])chrome.push(box(q*(w/2+.022),.775,z,.02,.07,.09))}body.push(box(0,.93,2.18,w,.34,.035),box(0,1.095,2.18,w,.03,.055),box(0,.93,-.735,w,.34,.035));for(const e of[-.5,0,.5])body.push(box(e,.93,2.204,.05,.30,.022));
+  for(const q of[-.72,.72])dark.push(box(q,1.46,-.735,.045,.76,.045));for(const y of[1.34,1.58,1.83])dark.push(box(0,y,-.735,1.48,.04,.04));
+  dark.push(box(0,.44,2.16,1.40,.09,.06),box(0,.36,.2,1.05,.16,3.6));chrome.push(box(0,.50,-2.295,.34,.12,.01));
+  const ty=new T.LatheGeometry([[.17,-.075],[.26,-.085],[.283,-.06],[.29,0],[.283,.06],[.26,.085],[.17,.075]].map(p=>new T.Vector2(p[0],p[1])),22);ty.rotateZ(PI/2);for(const q of[-1,1])for(const z of[A,Z]){const x=q*(w/2-.10);dark.push(ty.clone().translate(x,.29,z));const c=new T.CylinderGeometry(.172,.172,.11,18);c.rotateZ(PI/2);chrome.push(c.translate(x,.29,z));for(let k=0;k<6;k++){const a=k/6*PI*2,h=new T.CylinderGeometry(.022,.022,.02,8);h.rotateZ(PI/2);dark.push(h.translate(x+q*.057,.29+Math.sin(a)*.105,z+Math.cos(a)*.105))}if(z>0){dark.push(box(q*(w/2-.10),.60,Z,.24,.02,.70));dark.push(box(q*(w/2-.10),.42,Z+.40,.24,.34,.012))}}
+  return cache[t]={body:merge(body),glass:merge(glass),dark:merge(dark),chrome:merge(chrome),red:merge(red),C}}
  // 車身輪廓往內縮出倒角
  const body=[crease(warp(ext(C.pts.slice().reverse().map(p=>p).reverse(),W,.055,3,true)),42),crease(warp(ext(C.cab,W-.16,.05,3)),42)];
  const glass=[],dark=[],chrome=[],red=[];const cb=C.cab,yb=1.0,off=(W-.16)/2+.004;

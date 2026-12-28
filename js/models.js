@@ -7,6 +7,7 @@ import {upgrade,carMesh} from './props.js';
 import {zhiReady,bindZhi,ZBP} from './zhi.js';
 import {real,realList,bindReal} from './real.js';
 import {weapon as scanWeapon,pin,GAIN} from './scan.js';
+import {addGuns,extendMB,gunMats} from './guns.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const hex=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 // ---------- 幾何收集器 ----------
@@ -24,7 +25,7 @@ export class MB{constructor(){this.g={}}
 const SPH=new T.SphereGeometry(1,16,12);
 function rbox(w,h,d){const b=Math.min(w,h,d)*.12;const g=new T.BoxGeometry(w,h,d);return g}
 const WM={};let atlas;
-export function wmat(k){if(WM[k])return WM[k];const s=texSet('brush',256),f=texSet('fabric',256),P={steel:{metalness:.85,roughness:.36,envMapIntensity:1.7,map:s.map,normalMap:s.normalMap},dark:{metalness:.62,roughness:.4,envMapIntensity:2,normalScale:new T.Vector2(.5,.5),map:s.map,normalMap:s.normalMap},poly:{metalness:.05,roughness:.5,envMapIntensity:1.6,normalMap:f.normalMap,normalScale:new T.Vector2(.35,.35)},wood:{metalness:0,roughness:.7},cloth:{metalness:0,roughness:.95,map:f.map,normalMap:f.normalMap},skin:{metalness:0,roughness:.62},paint:{metalness:.35,roughness:.5,map:s.map,normalMap:s.normalMap},glass:{metalness:.2,roughness:.08},glow:null}[k];
+export function wmat(k){if(WM[k])return WM[k];const s=texSet('brush',256),f=texSet('fabric',256),P={steel:{metalness:.85,roughness:.36,envMapIntensity:1.7,map:s.map,normalMap:s.normalMap},dark:{metalness:.62,roughness:.4,envMapIntensity:2,normalScale:new T.Vector2(.5,.5),map:s.map,normalMap:s.normalMap},poly:{metalness:.05,roughness:.5,envMapIntensity:1.6,normalMap:f.normalMap,normalScale:new T.Vector2(.35,.35)},wood:{metalness:0,roughness:.7},cloth:{metalness:0,roughness:.95,map:f.map,normalMap:f.normalMap},skin:{metalness:0,roughness:.62},paint:{metalness:.35,roughness:.5,map:s.map,normalMap:s.normalMap},glass:{metalness:.2,roughness:.08},glow:null,...(k[0]=='g'&&k.length==2?gunMats():{})}[k];
  const m=k=='glow'?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,...P});m._shared=true;return WM[k]=m}
 // 槍身、木托換上掃描的金屬與木紋（載不到就維持程序化材質）
 export async function skinWeapons(){const[a,b]=await Promise.all([pin('metal'),pin('wood2')].map(p=>p.catch(()=>null)));if(a)for(const k of['steel','dark','poly','paint']){const m=wmat(k),p=k=='poly';m.map=a.map;m.normalMap=a.normalMap;m.roughnessMap=a.roughnessMap;m.normalScale.set(p?.35:.7,p?.35:.7);m.roughness=p?1.15:k=='steel'?.75:.9;m.color.setRGB(1,.93,.84).multiplyScalar(GAIN.metal*(p?2:2.3));m.envMapIntensity=1.25;m.needsUpdate=true}if(b){const m=wmat('wood');m.map=b.map;m.normalMap=b.normalMap;m.roughnessMap=b.roughnessMap;m.roughness=.8;m.color.setScalar(GAIN.wood2*2.6);m.needsUpdate=true}}
@@ -61,11 +62,11 @@ export const WEAPON={
  molotov(m){m.cyl('glass','#5a3a14',0,0,0,.034,.15,'y',.034).cyl('glass','#5a3a14',0,.1,0,.03,.05,'y',.013).cyl('glass','#5a3a14',0,.15,0,.013,.06,'y').box('cloth','#c9beab',0,.2,0,.02,.06,.012,.2).box('cloth','#d8cfa8',0,0,.0,.05,.06,.069)},
  bang(m){m.cyl('dark','#30343a',0,0,0,.02,.1,'y').box('steel',ST,.014,.06,0,.006,.05,.012,0,0,-.2).cyl('steel',ST,0,.058,0,.01,.02,'y')},
 };
-WEAPON.cleaver=WEAPON.machete;
+WEAPON.cleaver=WEAPON.machete;extendMB(MB);addGuns(WEAPON);
 const wcache={};
 export function weaponGroup(k){const sc=scanWeapon(k);if(sc)return sc;const m=new MB();WEAPON[k](m);return m.build()}
 // 敵人手上的武器：單一網格
-export function weaponMesh(k){const sc=scanWeapon(k);if(sc)return sc;if(!wcache[k]){const m=new MB();WEAPON[k](m);if(WEAPON[k+'_mag'])WEAPON[k+'_mag'](m);const a=new MB();a.g.paint={p:[],n:[],c:[],u:[],i:[]};const b=a.g.paint;for(const n in m.g){const s=m.g[n],q=b.p.length/3;for(const f of['p','n','c','u'])for(const v of s[f])b[f].push(v);for(const v of s.i)b.i.push(v+q)}wcache[k]=a.geo('paint')}const o=new T.Mesh(wcache[k],wmat('paint'));o.castShadow=true;return o}
+export function weaponMesh(k){const sc=scanWeapon(k);if(sc)return sc;if(!wcache[k]){const m=new MB();WEAPON[k](m);if(WEAPON[k+'_mag'])WEAPON[k+'_mag'](m);const a=new MB();a.g.paint={p:[],n:[],c:[],u:[],i:[]};const b=a.g.paint;m.gun=!!m.g.gm;for(const n in m.g){if(n=='gd'||n=='glow')continue;const s=m.g[n],q=b.p.length/3;for(const f of['p','n','c','u'])for(const v of s[f])b[f].push(v);for(const v of s.i)b.i.push(v+q)}wcache[k]=a.geo('paint');wcache[k]._gun=m.gun}const o=new T.Mesh(wcache[k],wmat(wcache[k]._gun?'gx':'paint'));o.castShadow=true;return o}
 // ---------- 人物 ----------
 export const BONES=['hips','spine','chest','neck','head','uaL','faL','haL','uaR','faR','haR','thL','shL','ftL','thR','shR','ftR'];
 const BI=Object.fromEntries(BONES.map((b,i)=>[b,i]));
