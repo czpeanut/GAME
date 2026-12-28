@@ -6,8 +6,8 @@ export const hash=(x,z,k=0)=>fr(Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453);
 export const own=(w,seed,f)=>{const r=w.rnd;w.rnd=rng(seed);try{return f(w.rnd)}finally{w.rnd=r}};
 const wall=(w,n,x,y,z,ry,s=1)=>w.prop(n,x,y,z,ry,s);
 export function extras(w,P){const LO=w.G&&w.G.q&&w.G.q.low;
- const sc=P.scooter;P.scooter=(x,z,ry=0,c,down)=>{const h=hash(x,z);if(h>.40||(LO&&h>.2))return sc(x,z,ry,c,down);w.mute=1;sc(x,z,ry,c,1);w.mute=0;
-  if(h<.2&&!down)w.prop('vespa',x,0,z,ry+PI/2,1,{c:[[1.05,1.03,.98],[.55,.85,.8],[1.05,.45,.38],[.95,.85,.55]][h*1e3%4|0]});else w.prop(h<.3?'bike1':'bike2',x,.01,z,ry+h*9,1)};
+ const sc=P.scooter;P.scooter=(x,z,ry=0,c,down)=>{const h=hash(x,z);w.mute=1;const c1=sc(x,z,ry,c,down)||c||'#22262a';w.mute=0;if(h>.12||down||LO){P.moto(x,z,ry,c1,down);return}
+  if(h<.05&&!down)w.prop('vespa',x,0,z,ry+PI/2,1.12,{c:[[1.05,1.03,.98],[.55,.85,.8],[1.05,.45,.38],[.95,.85,.55]][h*1e3%4|0]});else w.prop(h<.09?'bike1':'bike2',x,.01,z,ry+PI/2,1.05)};
  const br=P.barrel;P.barrel=(x,z,c,y=0,o)=>{const b=br(x,z,c,y,o);return b};
  const rb=P.rubble;P.rubble=(x,z,R=1.4,h=.5,m)=>{rb(x,z,R,h,m);const k=hash(x,z,3);if(R<1.3||k<.35)return;for(let i=0;i<2+(k>.7?1:0);i++){const a=k*20+i*2.2,d=R+.35,f=hash(x+i,z,5)<.3;w.prop('cone',x+Math.cos(a)*d,f?.17:0,z+Math.sin(a)*d,a*3,3,f?{rz:1.45}:{})}};
 }
