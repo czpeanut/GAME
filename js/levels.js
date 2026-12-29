@@ -55,8 +55,8 @@ export const LEVELS=[
   const dm=new T.Object3D(),cROC=new T.Color(0x4c583a),cPLA=new T.Color(0x6e7160),crowd=[];
   for(let i=0;i<N;i++){
    const side=i<36?0:1;
-   const x=side==0?rand(-44,44):(i%3==0?-32:i%3==1?0:34)+rand(-13,13);
-   const z=side==0?rand(18.5,21.8):rand(26,50);
+   const x=side==0?(i%2==0?-1:1)*rand(13,46):(i%3==0?-32:i%3==1?0:34)+rand(-13,13);
+   const z=side==0?rand(18.5,21.8):rand(28,50);
    crowd.push({side,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.4,2.4),alive:true,gone:false,ft:rand(.2,2.2),crouch:side==0&&Math.random()<.55});
    iB.setColorAt(i,side==0?cROC:cPLA);
   }
