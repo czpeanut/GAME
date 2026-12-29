@@ -17,7 +17,7 @@ export class Actor{
  chest(o){if(this.rd&&!this.dead)return this.b.chest.getWorldPosition(o);return o.set(this.pos.x,this.pos.y+1.22*this.sc-(this.cr||0)*.4,this.pos.z)}
  headP(o){return this.b.head.getWorldPosition(o).add(A.set(0,.09*this.sc,0))}
  push(dx,dz){const x=this.pos.x+dx,z=this.pos.z+dz,k=this.G.world.idx(x,z);if(k>=0&&!this.G.world.blk[k]){this.pos.x=x;this.pos.z=z}}
- step(dx,dz,dt,sp){const W=this.G.world;this.vel.x=damp(this.vel.x,dx*sp,9,dt);this.vel.z=damp(this.vel.z,dz*sp,9,dt);this.move(dt)}
+ step(dx,dz,dt,sp){if(dx*dx+dz*dz>.1&&sp>.3){this._stkP||(this._stkP=[this.pos.x,this.pos.z]);this._stkT=(this._stkT||0)+dt;if(this._stkT>=.45){if(Math.hypot(this.pos.x-this._stkP[0],this.pos.z-this._stkP[1])<.12){this._stkSide=-(this._stkSide||(Math.random()<.5?1:-1));this._stkSteer=.75;this.pa=null;this.goal=null}this._stkT=0;this._stkP[0]=this.pos.x;this._stkP[1]=this.pos.z}if(this._stkSteer>0){this._stkSteer-=dt;const s=this._stkSide||1,tx=dx*.25-dz*s*.95,tz=dz*.25+dx*s*.95,l=Math.hypot(tx,tz)||1;dx=tx/l;dz=tz/l}}else{this._stkT=0;this._stkSteer=0;if(this._stkP){this._stkP[0]=this.pos.x;this._stkP[1]=this.pos.z}}this.vel.x=damp(this.vel.x,dx*sp,9,dt);this.vel.z=damp(this.vel.z,dz*sp,9,dt);this.move(dt)}
  move(dt){const W=this.G.world,ox=this.pos.x,oz=this.pos.z;this.pos.x+=this.vel.x*dt;this.pos.z+=this.vel.z*dt;const ix=this.pos.x,iz=this.pos.z;W.push(this.pos,.28,1.5);if(this.kbT>0||this.st=='stagger'){const v=Math.hypot(this.vel.x,this.vel.z),mv=Math.hypot(this.pos.x-ox,this.pos.z-oz);if(v>2&&mv<v*dt*.45&&!(this.wallT>this.G.time)){this.wallT=this.G.time+1;const n=V(this.pos.x-ix,0,this.pos.z-iz).normalize();impulse(this,n,1.1,'chest');impulse(this,n,.5,'head');this.vel.multiplyScalar(.15);this.G.audio.play('fall',{p:this.pos,v:.8});this.G.fx.dust(this.chest(V()),n,5);if(this.st=='stagger')this.sl=Math.min(1.7,this.sl+.35)}}const h=W.ground(this.pos.x,this.pos.z,this.pos.y);if(h<-50){this.pos.x=ox;this.pos.z=oz}else this.pos.y=damp(this.pos.y,h,14,dt);this.spd=damp(this.spd,Math.hypot(this.vel.x,this.vel.z),12,dt)}
  face(x,z,dt,k=9){const a=Math.atan2(x-this.pos.x,z-this.pos.z);this.yaw+=angDiff(this.yaw,a)*(1-Math.exp(-k*dt))}
  flinch(dir,k,part,sx){impulse(this,dir,k,part,sx)}
@@ -59,7 +59,7 @@ export class Enemy extends Actor{
   if(this.rd){this.rd.update(dt);if(this.rd.rest||this.t>(this.kind=='brute'?1.0:1.25)&&this.rd.still>.05||this.t>1.9){beginUp(this);this.upr=(this.kind=='brute'?.9:1.05)*rand(.9,1.15)}return}
   this.th-=dt;if(this.th<=0){this.th=.18;this.sense(pd)}
   let S={grip:false},mx=0,mz=0,sp=D.sp;const st=this.st;if(this.kbT>0){this.kbT-=dt}
-  const toP=()=>{const d=pd<1.6&&this.see?null:W.flowDir(this.pos.x,this.pos.z,A);if(d)return[d.x,d.z];return[(p.pos.x-this.pos.x)/(pd||1),(p.pos.z-this.pos.z)/(pd||1)]};
+  const toP=()=>{const d=pd<1.6&&this.see?null:W.flowDir(this.pos.x,this.pos.z,A);if(d)return[d.x,d.z];const pa=(!this.see||pd>3)&&W.path(this.pos,p.pos);if(pa&&pa.length){const n=pa[0],dl=Math.hypot(n.x-this.pos.x,n.z-this.pos.z)||1;return[(n.x-this.pos.x)/dl,(n.z-this.pos.z)/dl]}return[(p.pos.x-this.pos.x)/(pd||1),(p.pos.z-this.pos.z)/(pd||1)]};
   const HV=this.heavy,clip=HV?heavyClip:clip0,face=(x,z,k)=>this.face(x,z,dt,HV?k*.62:k),h2=this.kind=='brute'||this.wk=='sledge'||this.wk=='axe',guard=(T0,t)=>guardPose(T0,t,h2);const PH={x:p.pos.x,y:p.pos.y+(p.h||1.6)-.1,z:p.pos.z};if(this.aware&&!this.dead)S.look=PH;
   const elev=()=>Math.atan2((p.pos.y+(p.h||1.6)-.2)-(this.pos.y+1.35*this.sc),Math.max(.5,pd));
   switch(st){

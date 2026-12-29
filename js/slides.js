@@ -442,12 +442,19 @@ export function renderSlide(g,w,h,t,s,beatIdx=0,fadeAlpha=1,beatT=t){
   }
 
   if(s.fx==='radar'){
-    drawRadar(g,w,h,t);
+    if(s.im){
+      drawImageBase(g,w,h,t,s,sx,sy);
+      g.save();g.globalAlpha=.34;drawRadar(g,w,h,t);g.restore();
+      scanlines(g,w,h,t,.08);
+      grain(g,w,h,t,.04);
+      vig(g,w,h,.78);
+    } else drawRadar(g,w,h,t);
   } else if(s.fx==='slate'){
     drawSlate(g,w,h,t,s);
   } else if(s.im){
     drawImageBase(g,w,h,t,s,sx,sy);
     overlayFx(g,w,h,t,s,beatIdx,beatT);
+    if(s.fx==='dusk'){smokeWisps(g,w,h,t,w*.72,h*.48,5,'24,20,18',.26);emberLayer(g,w,h,t,65,true)}
     grain(g,w,h,t,.048);
     vig(g,w,h,.80);
   } else {
@@ -490,11 +497,12 @@ export function renderSlide(g,w,h,t,s,beatIdx=0,fadeAlpha=1,beatT=t){
 }
 
 export const SLIDES={intro:[
- {fx:'radar',stamp:'DAY -270 // 台灣海峽封鎖線',snd:'radio',text:[['','封鎖第一個月。'],['新聞主播','中蘇「聯合利劍」演習區今日擴大，天然氣船已在公海掉頭。']],draw(g,w,h,t){drawRadar(g,w,h,t)}},
- {img:'plane',fx:'plane',stamp:'DAY -90 // 松山 → 吉隆坡',pan:[-.012,-.004],zoom:[1.04,1.15],snd:'boom',text:[['','封鎖第七個月。總統專機以「能源外交出訪」名義飛離松山，降落在吉隆坡。'],['北美聯邦國務院公文','簽證申請不予核准。']],draw(g,w,h,t){sky(g,w,h,'#191b24','#6a3b30','#c77a48');cloud(g,w*.3,h*.38,h*.2,'rgba(24,20,26,.35)',3);cloud(g,w*.75,h*.5,h*.22,'rgba(30,22,24,.4)',9);for(let i=0;i<34;i++){const x=i/33*w,q=h*(.06+n1(i)*.17);g.fillStyle='#0c0b0f';g.fillRect(x,h*.86-q,w/30,h)}g.save();g.translate(w*(.24+t*.035),h*(.5-t*.018));g.rotate(-.17);const s=h*.0017;g.scale(s,s);g.fillStyle='#0a0a0d';g.beginPath();g.ellipse(0,0,150,13,0,0,7);g.fill();poly(g,[[-10,0],[-70,62],[-48,62],[38,2]],'#0a0a0d');poly(g,[[-118,-4],[-158,-56],[-138,-56],[-92,-6]],'#0a0a0d');poly(g,[[10,-2],[-28,-40],[-14,-40],[42,-4]],'#15151a');for(let i=0;i<20;i++){g.fillStyle='#ffd9a0';g.fillRect(-90+i*10,-4,4,3)}g.restore();grain(g,w,h,t);vig(g,w,h)}},
- {img:'ship',fx:'ship',stamp:'DAY -14 // 高雄外海・鳳鼻頭暗礁',pan:[.008,-.003],zoom:[1.05,1.14],snd:['boom','horn'],text:[['','封鎖第十個月。美國貨輪「自由號」螺旋槳遭碳纖維網絞死，在黑雨中撞上鳳鼻頭暗礁，攔腰折斷。'],['北美總統','他們未能接應、拒絕談判，我們不會為拒絕自救的政權流血。']],draw(g,w,h,t){sky(g,w,h,'#0a0c10','#262c33','#11161b');cloud(g,w*.4,h*.2,h*.3,'rgba(70,78,88,.22)',5);const S=h*.0021;const hull=(x,r,f)=>{g.save();g.translate(x,h*.68);g.rotate(r);g.scale(S*f,S);poly(g,[[0,0],[0,-70],[165,-78],[196,-84],[172,20],[0,24]],'#0d0f12');for(let i=0;i<7;i++)for(let k=0;k<3-(i%2);k++){g.fillStyle=['#4a2019','#1c3440','#3c3524','#262b30'][(i*3+k)%4];g.fillRect(8+i*20,-84-k*13,18.5,12)}g.restore()};hull(w*.52,.12,1);hull(w*.46,-.17,-1);const hx=w*(.6+t*.03),hy=h*(.24-t*.006);g.fillStyle='#050607';g.beginPath();g.ellipse(hx,hy,h*.035,h*.012,0,0,7);g.fill();g.fillRect(hx-h*.09,hy-h*.004,h*.07,h*.006);g.globalAlpha=.5;g.fillRect(hx-h*.07,hy-h*.018,h*.14,2);g.globalAlpha=1;for(let k=0;k<6;k++){g.fillStyle=`rgb(${10+k*3},${14+k*3},${18+k*4})`;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=w/40)g.lineTo(x,h*(.7+k*.05)+Math.sin(x/w*22+t*(1+k*.2)+k*2)*h*.012);g.lineTo(w,h);g.fill()}grain(g,w,h,t);vig(g,w,h)}},
- {img:'beach',fx:'beach',stamp:'DAY 00 // 屏東・枋寮海灘',pan:[0,-.006],zoom:[1.04,1.16],snd:'siren',text:[['流亡幕僚長','今晚授權屏東飛彈連開火。見了血，美國人再不情願也得下水。'],['','數小時後，枋寮海灘。']],draw(g,w,h,t,i){if(i==0){sky(g,w,h,'#1d2d36','#7a5a46','#2a6a78');for(let k=0;k<5;k++){const x=w*(.08+k*.21),b=h*.95;g.strokeStyle='#0b1013';g.lineWidth=h*.012;g.beginPath();g.moveTo(x,b);g.quadraticCurveTo(x+h*.03,h*.6,x+h*.06,h*.4);g.stroke();for(let a=0;a<8;a++){g.lineWidth=h*.008;g.beginPath();g.moveTo(x+h*.06,h*.4);g.quadraticCurveTo(x+h*.06+Math.cos(a*.85)*h*.09,h*.34+Math.sin(a*.85)*h*.04,x+h*.06+Math.cos(a*.85)*h*.17,h*.43+Math.sin(a*.85)*h*.05);g.stroke()}}g.fillStyle='#3fa3b4';g.fillRect(0,h*.72,w,h*.13);person(g,w*.52,h*.83,h*.0036,'#0a0c0e');g.fillStyle='#ffd9a0';g.fillRect(w*.52+h*.05,h*.67,h*.022,h*.032)}else{sky(g,w,h,'#07080b','#1f1c22','#0f0d0e');for(let k=0;k<13;k++)person(g,w*(.06+k*.072),h*.92+n1(k)*10,h*.0025,'#020203',{helm:1,gun:k%2})}grain(g,w,h,t);if(!(i==1&&t>2.4))vig(g,w,h)}},
- {fx:'slate',slateTitle:'焦土歸途',slateSub:'DAY 21 // 屏東東港',text:[['','三個星期後。屏東東港。']],draw(g,w,h,t){drawSlate(g,w,h,t,this)}}],
+ {img:'radar',fx:'radar',stamp:'DAY -270 // 台灣海峽封鎖線',pan:[.005,-.003],zoom:[1.02,1.12],snd:'radio',text:[['','封鎖第一個月。'],['新聞主播','中蘇「聯合利劍」演習區今日擴大，天然氣船已在公海掉頭。']],draw(g,w,h,t){drawRadar(g,w,h,t)}},
+ {img:'plane',fx:'plane',stamp:'DAY -90 // 松山 → 吉隆坡',pan:[-.012,-.004],zoom:[1.04,1.15],snd:'boom',text:[['','封鎖第七個月。總統專機以「能源外交出訪」名義飛離松山，降落在吉隆坡。'],['北美聯邦國務院公文','簽證申請不予核准。']],draw(g,w,h,t){sky(g,w,h,'#191b24','#6a3b30','#c77a48');grain(g,w,h,t);vig(g,w,h)}},
+ {img:'ship',fx:'ship',stamp:'DAY -14 // 高雄外海・鳳鼻頭暗礁',pan:[.008,-.003],zoom:[1.05,1.14],snd:['boom','horn'],text:[['','封鎖第十個月。美國貨輪「自由號」螺旋槳遭碳纖維網絞死，在黑雨中撞上鳳鼻頭暗礁，攔腰折斷。'],['北美總統','他們未能接應、拒絕談判，我們不會為拒絕自救的政權流血。']],draw(g,w,h,t){sky(g,w,h,'#0a0c10','#262c33','#11161b');grain(g,w,h,t);vig(g,w,h)}},
+ {img:'beach',fx:'beach',stamp:'DAY 00 // 屏東・枋寮海灘',pan:[0,-.006],zoom:[1.04,1.16],snd:'siren',text:[['流亡幕僚長','今晚授權屏東飛彈連開火。見了血，美國人再不情願也得下水。'],['','數小時後，枋寮海灘。']],draw(g,w,h,t){sky(g,w,h,'#07080b','#1f1c22','#0f0d0e');grain(g,w,h,t);vig(g,w,h)}},
+ {img:'dusk',fx:'dusk',stamp:'DAY 21 // 屏東・東港沿岸',pan:[0,-.004],zoom:[1.02,1.12],text:[['','三個星期後。南方海岸線已成焦土。'],['','為了活下去，你只能一路向北。']],draw(g,w,h,t){grain(g,w,h,t);vig(g,w,h)}},
+ {fx:'slate',slateTitle:'焦土歸途',slateSub:'DAY 21 // 屏東東港',text:[['','屏東東港・防空洞']],draw(g,w,h,t){drawSlate(g,w,h,t,this)}}],
 std:[
  {img:'dock',fx:'dock',stamp:'台中港 // 第 34 號碼頭',pan:[0,-.006],zoom:[1.05,1.15],snd:'boom',text:[['李致晴','陳大哥，趴下——！'],['','碼頭守住了。最後一發迫擊砲落下時，致晴推開了正在換彈的佑任。']],draw(g,w,h,t){sky(g,w,h,'#140b0a','#8a2f14','#e07a2c');cloud(g,w*.5,h*.4,h*.4,'rgba(20,10,8,.5)',4);for(let i=0;i<14;i++){g.fillStyle='#090607';const q=h*(.1+n1(i*7)*.2);g.fillRect(i*w/13-8,h*.8-q,w/14,h)}person(g,w*.44,h*.88,h*.004,'#050304',{hair:1,arm:'up',st:5});person(g,w*.58,h*.9,h*.0038,'#050304',{st:9});grain(g,w,h,t);vig(g,w,h)}},
  {img:'port',fx:'port',stamp:'半年後 // 春・台中港',pan:[-.006,-.003],zoom:[1.03,1.12],text:[['','半年後，春。中蘇因國內經濟崩盤與大規模暴亂，駐台部隊混亂撤離。'],['','陳佑任拄著枴杖，站在插回旗幟的台中港碼頭，手裡握著致晴留下的彩虹耳環。'],['陳佑任','致晴，船回來了。']],draw(g,w,h,t){sky(g,w,h,'#8aa6b4','#f0d3a8','#f6e4c4');const s=g.createRadialGradient(w*.68,h*.52,0,w*.68,h*.52,h*.5);s.addColorStop(0,'rgba(255,246,214,.95)');s.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle='#7f9ba3';g.fillRect(0,h*.6,w,h);poly(g,[[0,h],[0,h*.83],[w*.55,h*.86],[w*.6,h]],'#2b2a2a');person(g,w*.33,h*.87,h*.0043,'#1c1b1c',{crutch:1});grain(g,w,h,t,.04)}},
