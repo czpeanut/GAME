@@ -5,13 +5,13 @@ import {clamp,lerp,damp,rand,smooth,easeOut,easeIO,easeIn,angDiff,pick} from './
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 // 揮擊：身體帶手、手帶刀尖。ro=揮擊平面傾角，a0→a1 武器指向（0 為正前方，正為右），b0→b1 雙手繞身體的角度
 const AR=(ro,a0,a1,b0,b1,dur,o={})=>({ro,a0,a1,b0,b1,dur,h0:.12,h1:.60,c:[0,-.135,-.06],R:.46,up:.16,dir:Math.sign(a1-a0),...o});
-const RL=(d,o)=>AR(.21,1.72,-1.62,.62,-.50,d,o),LR=(d,o)=>AR(-.09,-1.72,1.58,-.52,.52,d,o),OV=(d,o)=>AR(1.15,.95,-.55,.62,-.45,d,{dir:0,over:true,c:[.02,-.26,.06],R:.62,up:.08,...o}),UP=(d,o)=>AR(-.40,1.62,-1.70,.46,-.46,d,{c:[.02,-.075,-.07],...o}),ST=(d,o)=>({stab:true,dur:d,h0:.15,h1:.45,dir:0,p0:[.22,-.19,-.20],p1:[.05,-.13,-.70],...o});
+const RL=(d,o)=>AR(.21,1.72,-1.62,.62,-.50,d,o),LR=(d,o)=>AR(-.35,-.55,1.35,-.26,.48,d,{up:.48,...o}),OV=(d,o)=>AR(1.15,.95,-.55,.62,-.45,d,{dir:0,over:true,c:[.02,-.26,.06],R:.62,up:.08,...o}),UP=(d,o)=>AR(-.40,1.62,-1.70,.46,-.46,d,{c:[.02,-.075,-.07],...o}),ST=(d,o)=>({stab:true,dur:d,h0:.15,h1:.45,dir:0,p0:[.22,-.19,-.20],p1:[.05,-.13,-.70],...o});
 const _d=V(),_e=V(),_x=V(),_m=new T.Matrix4();
 // 給定進度 k（0–1），算出握把位置與武器方向；hv=重擊、one=單手
 export function arcPose(s,k,o,out){const wk=(k-s.h0)/(s.h1-s.h0),SS=x=>{x=clamp(x);return x*x*(3-2*x)*.6+x*x*x*(x*(x*6-15)+10)*.4};let e,q;if(wk<=0){e=q=-.05*Math.sin(clamp(k/s.h0)*PI)}else if(wk<1){q=SS(Math.pow(wk,.84));e=SS(Math.pow(wk,1.16))}else{const u=(k-s.h1)/(1-s.h1);e=1+.10*easeOut(u);q=1+.08*easeOut(u)}
  const hv=o.hv?1:0,a=lerp(s.a0+(s.a1<s.a0?.22:-.22)*(s.over?hv*.4:hv),s.a1,e),b=lerp(s.b0*(1+.08*hv),s.b1,q),mid=Math.sin(clamp(e)*PI),R=s.over?s.R*(.88+.18*mid+.06*hv*(1-clamp(e*.7))):s.R*(1-.10*(1-mid))+mid*(.10+.05*hv)-.05*hv*(1-clamp(e*2)),cr=Math.cos(s.ro),sr=Math.sin(s.ro),rot=(v)=>{const x=v.x,y=v.y;v.x=x*cr-y*sr;v.y=x*sr+y*cr;return v};
  out.p.set(Math.sin(b)*R,0,-Math.cos(b)*R);rot(out.p);out.p.x+=s.c[0]+(o.one?.05:0);out.p.y+=s.c[1];out.p.z+=s.c[2];out.p.z=Math.min(out.p.z,s.over?-.22:-.17);
- _d.set(Math.sin(a),s.up+(1-mid)*(s.over?.06:.42),-Math.cos(a));rot(_d).normalize();const g=Math.sign(s.a1-s.a0);_e.set(Math.cos(a)*g,0,Math.sin(a)*g);rot(_e);_e.addScaledVector(_d,-_e.dot(_d)).normalize().negate();_x.crossVectors(_d,_e);out.q.setFromRotationMatrix(_m.makeBasis(_x,_d,_e));out.e=e;return out}
+ _d.set(Math.sin(a),s.up+(1-mid)*(s.over?.06:.42),-Math.cos(a));rot(_d).normalize();_e.set(Math.cos(a),0,Math.sin(a));rot(_e);_e.addScaledVector(_d,-_e.dot(_d)).normalize();_x.crossVectors(_d,_e);out.q.setFromRotationMatrix(_m.makeBasis(_x,_d,_e));if(s.a1>s.a0)out.q.multiply(Q.setFromAxisAngle(A.set(0,1,0),-.55));out.e=e;return out}
 export const W={
  screwdriver:{n:'一字螺絲起子',t:'melee',dmg:26,hd:52,stag:.6,hs:1.1,cleave:1,reach:1.75,arc:.32,w:.6,L:[ST(.34),ST(.34),RL(.40)],H:[ST(.46,{lunge:1})],hold:.42,wind:.12,kind:'stab',blk:1.7,idle:[.25,-.25,-.42],irx:-.75,irz:.25,note:'貼身刺擊，背刺最快'},
  bat:{n:'球棒',t:'melee',dmg:34,hd:74,stag:1.25,hs:2.4,cleave:2.2,reach:2.35,arc:1.05,w:1,two:-.1,L:[RL(.50),LR(.50),OV(.52)],H:[RL(.62,{lunge:.7}),OV(.64,{lunge:.7})],hold:.55,wind:.18,kind:'blunt',blk:.9,idle:[.25,-.25,-.5],irx:-.42,irz:-.24,note:'打擊力強，容易把人打退'},
