@@ -71,11 +71,11 @@ export const LEVELS=[
    await calls([[BR,'欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],[BR,'天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],[SG,'閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
    await G.wait(1.2);G.audio.play('horn',{});await G.say([[CM,'班長……雷達站斷線了。剛剛還在報數字，現在整個頻道都是雜訊。'],[SG,'……打照明彈。']]);
    // 照明彈升空，整片海都是船
-   B.star(-18,74);await G.wait(.7);B.star(16,82);B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:V(0,7,120),fov:62,hold:1};await G.wait(3.6);
+   B.star(-16,54);await G.wait(.7);B.star(18,60);B.star(5,150);B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:V(0,7,120),fov:62,hold:1};await G.wait(3.6);
    await G.say([[BR,'……幹。'],[SG,'全員就射擊位置！等我口令！']],{cine:{look:V(0,7,120),fov:54}});
-  }else{G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.star(0,76)}
+  }else{G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.star(0,54)}
   men('combat');G.audio.setMood('combat',{chapter:0});B.war=1;B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
-  const stars=async()=>{while(B.on&&B.war){await G.wait(17);if(B.war){B.star(rand(-30,30),rand(66,92))}}};stars();
+  const stars=async()=>{let n=0;while(B.on&&B.war){await G.ev(()=>!B.on||!B.war||B.flare<.16);if(!B.on||!B.war)break;await G.wait(2.6);if(!B.on||!B.war)break;if(n++%2==0&&!sgt.dead)G.ui.bark(SG,n<2?'照明彈熄了！再打一發！':'照明彈！');B.star(rand(-24,24),rand(46,66));if(Math.random()<.5){await G.wait(1);B.star(rand(-30,30),rand(56,76))}}};stars();
   if(pw<1){
    G.ui.bark(SG,'民船擋不住就讓它靠！人一下船就打！自由射擊！');G.ui.hint(G.key('alt')+' 瞄準。舉槍很慢，先抓一個目標再開槍');
    G.obj('擋住搶灘的船（第 1/5 波）');await G.ev(()=>B.lcm[1].z<=B.lcm[1].tz+1);
@@ -83,7 +83,7 @@ export const LEVELS=[
    await G.say([[BR,'……原來共軍侵台就是這樣？感覺靠我們這排就夠了嘛！'],[SG,'把彈匣壓滿。這才第一批。']]);
   }
   // 2. 滾裝船放下兩棲車：六六火箭彈
-  if(pw<2){B.launch(B.roro);B.launch(B.lcm2);B.max=44;B.art=1.1;G.ui.bark(SG,'大的來了！滾裝船！兩艘……不對，三艘！');G.audio.play('horn',{});B.star(-26,96);
+  if(pw<2){B.launch(B.roro);B.launch(B.lcm2);B.max=44;B.art=1.1;G.ui.bark(SG,'大的來了！滾裝船！兩艘……不對，三艘！');G.audio.play('horn',{});B.star(-14,56);
    await G.ev(()=>B.roro[0].z<=B.roro[0].tz+12);const v=G.ifv(-3,49,0);v.name='兩棲突擊車';v.st='hold';v.drive(-3,43,1.5);setTimeout(()=>{},0);G.boss=v;G.wait(4).then(()=>{if(!v.dead)v.st='fight'});
    G.item('rocket',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(SG,'兩棲車上岸了！步槍打不穿！後面彈藥箱有六六火箭，快去拿！');
    let on=true,rt=0;w.tick.push(dt=>{if(!on)return;const has=p.gun('rocket'),q=has&&(has.cur>0||has.mags?.some(x=>x>0));if(v.dead||p.dead){on=false;G.mark=null;return}
@@ -101,7 +101,7 @@ export const LEVELS=[
   B.max=0;B.art=0;B.war=0;men('idle');for(const a of allies)a.lookP=V(a.pos.x*1.2,.9,60);G.audio.setMood('tension',{chapter:0});G.obj('');await G.wait(2.6);
   for(const s of[...B.roro,...B.lcm,...B.lcm2])if(!s.hit)s.back=1;B.retreat();B.star(0,100);await G.say([[BR,'……停了？船在往後退……他們撤了？'],[CM,'班長！其它單位剛剛就沒有再回報了……我們是否繼續等？'],[SG,'繼續呼叫！不管哪個頻道，都給我叫！']]);
   // 4. 特殊艦、雷射、無人機
-  await G.wait(1.5);B.launch(B.spec);B.star(-10,96);B.star(22,104);await G.wait(8.5);for(const s of B.spec)s.laser.visible=true;G.audio.play('alarm',{});await G.say([[CM,'海上那是什麼船？！有雷射在掃我們！！']],{cine:{look:V(-6,9,150),fov:50}});men('combat');G.audio.setMood('boss',{chapter:0});
+  await G.wait(1.5);B.launch(B.spec);B.star(-14,84);B.star(18,92);await G.wait(8.5);for(const s of B.spec)s.laser.visible=true;G.audio.play('alarm',{});await G.say([[CM,'海上那是什麼船？！有雷射在掃我們！！']],{cine:{look:V(-6,9,150),fov:50}});men('combat');G.audio.setMood('boss',{chapter:0});
   for(let d=1;d<=3;d++){G.obj(`擊落無人機（第 ${d}/3 批）`,null);const L=live();for(let i=0;i<d+1;i++){const t=L.length?L[(i+d)%L.length]:null;G.spawn('drone',-12+i*8,46,{y:7,dive:1,sp:4.4,tgt:i%2?t:null,route:[[t?t.pos.x:p.pos.x,t?t.pos.z+2:p.pos.z+2]]})}
    if(d==1)G.ui.hint('無人機鎖定後會俯衝自爆。在它變成紅光急叫之前打下來，或 {dodge} 躲開');await G.ev(()=>!G.enemies.some(e=>e.kind=='drone'&&!e.dead&&!e.gone));await G.wait(.9)}
   G.obj('');B.swarm();G.audio.play('alarm',{});await G.wait(1.1);await G.say([[SG,'天上……'],[SG,'全部都是！！臥倒——！！']],{cine:{look:V(0,16,90),fov:64}});
