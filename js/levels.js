@@ -30,7 +30,7 @@ const gun=(k,n,mags)=>({k,cur:0,mags:Array(mags-1).fill(0),ch:false,...n});
 const kit=(melee,guns,o={})=>({inv:{melee,guns,ammo:{},heal:2,molo:0,bang:0,filter:0,nv:false,mask:false,lamp:true,...o},cur:o.cur||melee[melee.length-1]});
 export const LEVELS=[
 // ============================== 第一章 ==============================
-{name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['screwdriver'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true}),
+{name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
  cp:[[0,18,PI,0],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
  build(w,G){const P=props(w),S={};
   // 南端百人登陸防線與寬闊沙灘（連接北側街道）
@@ -47,16 +47,19 @@ export const LEVELS=[
   w.fire(18,.7,40,1.6);w.fire(-22,.7,38,1.5);w.fire(34,.7,43,1.4);w.fire(-36,.7,44,1.4);
   w.lamp(0,5.5,18,0xffc88a,22,22,{f:1});w.lamp(-24,6,22,0xffa86a,16,22,{f:1});w.lamp(24,6,22,0xffa86a,16,22,{f:1});
   w.lamp(-18,16,38,0xff4a38,24,42,{f:1});w.lamp(20,16,40,0xff4a38,24,42,{f:1});
-  // 百人戰場 InstancedMesh（36 國軍守軍 + 72 共軍搶灘部隊 = 108 人，僅 3 次 Draw Call）
-  const N=108,gBody=new T.BoxGeometry(.42,.82,.26),gHead=new T.SphereGeometry(.15,7,6),gGun=new T.BoxGeometry(.07,.09,.78);
+  // 百人戰場 InstancedMesh（兩翼 36 國軍 + 遠處/兩翼 72 共軍，組合頭盔與四肢人形輪廓）
+  const mGeo=(parts)=>{const pos=[],norm=[],uv=[];let idx=[];for(const[g,px,py,pz]of parts){g.translate(px,py,pz);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv?.array,ix=g.index?.array,base=pos.length/3;for(let k=0;k<p.length;k++)pos.push(p[k]),norm.push(n[k]);for(let k=0;k<p.length/3*2;k++)uv.push(u?u[k]:0);if(ix)for(let k=0;k<ix.length;k++)idx.push(ix[k]+base);else for(let k=0;k<p.length/3;k++)idx.push(base+k);g.dispose()}const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new T.Float32BufferAttribute(norm,3));bg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));bg.setIndex(idx);return bg};
+  const N=108,gBody=mGeo([[new T.BoxGeometry(.40,.52,.24),0,.22,0],[new T.BoxGeometry(.36,.28,.28),0,.26,-.02],[new T.BoxGeometry(.14,.46,.16),-.11,-.22,0],[new T.BoxGeometry(.14,.46,.16),.11,-.22,0],[new T.BoxGeometry(.11,.42,.12),-.24,.18,.12],[new T.BoxGeometry(.11,.42,.12),.24,.18,.12]]);
+  const gHead=mGeo([[new T.BoxGeometry(.18,.18,.19),0,-.03,0],[new T.CylinderGeometry(.13,.15,.14,10),0,.06,0],[new T.CylinderGeometry(.16,.16,.03,10),0,.01,0]]);
+  const gGun=new T.BoxGeometry(.06,.08,.76);
   const mBody=new T.MeshStandardMaterial({roughness:.85}),mHead=new T.MeshStandardMaterial({color:0x3c4038,roughness:.75}),mGun=new T.MeshStandardMaterial({color:0x1b1c1e,roughness:.5});
   const iB=new T.InstancedMesh(gBody,mBody,N),iH=new T.InstancedMesh(gHead,mHead,N),iG=new T.InstancedMesh(gGun,mGun,N);
   iB.frustumCulled=iH.frustumCulled=iG.frustumCulled=false;
   const dm=new T.Object3D(),cROC=new T.Color(0x4c583a),cPLA=new T.Color(0x6e7160),crowd=[];
   for(let i=0;i<N;i++){
    const side=i<36?0:1;
-   const x=side==0?(i%2==0?-1:1)*rand(13,46):(i%3==0?-32:i%3==1?0:34)+rand(-13,13);
-   const z=side==0?rand(18.5,21.8):rand(28,50);
+   const x=side==0?(i%2==0?-1:1)*rand(14,46):(i%3==0?-32:i%3==1?(i%2==0?-1:1)*rand(18,26):34)+rand(-10,10);
+   const z=side==0?rand(18.5,21.8):rand(34,52);
    crowd.push({side,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.4,2.4),alive:true,gone:false,ft:rand(.2,2.2),crouch:side==0&&Math.random()<.55});
    iB.setColorAt(i,side==0?cROC:cPLA);
   }
@@ -69,15 +72,16 @@ export const LEVELS=[
     if(c.gone){dm.scale.setScalar(0);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);iH.setMatrixAt(i,dm.matrix);iG.setMatrixAt(i,dm.matrix);continue}
     if(!c.alive){
      dm.position.set(c.x,.14,c.z);dm.rotation.set(-PI/2,c.ph,0);dm.scale.setScalar(1);dm.updateMatrix();
-     iB.setMatrixAt(i,dm.matrix);dm.position.set(c.x,.16,c.z+Math.cos(c.ph)*.5);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
+     iB.setMatrixAt(i,dm.matrix);dm.position.set(c.x,.16,c.z+Math.cos(c.ph)*.56);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
      dm.scale.setScalar(0);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);continue;
     }
-    if(battle&&c.side==1&&c.z>25){c.z-=c.sp*dt;c.x+=Math.sin(t*1.2+c.ph)*.5*dt}
-    const bob=c.side==1&&battle&&c.z>25?Math.abs(Math.sin(t*9+c.ph))*.08:0,cy=c.crouch?.62:.92;
+    const minZ=Math.abs(c.x)<17?36:27;
+    if(battle&&c.side==1&&c.z>minZ){c.z-=c.sp*dt;c.x+=Math.sin(t*1.2+c.ph)*.4*dt}
+    const bob=c.side==1&&battle&&c.z>minZ?Math.abs(Math.sin(t*9+c.ph))*.08:0,cy=c.crouch?.72:1.0;
     const yaw=c.side==0?0:PI;
-    dm.position.set(c.x,cy*.5+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.set(1,c.crouch?.72:1,1);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);
-    dm.position.set(c.x,cy+.16+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
-    dm.position.set(c.x+(c.side==0?-.15:.15),cy-.05+bob,c.z+(c.side==0?.35:-.35));dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x,cy*.55+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.set(1,c.crouch?.75:1,1);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x,cy+.18+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x+(c.side==0?-.15:.15),cy+.02+bob,c.z+(c.side==0?.35:-.35));dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
     if(battle){
      c.ft-=dt;if(c.ft<=0){c.ft=rand(.9,2.8);
       const p0=V(c.x,cy,c.z+(c.side==0?.5:-.5)),p1=V(c.x+rand(-14,14),rand(.4,2.6),c.side==0?rand(28,48):rand(16,24));
@@ -108,7 +112,7 @@ export const LEVELS=[
   P.tree(-6.1,-34.6,8);S.P=P;return S},
  restore:[(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
- async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=true;await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
+ async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=true;p.equip('t65');await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
   const allies=[[-11,20.5],[-6.5,21],[-2.2,21.5],[2.6,21.5],[6.8,21],[11.5,20.5]].map(([x,z])=>{const a=G.npc('major',x,z,PI,'t65');a.allyCombat=true;a.hp=110;a.mode='combat';return a});
   for(const[x,z]of[[-13,38],[-7,40],[-2,42],[4,41],[9,39],[14,37]])G.spawn('pla',x,z,{g:'land',aware:true});
   G.obj('與國軍弟兄死守百人登陸防線',[0,34]);G.ui.bark('國軍連長','全連開火！共軍整團壓上來了，絕對不能退！');
@@ -124,7 +128,7 @@ export const LEVELS=[
   for(const a of allies){a.allyCombat=false;a.dead=true;a.lie()}
   for(const c of S.crowd){if(c.side==0){c.alive=false}else{c.gone=Math.random()<.82;c.alive=false}}S.crowdSync(0,0,false);
   S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.8);
-  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=68;p.equip('screwdriver');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
+  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=68;p.equip('bayonet');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
   await G.wait(1.0);await G.fade(0,1.2);
   await G.say([[Y,'……連長？班長？……整條防線……全都沒了。'],[Y,'共軍主力已經往內陸推進了……我得活著往北走，回嘉義找雅涵跟念念。']]);
   await G.reach(0,-1.5,3.2,'向北撤離，進入東港街道');S.crowdOn=false;S.crowdGrp.visible=false},
