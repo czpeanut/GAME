@@ -1,7 +1,7 @@
 import {home,clinic,roadGap,own} from './sr.js';
 // 七章關卡：場景、敵人配置、劇情流程。座標單位為公尺，往北為 -z
 import * as T from 'three';
-import {props,hex,weaponMesh,carGroup,ferry} from './models.js';
+import {props,hex,weaponMesh,carGroup,ferry,makeChar,look} from './models.js';
 import {coneMat,mergeStatic} from './world.js';
 import {makeShip} from './ship.js';
 import {prop as scanProp} from './scan.js';
@@ -47,41 +47,49 @@ export const LEVELS=[
   w.fire(18,.7,40,1.6);w.fire(-22,.7,38,1.5);w.fire(34,.7,43,1.4);w.fire(-36,.7,44,1.4);
   w.lamp(0,5.5,18,0xffc88a,22,22,{f:1});w.lamp(-24,6,22,0xffa86a,16,22,{f:1});w.lamp(24,6,22,0xffa86a,16,22,{f:1});
   w.lamp(-18,16,38,0xff4a38,24,42,{f:1});w.lamp(20,16,40,0xff4a38,24,42,{f:1});
-  // 百人戰場 InstancedMesh（兩翼 36 國軍 + 遠處/兩翼 72 共軍，組合頭盔與四肢人形輪廓）
-  const mGeo=(parts)=>{const pos=[],norm=[],uv=[];let idx=[];for(const[g,px,py,pz]of parts){g.translate(px,py,pz);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv?.array,ix=g.index?.array,base=pos.length/3;for(let k=0;k<p.length;k++)pos.push(p[k]),norm.push(n[k]);for(let k=0;k<p.length/3*2;k++)uv.push(u?u[k]:0);if(ix)for(let k=0;k<ix.length;k++)idx.push(ix[k]+base);else for(let k=0;k<p.length/3;k++)idx.push(base+k);g.dispose()}const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new T.Float32BufferAttribute(norm,3));bg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));bg.setIndex(idx);return bg};
-  const N=108,gBody=mGeo([[new T.BoxGeometry(.40,.52,.24),0,.22,0],[new T.BoxGeometry(.36,.28,.28),0,.26,-.02],[new T.BoxGeometry(.14,.46,.16),-.11,-.22,0],[new T.BoxGeometry(.14,.46,.16),.11,-.22,0],[new T.BoxGeometry(.11,.42,.12),-.24,.18,.12],[new T.BoxGeometry(.11,.42,.12),.24,.18,.12]]);
-  const gHead=mGeo([[new T.BoxGeometry(.18,.18,.19),0,-.03,0],[new T.CylinderGeometry(.13,.15,.14,10),0,.06,0],[new T.CylinderGeometry(.16,.16,.03,10),0,.01,0]]);
-  const gGun=new T.BoxGeometry(.06,.08,.76);
-  const mBody=new T.MeshStandardMaterial({roughness:.85}),mHead=new T.MeshStandardMaterial({color:0x3c4038,roughness:.75}),mGun=new T.MeshStandardMaterial({color:0x1b1c1e,roughness:.5});
-  const iB=new T.InstancedMesh(gBody,mBody,N),iH=new T.InstancedMesh(gHead,mHead,N),iG=new T.InstancedMesh(gGun,mGun,N);
-  iB.frustumCulled=iH.frustumCulled=iG.frustumCulled=false;
-  const dm=new T.Object3D(),cROC=new T.Color(0x4c583a),cPLA=new T.Color(0x6e7160),crowd=[];
+  // 百人戰場 InstancedMesh（直接使用 makeChar 真實士兵模型烘焙戰鬥姿勢，兩翼 36 國軍 + 72 共軍 = 108 人）
+  const bakeChar=(kind,crouch)=>{
+   const ch=makeChar(look(kind)),B=ch.B,m=ch.mesh,g=m.geometry.clone();
+   B.spine.rotation.set(.12,0,0);B.chest.rotation.set(.08,0,0);
+   B.uaR.rotation.set(-1.15,-.32,-.18);B.faR.rotation.set(-.85,0,0);
+   B.uaL.rotation.set(-1.25,.38,.25);B.faL.rotation.set(-.95,0,0);
+   if(crouch){ch.bones[0].position.y-=.32;B.thL.rotation.set(-1.05,0,.1);B.shL.rotation.set(1.25,0,0);B.thR.rotation.set(-.75,0,-.1);B.shR.rotation.set(.95,0,0)}
+   else{B.thL.rotation.set(-.22,0,.06);B.shL.rotation.set(.28,0,0);B.thR.rotation.set(.18,0,-.06);B.shR.rotation.set(.12,0,0)}
+   ch.root.updateMatrixWorld(true);m.skeleton.update();
+   const p=g.attributes.position,v=new T.Vector3();
+   for(let i=0;i<p.count;i++){m.getVertexPosition(i,v);p.setXYZ(i,v.x,v.y,v.z)}
+   g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
+   p.needsUpdate=true;g.computeVertexNormals();
+   return{geo:g,mat:m.material};
+  };
+  const bROC=bakeChar('major',true),bPLA=bakeChar('pla',false),N=108,nROC=36,nPLA=72;
+  const iROC=new T.InstancedMesh(bROC.geo,bROC.mat,nROC),iPLA=new T.InstancedMesh(bPLA.geo,bPLA.mat,nPLA);
+  const gGun=new T.BoxGeometry(.05,.07,.74),mGun=new T.MeshStandardMaterial({color:0x1b1c1e,roughness:.5});
+  const iG=new T.InstancedMesh(gGun,mGun,N);
+  iROC.frustumCulled=iPLA.frustumCulled=iG.frustumCulled=false;
+  const dm=new T.Object3D(),crowd=[];
   for(let i=0;i<N;i++){
-   const side=i<36?0:1;
+   const side=i<nROC?0:1;
    const x=side==0?(i%2==0?-1:1)*rand(14,46):(i%3==0?-32:i%3==1?(i%2==0?-1:1)*rand(18,26):34)+rand(-10,10);
    const z=side==0?rand(18.5,21.8):rand(34,52);
-   crowd.push({side,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.4,2.4),alive:true,gone:false,ft:rand(.2,2.2),crouch:side==0&&Math.random()<.55});
-   iB.setColorAt(i,side==0?cROC:cPLA);
+   crowd.push({side,idx:side==0?i:i-nROC,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.4,2.4),alive:true,gone:false,ft:rand(.2,2.2),crouch:side==0});
   }
-  iB.instanceColor.needsUpdate=true;
-  const cg=new T.Group();cg.add(iB,iH,iG);w.add(cg);
+  const cg=new T.Group();cg.add(iROC,iPLA,iG);w.add(cg);
   S.crowd=crowd;S.crowdOn=true;S.crowdGrp=cg;
   S.crowdSync=(dt,t,battle)=>{
    for(let i=0;i<N;i++){
-    const c=crowd[i];
-    if(c.gone){dm.scale.setScalar(0);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);iH.setMatrixAt(i,dm.matrix);iG.setMatrixAt(i,dm.matrix);continue}
+    const c=crowd[i],im=c.side==0?iROC:iPLA;
+    if(c.gone){dm.scale.setScalar(0);dm.updateMatrix();im.setMatrixAt(c.idx,dm.matrix);iG.setMatrixAt(i,dm.matrix);continue}
     if(!c.alive){
      dm.position.set(c.x,.14,c.z);dm.rotation.set(-PI/2,c.ph,0);dm.scale.setScalar(1);dm.updateMatrix();
-     iB.setMatrixAt(i,dm.matrix);dm.position.set(c.x,.16,c.z+Math.cos(c.ph)*.56);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
-     dm.scale.setScalar(0);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);continue;
+     im.setMatrixAt(c.idx,dm.matrix);dm.scale.setScalar(0);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);continue;
     }
     const minZ=Math.abs(c.x)<17?36:27;
     if(battle&&c.side==1&&c.z>minZ){c.z-=c.sp*dt;c.x+=Math.sin(t*1.2+c.ph)*.4*dt}
-    const bob=c.side==1&&battle&&c.z>minZ?Math.abs(Math.sin(t*9+c.ph))*.08:0,cy=c.crouch?.72:1.0;
+    const bob=c.side==1&&battle&&c.z>minZ?Math.abs(Math.sin(t*9+c.ph))*.07:0,cy=c.crouch?.92:1.24;
     const yaw=c.side==0?0:PI;
-    dm.position.set(c.x,cy*.55+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.set(1,c.crouch?.75:1,1);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);
-    dm.position.set(c.x,cy+.18+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
-    dm.position.set(c.x+(c.side==0?-.15:.15),cy+.02+bob,c.z+(c.side==0?.35:-.35));dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x,bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();im.setMatrixAt(c.idx,dm.matrix);
+    dm.position.set(c.x+(c.side==0?-.05:.05),cy+bob,c.z+(c.side==0?.38:-.38));dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
     if(battle){
      c.ft-=dt;if(c.ft<=0){c.ft=rand(.9,2.8);
       const p0=V(c.x,cy,c.z+(c.side==0?.5:-.5)),p1=V(c.x+rand(-14,14),rand(.4,2.6),c.side==0?rand(28,48):rand(16,24));
@@ -90,7 +98,7 @@ export const LEVELS=[
      }
     }
    }
-   iB.instanceMatrix.needsUpdate=iH.instanceMatrix.needsUpdate=iG.instanceMatrix.needsUpdate=true;
+   iROC.instanceMatrix.needsUpdate=iPLA.instanceMatrix.needsUpdate=iG.instanceMatrix.needsUpdate=true;
   };
   S.crowdSync(0,0,false);
   w.tick.push((dt,t)=>{if(S.crowdOn)S.crowdSync(dt,t,S.battle)});
