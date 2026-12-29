@@ -1,13 +1,14 @@
 import {home,clinic,roadGap,own} from './sr.js';
 // 七章關卡：場景、敵人配置、劇情流程。座標單位為公尺，往北為 -z
 import * as T from 'three';
-import {props,hex,weaponMesh,carGroup,ferry,makeChar,look} from './models.js';
+import {props,hex,weaponMesh,carGroup,ferry} from './models.js';
 import {coneMat,mergeStatic} from './world.js';
 import {makeShip} from './ship.js';
 import {prop as scanProp} from './scan.js';
 import {canvasTex,texSet} from './textures.js';
 import {rand,clamp,damp,smooth} from './util.js';
-import {initMotion,animate,gunAim,gunCarry} from './motion.js';
+import {beach} from './beach.js';
+import {gunAim} from './motion.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,Y='陳佑任',Q='李致晴';
 export const FRAGS={
 'M-01':{t:'新境界智庫選情推演簡報',w:'第一章，服務處',b:'（半焚毀，僅存第 7 頁）\n\n結論：維持「準戰爭邊緣」狀態，最有利於特別預算通過與基本盤催出。\n\n備註：民眾對實際登陸之預期低於 6%，毋須另行編列平民避難預算，避免引發不必要恐慌。'},
@@ -33,132 +34,8 @@ export const LEVELS=[
 {name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
  cp:[[0,18,PI,0],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
  build(w,G){const P=props(w),S={};
-  // 南端台灣海岸沙灘防線（濕沙潮間帶、消波塊、反登陸軌條砦、沙包掩體、台灣混凝土海堤、海岸機槍碉堡、木麻黃防風林）
-  w.plat(-52,-1.62,52,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-52,24,52,56,0,'sand');w.plat(-52,41,52,56,.01,'dirt',{c:[.35,.32,.28]});water(w,-240,48,240,260,-1.1);
-  for(const[x0,x1]of[[-44,-34],[-30,-20],[-16,-6],[-3,3],[6,16],[20,30],[34,44]])P.sandbags(x0,22,x1,22,1.05);
-  for(const x of[-28,-14,-5.5,5.5,14,28])P.jersey(x,19.5);
-  // 台灣海堤（東西兩翼混凝土海堤＋海域警示牌＋海岸機槍碉堡）
-  w.box(-30,0,11.5,44,2.3,3.2,'concrete',{c:[.62,.62,.60]});w.box(-30,2.3,12.7,44,.45,.9,'concrete',{c:[.55,.55,.53]});
-  w.box(30,0,11.5,44,2.3,3.2,'concrete',{c:[.62,.62,.60]});w.box(30,2.3,12.7,44,.45,.9,'concrete',{c:[.55,.55,.53]});
-  w.text(-16,1.45,13.15,3.8,1.05,0,'海域危險・禁止進入',{bg:'#a8261e',fg:'#f4f1e6'});
-  w.text(16,1.45,13.15,3.8,1.05,0,'軍事管制・嚴禁戲水',{bg:'#a8261e',fg:'#f4f1e6'});
-  // 海岸機槍碉堡（右側）與沙丘高地
-  w.box(19,0,15.5,5.4,1.3,4.2,'concrete',{c:[.58,.58,.55]});w.box(19,2.1,15.5,5.8,.75,4.6,'concrete',{c:[.52,.53,.50]});
-  for(const sx of[-1.9,1.9])w.box(19+sx,1.3,15.5,1.2,.8,3.8,'concrete',{c:[.55,.55,.52]});
-  // 海堤後方遮蔽群（序關期間遮蔽北側市區街口，進入第一關後隱藏）
-  const beachScreen=new T.Group();w.add(beachScreen);S.beachScreen=beachScreen;
-  const wallM=new T.MeshStandardMaterial({color:0x7c7b74,roughness:.92});
-  const bw=new T.Mesh(new T.BoxGeometry(26,3.2,2.2),wallM);bw.position.set(0,1.6,7.2);bw.castShadow=bw.receiveShadow=true;beachScreen.add(bw);
-  const bw2=new T.Mesh(new T.BoxGeometry(12,4.2,1.8),wallM);bw2.position.set(-11,2.1,2.5);beachScreen.add(bw2);
-  const bw3=new T.Mesh(new T.BoxGeometry(12,4.2,1.8),wallM);bw3.position.set(11,2.1,2.5);beachScreen.add(bw3);
-  const trkM=new T.MeshStandardMaterial({color:0x3c2e22,roughness:.95}),folM=new T.MeshStandardMaterial({color:0x1b2b18,roughness:.92});
-  const tPts=[];for(let tx=-50;tx<=50;tx+=3.8)for(const tz of[1.2,5.0,8.8])if(!(Math.abs(tx)<12&&tz>6))tPts.push([tx+(w.rnd()-.5)*1.6,tz+(w.rnd()-.5)*1.4,8.2+w.rnd()*4.2,2.8+w.rnd()*1.3]);
-  const iTrk=new T.InstancedMesh(new T.CylinderGeometry(.16,.26,1,6),trkM,tPts.length),iFol=new T.InstancedMesh(new T.DodecahedronGeometry(1,1),folM,tPts.length),tO=new T.Object3D();
-  tPts.forEach(([px,pz,h,r],idx)=>{tO.position.set(px,h*.3,pz);tO.scale.set(1,h*.6,1);tO.updateMatrix();iTrk.setMatrixAt(idx,tO.matrix);tO.position.set(px,h*.72,pz);tO.scale.set(r*1.2,r*1.45,r*1.2);tO.updateMatrix();iFol.setMatrixAt(idx,tO.matrix)});
-  iTrk.instanceMatrix.needsUpdate=iFol.instanceMatrix.needsUpdate=true;beachScreen.add(iTrk,iFol);
-  for(const[tx,tz]of[[-44,15],[-38,14],[-32,16],[32,15],[38,14],[44,16]])P.tree(tx,tz,6.5+w.rnd()*2);
-  P.car(-11,14,.4,'#59623f',{type:'pickup'});P.car(15,15,-.5,'#59623f',{type:'pickup'});P.crate(-4,16,.8);P.crate(4.5,15.5,.8);w.prop('ammobox',-3.2,0,16.5,.4);
-  for(let i=-10;i<=10;i++)P.tetra(i*4.6,38+(i%2)*2.2,1.15,i*.7);
-  // 反登陸軌條砦
-  for(let i=-6;i<=6;i++){const x=i*6.5+(i%2)*1.5;w.box(x,0,33.5,.16,1.5,1.5,'iron',{c:[.35,.28,.24],ry:.6,rx:.55,solid:false});w.box(x,0,33.5,.16,1.5,1.5,'iron',{c:[.35,.28,.24],ry:-.6,rx:-.55,solid:false})}
-  w.lamp(0,5.5,18,0xffc88a,22,22,{f:1});w.lamp(-24,6,22,0xffa86a,16,22,{f:1});w.lamp(24,6,22,0xffa86a,16,22,{f:1});
-  // 艦船建構（民用船、大型 RORO 滾裝船、特殊無人機母艦＋雷射光束）
-  const shipGrp=new T.Group();w.add(shipGrp);S.shipGrp=shipGrp;
-  const boxM=(W,H,D,c,em)=>{const m=new T.Mesh(new T.BoxGeometry(W,H,D),new T.MeshStandardMaterial({color:c,roughness:.8,emissive:em||0,emissiveIntensity:em?1.8:0}));m.castShadow=false;return m};
-  const mkShip=(kind,x,z,tz,sunk)=>{
-   const g=new T.Group();g.position.set(x,0,z);
-   if(kind=='civ'){g.add(boxM(3.4,1.6,10,0x2a2d30));const cb=boxM(2.6,1.8,2.8,0xc4bfb2);cb.position.set(0,1.6,2.2);g.add(cb)}
-   else if(kind=='roro'){g.add(boxM(6.8,3.6,24,0x2e3336));const br=boxM(6.2,3.2,5.5,0x3c4145);br.position.set(0,3.4,7.5);g.add(br);const rm=boxM(4.8,.25,4.2,0x202224);rm.position.set(0,1.1,-13.2);rm.rotation.x=.35;g.add(rm)}
-   else{g.add(boxM(5.8,3.2,22,0x1d2226));const tw=boxM(3.8,3.4,6.5,0x252b30);tw.position.set(0,3.1,2);g.add(tw);const lz=new T.Mesh(new T.CylinderGeometry(.06,.22,85,8),new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}));lz.rotation.x=PI/2;lz.position.set(0,4.5,-44);lz.visible=false;g.add(lz);g.laser=lz}
-   g.visible=false;shipGrp.add(g);return{g,kind,x,z,tz,sunk,hit:false,on:false};
-  };
-  S.civShips=[[-38,118,46,1],[-16,112,45,0],[4,122,47,1],[22,114,45,0],[40,120,46,1]].map(([x,z,tz,sk])=>mkShip('civ',x,z,tz,sk));
-  S.roroShips=[[-30,138,52,1],[-4,132,48,0],[28,136,49,0]].map(([x,z,tz,sk])=>mkShip('roro',x,z,tz,sk));
-  S.specShips=[[-18,144,72,0],[18,144,72,0]].map(([x,z,tz,sk])=>mkShip('spec',x,z,tz,sk));
-  // 40 架壓迫感無人機蜂群（InstancedMesh）
-  const swN=40,swG=new T.BoxGeometry(.55,.12,.55),swM=new T.MeshBasicMaterial({color:0xff3022}),iSw=new T.InstancedMesh(swG,swM,swN);
-  iSw.frustumCulled=false;iSw.visible=false;w.add(iSw);S.swarmGrp=iSw;S.swarmOn=false;
-  const swD=Array.from({length:swN},(_,i)=>({x:rand(-36,36),y:rand(12,24),z:rand(58,82),tx:rand(-26,26),tz:rand(15,26),sp:rand(11,17),ph:rand(6.28)}));
-  const swO=new T.Object3D();
-  w.tick.push((dt,t)=>{
-   for(const s of[...S.civShips,...S.roroShips,...S.specShips]){
-    if(!s.on)continue;
-    if(s.hit){s.g.position.y=damp(s.g.position.y,-2.6,1.2,dt);s.g.rotation.z=damp(s.g.rotation.z,.35,1.5,dt);continue}
-    if(s.z>s.tz){s.z=Math.max(s.tz,s.z-(s.kind=='civ'?9:s.kind=='roro'?8.5:10)*dt);s.g.position.z=s.z;if(s.sunk&&s.z<s.tz+24){s.hit=true;G.fx.boom(V(s.x,1.5,s.z),s.kind=='roro'?2.6:1.6);G.audio.play('boom',{p:V(s.x,0,s.z),v:.7})}}
-    if(s.g.laser&&s.g.laser.visible){s.g.rotation.y=Math.sin(t*1.6+s.x)*.28}
-   }
-   if(S.swarmOn){
-    iSw.visible=true;
-    for(let i=0;i<swN;i++){const q=swD[i],dx=q.tx-q.x,dz=q.tz-q.z,dy=1.6-q.y,l=Math.hypot(dx,dy,dz)||1;if(l>1.2){q.x+=dx/l*q.sp*dt;q.y+=dy/l*q.sp*.7*dt;q.z+=dz/l*q.sp*dt}else{q.x+=Math.sin(t*8+q.ph)*3*dt}swO.position.set(q.x,q.y+Math.sin(t*6+q.ph)*.3,q.z);swO.rotation.set(.2,Math.atan2(-dx,-dz),Math.sin(t*9+q.ph)*.2);swO.updateMatrix();iSw.setMatrixAt(i,swO.matrix)}
-    iSw.instanceMatrix.needsUpdate=true;
-   }
-  });
-  // 百人戰場 InstancedMesh（以 motion.js 骨架 IK 烘焙真實持槍／奔跑／蹲姿，共軍隨艦船登陸後才現身）
-  const bakeChar=(kind,mode)=>{
-   const ch=makeChar(look(kind)),B=ch.B,m=ch.mesh,g=m.geometry.clone();
-   const dum={root:ch.root,b:B,bones:ch.bones,pos:V(),vel:V(),yaw:0,sc:ch.sc||1,G:{time:0,world:{ground:()=>0}},kind};
-   initMotion(dum);const st={};if(mode=='run')gunCarry(st,1);else gunAim(st,1);
-   st.st='gun';st.still=mode!='run';st.plant=mode!='run';
-   if(mode=='crouch')st.crouch=1;
-   if(mode=='run'){dum.vel.set(0,0,3.2);for(let k=0;k<8;k++)animate(dum,.05,st)}
-   else for(let k=0;k<18;k++)animate(dum,.04,st);
-   ch.root.updateMatrixWorld(true);m.skeleton.update();
-   const gp=new T.Vector3(),gq=new T.Quaternion();B.haR.getWorldPosition(gp);B.haR.getWorldQuaternion(gq);
-   const p=g.attributes.position,v=new T.Vector3();
-   for(let i=0;i<p.count;i++){m.getVertexPosition(i,v);p.setXYZ(i,v.x,v.y,v.z)}
-   g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
-   p.needsUpdate=true;g.computeVertexNormals();
-   return{geo:g,mat:m.material,gp,gq};
-  };
-  const bROC=bakeChar('major','crouch'),bPLA=bakeChar('pla','aim'),bPLArun=bakeChar('pla','run'),N=108,nROC=36,nPLA=72;
-  const iROC=new T.InstancedMesh(bROC.geo,bROC.mat,nROC),iPLA=new T.InstancedMesh(bPLA.geo,bPLA.mat,nPLA),iPLAr=new T.InstancedMesh(bPLArun.geo,bPLArun.mat,nPLA);
-  const gGun=new T.BoxGeometry(.05,.07,.74),mGun=new T.MeshStandardMaterial({color:0x1b1c1e,roughness:.5});
-  const iG=new T.InstancedMesh(gGun,mGun,N);
-  iROC.frustumCulled=iPLA.frustumCulled=iPLAr.frustumCulled=iG.frustumCulled=false;
-  const dm=new T.Object3D(),crowd=[],_gp=new T.Vector3(),_gq=new T.Quaternion(),_rq=new T.Quaternion(),_gf=new T.Vector3(0,-.02,.24);
-  for(let i=0;i<N;i++){
-   const side=i<nROC?0:1;
-   const x=side==0?(i%2==0?-1:1)*rand(14,46):(i%3==0?-32:i%3==1?(i%2==0?-1:1)*rand(18,26):34)+rand(-10,10);
-   const z=side==0?rand(18.5,21.8):rand(50,60);
-   crowd.push({side,idx:side==0?i:i-nROC,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.8,2.7),alive:true,gone:side==1,wave:side==1?(i-nROC<36?1:2):0,ft:rand(.2,2.2),crouch:side==0});
-  }
-  const cg=new T.Group();cg.add(iROC,iPLA,iPLAr,iG);w.add(cg);
-  S.crowd=crowd;S.crowdOn=true;S.crowdGrp=cg;
-  S.crowdSync=(dt,t,battle)=>{
-   for(let i=0;i<N;i++){
-    const c=crowd[i],im=c.side==0?iROC:iPLA;
-    if(c.gone){dm.scale.setScalar(0);dm.updateMatrix();im.setMatrixAt(c.idx,dm.matrix);if(c.side==1)iPLAr.setMatrixAt(c.idx,dm.matrix);iG.setMatrixAt(i,dm.matrix);continue}
-    if(!c.alive){
-     dm.position.set(c.x,.14,c.z);dm.rotation.set(-PI/2,c.ph,0);dm.scale.setScalar(1);dm.updateMatrix();
-     im.setMatrixAt(c.idx,dm.matrix);if(c.side==1){dm.scale.setScalar(0);dm.updateMatrix();iPLAr.setMatrixAt(c.idx,dm.matrix)}
-     dm.scale.setScalar(0);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);continue;
-    }
-    const minZ=Math.abs(c.x)<17?36:27,running=c.side==1&&battle&&c.z>minZ;
-    if(running){c.z-=c.sp*dt;c.x+=Math.sin(t*1.4+c.ph)*.35*dt}
-    const bob=running?Math.abs(Math.sin(t*9+c.ph))*.06:0,yaw=c.side==0?0:PI;
-    const pose=c.side==0?bROC:running?bPLArun:bPLA;
-    dm.position.set(c.x,bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();
-    if(c.side==0)iROC.setMatrixAt(c.idx,dm.matrix);
-    else{
-     iPLA.setMatrixAt(c.idx,running?new T.Matrix4().makeScale(0,0,0):dm.matrix);
-     iPLAr.setMatrixAt(c.idx,running?dm.matrix:new T.Matrix4().makeScale(0,0,0));
-    }
-    _rq.setFromAxisAngle(V(0,1,0),yaw);
-    _gp.copy(pose.gp).add(_gf.clone().applyQuaternion(pose.gq)).applyQuaternion(_rq).add(V(c.x,bob,c.z));
-    _gq.copy(_rq).multiply(pose.gq);
-    dm.position.copy(_gp);dm.quaternion.copy(_gq);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
-    if(battle){
-     c.ft-=dt;if(c.ft<=0){c.ft=rand(.9,2.8);
-      const cy=c.crouch?.92:1.28,p0=V(c.x,cy,c.z+(c.side==0?.5:-.5)),p1=V(c.x+rand(-14,14),rand(.4,2.6),c.side==0?rand(28,48):rand(16,24));
-      G.fx.tracer(p0,p1,c.side==0?[1,4,1.5]:[4,1.4,.4]);
-      if(Math.random()<.28)G.fx.muzzle(p0,p1.clone().sub(p0).normalize(),.65);
-     }
-    }
-   }
-   iROC.instanceMatrix.needsUpdate=iPLA.instanceMatrix.needsUpdate=iPLAr.instanceMatrix.needsUpdate=iG.instanceMatrix.needsUpdate=true;
-  };
-  S.crowdSync(0,0,false);
-  w.tick.push((dt,t)=>{if(S.crowdOn)S.crowdSync(dt,t,S.battle)});
+  // 序幕海灘（地形、船團、部隊都在 beach.js）
+  S.beach=beach(w,P,G,S);S.ready=()=>S.beach.arm?.();
   // 街道
   w.plat(-7,-84,7,-1.62,0,'asphalt');w.plat(-22,-84,-7,0,0,'concrete');w.plat(7,-84,24,0,0,'concrete');street(w,P,-7,7,-1.5,-48,{skip:[[-1,-15,-28.5],[1,-19.5,-34]],gap:[[1,-43.4,-49]],lit:.05,zebra:[-44.5],text:[['慢',3.4,-13]]});for(const s of[-1,1])w.box(s*7,0,-1.2,4,7,.6,'plaster');
   P.car(-3.6,-10,.25,'#7d8287');P.scooter(3.9,-7.6,.4,'#2f5d8a');P.scooter(4.7,-8.6,1.2,'#b9bdc0',1);P.car(3.5,-22,PI-.2,'#3c4a58',{type:'van'});own(w,3142,r=>{for(const[x,z,a,t]of[[-4.4,-16.3,0,'truck'],[-4.1,-38,PI],[4.2,-35.6,0],[4.1,-41.4,PI]])P.park(x,z,a+(r()-.5)*.07,t?{type:t}:{})});P.rubble(5.2,-14,1.7);P.rubble(-4.9,-31,2,.7,'brick');P.scooter(-5.2,-6,.1,'#a33028');for(const p of[[2.2,-14.4],[-1.6,-19],[4.9,-29]])P.crate(p[0],p[1],.5,0,p[0]);
@@ -175,70 +52,71 @@ export const LEVELS=[
   for(const x of[-11,-7.5,-4])P.shelf(x,-52.4,3.4,PI/2,1.5);w.box(2.7,0,-54.9,3.4,1.05,.7,'wood',{c:[.9,.9,.88]});w.box(4.4,0,-52.6,.7,1.05,3.6,'wood',{c:[.9,.9,.88]});P.crate(3.9,-61.1,.8);P.crate(-.2,-61.2,.9,0,.2);P.crate(-.1,-61.2,.6,.9,.5);P.shelf(-4,-61.6,3,0,2);P.crate(-13,-61,.7);P.crate(-13.1,-57.4,.8);w.box(-12.6,1.2,-61.7,2,.03,.3,'metal',{solid:false});
   w.wall(-22,-48,-14,-48,3,'brick');w.wall(9,-66,9,-48,3.4,'brick');w.wall(9,-48,12,-48,3.4,'brick');P.house(9.2,-66,20,-48,3,'w',{g0:0});w.wall(-22,-66,9,-66,3.6,'brick');P.barrel(7.9,-52,'#4a5a4c');P.crate(8.1,-56.6,.8);P.scooter(6.5,-49.6,.2,'#d8d3c6',1);w.box(5.9,0,-64.8,1.4,1.2,1,'metal',{c:[.25,.4,.3]});w.lamp(5.6,2.75,-60.6,0xffc88a,9,8,{});P.car(-4.2,-41.5,1.9,'#8a2f28');P.scooter(1.8,-46.4,1.6,'#444');
   P.tree(-6.1,-34.6,8);S.P=P;return S},
- restore:[(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;S.beachScreen.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;S.beachScreen.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;S.beachScreen.visible=false;S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
+ restore:[(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
- async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=false;S.beachScreen.visible=true;p.equip('t65');await G.card('序幕','枋寮海岸防線','Day 00');
-  const sgt=G.npc('major',-3.6,21.2,PI,'t65'),comm=G.npc('major',-7.8,19.8,PI,'t65');
-  const allies=[sgt,comm,...[[-11.5,20.5],[2.6,21.5],[7.2,21],[11.5,20.5]].map(([x,z])=>G.npc('major',x,z,PI,'t65'))];
-  for(const a of allies){a.allyCombat=true;a.hp=120;a.mode='combat'}
-  // 1. 掩體待命與班長訓斥
-  G.obj('在沙包掩體後待命警戒',[0,22]);
-  await G.say([['國軍弟兄','欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],['國軍弟兄','天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],['班長','閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
-  // 2. 民用艦船持續湧入，多數被擊毀、少數靠岸 → 共軍隨船登陸
-  for(const s of S.civShips){s.on=true;s.g.visible=true}
-  G.ui.bark('班長','海面有船！大批民船強行靠岸——自由射擊！');
-  await G.wait(4.5);S.battle=true;
-  for(const c of S.crowd)if(c.side==1&&c.wave==1)c.gone=false;
-  for(const[x,z]of[[-14,46],[-6,48],[6,48],[14,46]])G.spawn('pla',x,z,{g:'w1',aware:true});
-  G.obj('清除搶灘共軍（第 1/5 波）',[0,34]);
-  await G.clear('w1','清除搶灘共軍（第 1/5 波）');
-  await G.say([['國軍弟兄','……原來共軍侵台就是這樣？感覺靠我們這排就夠了嘛！']]);
-  // 3. 大型 RORO 船接近＋兩棲車＋六六火箭彈＋5波攻勢
-  for(const s of S.roroShips){s.on=true;s.g.visible=true}
-  G.ui.bark('班長','別大意！遠方有大型 RORO 滾裝船接近！');
-  await G.wait(3.8);
-  for(const c of S.crowd)if(c.side==1&&c.wave==2)c.gone=false;
-  const ifv1=G.ifv(0,47,PI);ifv1.st='fight';ifv1.name='ZTD-05 兩棲突擊車';G.boss=ifv1;
-  for(const[x,z]of[[-12,47],[-5,48],[6,48],[13,47]])G.spawn('pla',x,z,{g:'w2',aware:true});
-  const rk=G.item('rocket',-3.2,16.5,{n:1,ry:.4});G.ui.bark('班長','大型滾裝船靠岸了！後面彈藥箱有六六火箭彈，快去拿來轟掉那台兩棲車！');
-  G.obj('拿取後方六六火箭彈擊毀兩棲車（第 2/5 波）',[-3.2,16.5]);
-  let rkTick=true;w.tick.push(()=>{if(!rkTick)return;if(ifv1.dead){G.boss=null;G.mark=null;rkTick=false;return}if(!p.gun('rocket')&&!G.items.some(i=>i.k=='rocket')&&!G.proj.length)G.item('rocket',-3.2,16.5,{n:1});G.mark=p.gun('rocket')?{x:ifv1.pos.x,z:ifv1.pos.z,y:2.2}:{x:-3.2,z:16.5,y:.5}});
-  await G.wait(4);G.ui.bark('班長','不要往後退！要擋住！等空軍跟砲兵營補過來！');
-  await G.ev(()=>ifv1.dead);G.boss=null;rkTick=false;
-  for(let wv=3;wv<=5;wv++){
-   G.obj(`守住沙灘防線（第 ${wv}/5 波）`,[0,34]);
-   for(let i=0;i<3+wv;i++)G.spawn(i==0&&wv>=4?'plaH':'pla',-15+i*5,46+rand(-2,3),{g:'w'+wv,aware:true});
-   await G.clear('w'+wv,`守住沙灘防線（第 ${wv}/5 波）`);
+ async(G,S)=>{const p=G.player,w=G.world,B=S.beach,SG='班長',CM='通訊兵',BR='國軍弟兄';let pw=G.save.pw||0;   // pw：已守住的波數，陣亡後從這一波接著打
+  G.fdv=1;G.fadeT=1;G.audio.setMood(pw?'combat':'tension',{chapter:0});p.equip('t65');await G.wait(.3);
+  const allies=[[-4.6,21,'t65'],[-8.4,20.6,'t65'],[4.7,21,'t65'],[8.8,21.2,'t65'],[13.4,21,'t65'],[-13.6,21,'t65']].map(([x,z,g])=>{const a=G.npc('major',x,z,PI,g);a.allyCombat=true;a.hp=150;return a});
+  const [sgt,comm]=allies,live=()=>allies.filter(a=>!a.dead),men=m=>{for(const a of allies)if(!a.dead)a.mode=m};
+  for(const a of allies){a.mode='idle';a.lookP=V(a.pos.x*1.2,.9,60)}
+  const calls=async L=>{for(const[n,s]of L)await G.say([[n,s]])};
+  const wave=async(n,T,X,o={})=>{G.obj(`${o.t||'守住沙灘防線'}（第 ${n}/5 波）`,o.m||null,o.sub);let i=0;for(const[k,x,z]of X){G.spawn(k,x,z??48,{g:'w'+n,aware:true});if(++i%3==0)await G.wait(T)}
+   // 殘敵太久沒解決就由弟兄收尾，避免卡關
+   const g=()=>G.enemies.filter(e=>e.group=='w'+n&&!e.dead&&!e.gone);let t0=G.time;await G.ev(()=>{const L=g();if(L.length<=2&&G.time-t0>45)for(const e of L)if(Math.random()<.004)e.hit({dmg:200,stag:3,dir:V(0,0,1),p:e.chest(V()),kind:'bullet'});return !L.length&&(!o.also||o.also())})};
+  const hold=n=>{G.save.pw=pw=n;G.keep();if(p.hp<70)p.hp=Math.min(100,p.hp+30);const c=n==1?3:n<4?5:4;G.item('ammo',2.1,20.4,{cal:'556',n:c*3});G.item('ammo',-2.1,20.5,{cal:'556',n:c*2});if(n==2||n==4)G.item('heal',.6,20.2);G.ui.toast('陣地補給送到：彈藥在沙包後面')};
+  // 1. 待命：安靜、黑、什麼都看不到
+  if(!pw){
+   await G.card('序幕','枋寮海岸防線','Day 00','beach');G.fadeT=0;G.fadeS=.7;
+   G.obj('在沙包後待命，注意海面',[0,21.2]);G.ui.hint(G.key('use')=='E'?'滑鼠轉動視角，W A S D 移動，{crouch} 蹲下躲沙包':'左搖桿移動，滑動畫面轉動視角。蹲下、手電筒在右上角「更多」');
+   await calls([[BR,'欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],[BR,'天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],[SG,'閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
+   await G.wait(1.2);G.audio.play('horn',{});await G.say([[CM,'班長……雷達站斷線了。剛剛還在報數字，現在整個頻道都是雜訊。'],[SG,'……打照明彈。']]);
+   // 照明彈升空，整片海都是船
+   B.star(-18,74);await G.wait(.7);B.star(16,82);B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:V(0,7,120),fov:62,hold:1};await G.wait(3.6);
+   await G.say([[BR,'……幹。'],[SG,'全員就射擊位置！等我口令！']],{cine:{look:V(0,7,120),fov:54}});
+  }else{G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.star(0,76)}
+  men('combat');G.audio.setMood('combat',{chapter:0});B.war=1;B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
+  const stars=async()=>{while(B.on&&B.war){await G.wait(17);if(B.war){B.star(rand(-30,30),rand(66,92))}}};stars();
+  if(pw<1){
+   G.ui.bark(SG,'民船擋不住就讓它靠！人一下船就打！自由射擊！');G.ui.hint(G.key('alt')+' 瞄準。舉槍很慢，先抓一個目標再開槍');
+   G.obj('擋住搶灘的船（第 1/5 波）');await G.ev(()=>B.lcm[1].z<=B.lcm[1].tz+1);
+   await wave(1,2.2,[['pla',-8,48.6],['pla',-3,48.8],['pla',8,48.8],['pla',11,48.6],['pla',-14,48.4]],{t:'擋住搶灘的船'});hold(1);
+   await G.say([[BR,'……原來共軍侵台就是這樣？感覺靠我們這排就夠了嘛！'],[SG,'把彈匣壓滿。這才第一批。']]);
   }
-  // 4. 五波結束，通訊兵回報失聯
-  await G.say([['通訊兵','班長！其它單位剛剛就沒有再回報到達時間了……長官，我們是否繼續等？'],['班長','繼續呼叫！再試一次無線電，不管哪個頻道都給我叫！']]);
-  // 5. 特殊軍艦＋雷射定位＋前三波無人機（未擊落會炸死隊友）＋蜂群炸暈
-  for(const s of S.specShips){s.on=true;s.g.visible=true}
-  await G.wait(2.5);for(const s of S.specShips)if(s.g.laser)s.g.laser.visible=true;
-  G.audio.play('alarm',{});G.ui.bark('通訊兵','海面上那是什麼船？！有雷射在掃我們！！');
-  for(let dw=1;dw<=3;dw++){
-   G.obj(`擊落無人機（第 ${dw}/3 波）`,[0,30]);
-   const liv=allies.filter(a=>!a.dead);
-   for(let i=0;i<dw+1;i++){const tgt=liv.length?liv[i%liv.length]:null;G.spawn('drone',-12+i*8,44,{y:6.5,dive:1,sp:4.2,tgt,route:[[tgt?tgt.pos.x:p.pos.x,tgt?tgt.pos.z:p.pos.z]]})}
-   await G.ev(()=>!G.enemies.some(e=>e.kind=='drone'&&!e.dead&&!e.gone));
-   await G.wait(.8);
-  }
-  G.ui.bark('班長','天上……全是無人機蜂群！！臥倒——！！');G.audio.play('alarm',{});
-  S.swarmOn=true;
-  for(let i=0;i<8;i++)G.spawn('drone',-20+i*5.5,42,{y:7,dive:1,sp:5.5,route:[[p.pos.x+rand(-4,4),p.pos.z]]});
-  await G.wait(2.4);G.explode(p.pos.clone().add(V(0,1,1.6)),4.5,18,1.5);G.white=1.8;p.daze=1.6;G.audio.deaf(1);await G.wait(.5);await G.fade(1,.9);
-  // 6. 戰場全滅、主角瀕死醒來 → 結束序關 → 省道步行過場
-  S.battle=false;S.swarmOn=false;S.swarmGrp.visible=false;for(const s of S.specShips)if(s.g.laser)s.g.laser.visible=false;
-  for(const e of G.enemies){e.dead=true;e.gone=true;e.root.visible=false}
-  for(const a of allies){a.allyCombat=false;a.dead=true;a.lie()}
-  for(const c of S.crowd){if(c.side==0){c.alive=false}else{c.gone=Math.random()<.82;c.alive=false}}S.crowdSync(0,0,false);
-  S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.9);w.fire(-8,0,23,.8);
-  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=18;p.equip('bayonet');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
-  await G.wait(1.2);await G.fade(0,1.4);
-  await G.say([[Y,'……都死了。建制全沒了……我要找誰回報？還有長官嗎？'],[Y,'……我的家人還好嗎？'],[Y,'先回去吧。']]);
-  await G.fade(1,1.0);S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.beachScreen.visible=false;
+  // 2. 滾裝船放下兩棲車：六六火箭彈
+  if(pw<2){B.launch(B.roro);B.launch(B.lcm2);B.max=44;B.art=1.1;G.ui.bark(SG,'大的來了！滾裝船！兩艘……不對，三艘！');G.audio.play('horn',{});B.star(-26,96);
+   await G.ev(()=>B.roro[0].z<=B.roro[0].tz+12);const v=G.ifv(-3,49,0);v.name='兩棲突擊車';v.st='hold';v.drive(-3,43,1.5);setTimeout(()=>{},0);G.boss=v;G.wait(4).then(()=>{if(!v.dead)v.st='fight'});
+   G.item('rocket',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(SG,'兩棲車上岸了！步槍打不穿！後面彈藥箱有六六火箭，快去拿！');
+   let on=true,rt=0;w.tick.push(dt=>{if(!on)return;const has=p.gun('rocket'),q=has&&(has.cur>0||has.mags?.some(x=>x>0));if(v.dead||p.dead){on=false;G.mark=null;return}
+    if(!q&&!G.items.some(i=>i.k=='rocket')&&!G.proj.length){if((rt+=dt)>2.5){rt=0;G.item('rocket',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(BR,'又找到一發火箭！在彈藥箱上！')}}else rt=0;
+    G.mark=q?{x:v.pos.x,z:v.pos.z,y:2.4}:{x:-3.2,z:16.5,y:.9}});
+   await wave(2,2.5,[['pla',-13,48.6],['pla',-9,48.8],['pla',9,48.8],['pla',14,48.6]],{t:'用六六火箭擊毀兩棲車',m:[-3.2,16.5],also:()=>v.dead});G.boss=null;on=false;G.mark=null;G.hitstop(.12);
+   if(comm&&!comm.dead)G.ui.bark(CM,'打中了！打中了！');hold(2);
+   await G.say([[SG,'不要往後退！擋住！等空軍跟砲兵營補過來！']]);
+  }else{B.launch(B.roro);B.launch(B.lcm2);for(const s of[...B.roro,...B.lcm2])s.z=s.tz+(s.sink?18:.2)}
+  if(pw<3){B.art=1.6;G.ui.bark(SG,'左邊！他們從左邊消波塊繞過來了！');await wave(3,2.4,[['pla',-24,47],['pla',-21,48.6],['pla',-27,48.4],['pla',3,48.8],['pla',-18,48.8],['pla',7,48.6]],{t:'擋住左翼迂迴',m:[-16,30]});hold(3)}
+  if(pw<4){B.art=3.2;G.ui.bark(SG,'砲擊——！趴下！！');for(const[x,z]of[[-15,27],[12,26.4],[-7,28],[17,24.8]]){B.impact(x,z,1.2);await G.wait(.55)}{const a=live().filter(a=>a!==sgt&&a!==comm).pop();if(a){B.impact(a.pos.x,a.pos.z+3.4,1);a.hit({dmg:999,dir:V(0,0,-1)});G.ui.bark(BR,'醫護兵！！有人中彈！！')}}B.art=1.8;
+   await wave(4,2.6,[['plaH',0,48.8],['pla',-10,48.6],['pla',10,48.6],['pla',-15,48.4],['pla',15,48.4],['pla',5,48.8]],{t:'壓制重裝步兵'});hold(4)}
+  if(pw<5){B.art=2.2;G.ui.bark(SG,'彈藥剩這些了！刺刀都給我裝上！一個都不准過！');await wave(5,1.9,[['pla',-6,48.8],['pla',6,48.8],['plaH',-12,48.6],['pla',12,48.6],['pla',-18,48.4],['pla',18,48.4],['plaH',2,48.8],['pla',-3,48.6]],{t:'守到最後'});hold(5)}
+  // 3. 突然安靜
+  B.max=0;B.art=0;B.war=0;men('idle');for(const a of allies)a.lookP=V(a.pos.x*1.2,.9,60);G.audio.setMood('tension',{chapter:0});G.obj('');await G.wait(2.6);
+  for(const s of[...B.roro,...B.lcm,...B.lcm2])if(!s.hit)s.back=1;B.retreat();B.star(0,100);await G.say([[BR,'……停了？船在往後退……他們撤了？'],[CM,'班長！其它單位剛剛就沒有再回報了……我們是否繼續等？'],[SG,'繼續呼叫！不管哪個頻道，都給我叫！']]);
+  // 4. 特殊艦、雷射、無人機
+  await G.wait(1.5);B.launch(B.spec);B.star(-10,96);B.star(22,104);await G.wait(8.5);for(const s of B.spec)s.laser.visible=true;G.audio.play('alarm',{});await G.say([[CM,'海上那是什麼船？！有雷射在掃我們！！']],{cine:{look:V(-6,9,150),fov:50}});men('combat');G.audio.setMood('boss',{chapter:0});
+  for(let d=1;d<=3;d++){G.obj(`擊落無人機（第 ${d}/3 批）`,null);const L=live();for(let i=0;i<d+1;i++){const t=L.length?L[(i+d)%L.length]:null;G.spawn('drone',-12+i*8,46,{y:7,dive:1,sp:4.4,tgt:i%2?t:null,route:[[t?t.pos.x:p.pos.x,t?t.pos.z+2:p.pos.z+2]]})}
+   if(d==1)G.ui.hint('無人機鎖定後會俯衝自爆。在它變成紅光急叫之前打下來，或 {dodge} 躲開');await G.ev(()=>!G.enemies.some(e=>e.kind=='drone'&&!e.dead&&!e.gone));await G.wait(.9)}
+  G.obj('');B.swarm();G.audio.play('alarm',{});await G.wait(1.1);await G.say([[SG,'天上……'],[SG,'全部都是！！臥倒——！！']],{cine:{look:V(0,16,90),fov:64}});
+  for(let i=0;i<7;i++){const a=allies[i%allies.length];G.fx.boom(V(a.pos.x+rand(-2,2),.6,a.pos.z+rand(-1,2)),1.3);G.audio.play('boom',{p:a.pos,v:.8});p.shake(.6);await G.wait(.17)}
+  p.hp=Math.max(p.hp,40);G.fx.boom(p.pos.clone().add(V(0,1,1.8)),1.6);G.white=1.8;p.daze=1.6;G.audio.deaf(1);p.shake(1.6);await G.wait(.35);await G.fade(1,.5);
+  // 5. 醒來，只剩自己
+  G.audio.setMood('emotion',{chapter:0});B.sw.o.visible=B.sw.e.visible=false;B.sw.t=-1;for(const s of B.spec){s.on=false;s.g.visible=false}for(const s of[...B.fish,...B.lcm,...B.lcm2])if(s.seed>5)s.on||(s.g.visible=false);
+  for(const e of G.enemies){e.dead=true;e.gone=true;if(e.root)e.root.visible=false}for(const a of allies){a.allyCombat=false;if(!a.dead){a.dead=true;a.lie()}}B.fallen();
+  w.fire(-1.6,0,26,1);w.fire(-8,0,23.4,.9);w.fire(10.5,0,24.4,1.1);G.items.slice().forEach(i=>{if(i.k!='x')G.scene.remove(i.m)});G.items.length=0;
+  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.inv.guns=p.inv.guns.filter(q=>q.k!='rocket');p.hp=18;p.equip('bayonet');p.inv.lamp=true;p.light=false;p.pos.set(0,0,17);p.yaw=PI;p.pitch=-.12;
+  await G.wait(1.8);await G.fade(0,2.4);await G.wait(1);
+  await G.say([[Y,'班長……？ 喂……']],{cine:{look:V(sgt.pos.x,.2,sgt.pos.z-.6),fov:60}});await G.say([[Y,'……都死了。建制全沒了……我要找誰回報？還有長官嗎？'],[Y,'……我的家人還好嗎？'],[Y,'先回去吧。']],{cine:{look:V(6,1.2,60),fov:58}});
+  await G.fade(1,1.4);S.beach.end();G.save.pw=0;for(const a of allies){a.dispose?.();G.scene.remove(a.root)}G.npcs.length=0;
   await G.slides('march');
-  p.hp=74;p.pos.set(0,0,-2);p.yaw=0;await G.fade(0,1.0)},
+  p.hp=74;p.pos.set(0,0,-2);p.yaw=0;p.pitch=0;p.light=true;G.audio.setMood('explore',{chapter:0});await G.fade(0,1.0)},
  async(G,S)=>{const p=G.player;G.player.inv.lamp=true;
   const e=G.spawn('thug',2.2,-12,{w:'bat',yaw:0,hp:.8,g:'a'}),e2=G.spawn('thug',-2.4,-13.2,{w:'pipe',yaw:0,hp:.8,g:'a'});
   const stand=(self,dt)=>{self.face(p.pos.x,p.pos.z,dt,4);self.anim(dt,{st:'fight',plant:true,grip:false,pose:T0=>{T0.uaR=[-1.1,-.2,-.3];T0.faR=[-.8,0,0];T0.chest=[0,-.15,0]}})};

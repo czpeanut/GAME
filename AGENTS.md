@@ -37,6 +37,7 @@
 | `js/music.js` | Crysis 3 風格混合管弦＋電子動態自適應配樂引擎（Web Audio API） | `CrysisScore` | 原生 Web Audio API | 低–中 |
 | `js/audio.js` | 音效取樣解碼、空間化混音、環境音、耳鳴、配樂橋接 | `Sound` | `util.js`, `music.js`, `data/sound.json` | 中 |
 | `js/levels.js` | 七章關卡建構、敵人與物品配置、劇情對話與 3D 過場腳本 | `LEVELS`, `FRAGS` | `sr.js`, `models.js`, `world.js`, `ship.js`, `scan.js`, `textures.js` | 高 |
+| `js/beach.js` | 序幕枋寮海岸：海浪、船團、低面數部隊、照明彈、砲擊、無人機蜂群（只在第一章 stage 0 建立，`S.beach.end()` 釋放） | `beach`, `slope` | `models.js`, `motion.js`, `util.js` | 中 |
 | `js/world.js` | 關卡網格、碰撞盒、視線/射線查詢、尋路 Flow Field、燈光 | `World`, `sky`, `skyTex`, `coneMat`, `mergeStatic` | `dress.js`, `scan.js`, `gi.js` | 高 |
 | `js/fx.js` | 粒子、血跡貼花、雨/沙/灰燼、SSAO/SSR、墨線與最終後製著色器 | `FX`, `Post` | `textures.js`, `util.js` | 中–高 |
 | `js/gi.js`, `js/far.js`, `js/dress.js`, `js/tw.js`, `js/st.js`, `js/sr.js`, `js/scan.js`, `js/guns.js`, `js/cars.js`, `js/moto.js`, `js/fleet.js`, `js/props.js`, `js/ship.js`, `js/pile.js`, `js/textures.js` | 場景烘焙光線、遠景、台灣街景建築與招牌、載具、掃描道具、槍械外觀、貼圖 | 各模組專責匯出 | `three`, `util.js` | 低–中 |
@@ -131,6 +132,11 @@
 | 角色動作模組修復 | Character & Animation Engineer | `DONE` | `js/motion.js`, `js/ragdoll.js`, `js/actors.js`, `js/player.js`, `js/levels.js` | 新增 `gunAim`, `gunCarry`, `gunRecoil`, `S.still`, `S.gun`, `ensureRest`, `lookT`, `gunMode`, `noGrip` | `node --check` 通過；`BP0` 與 `ZBP` 零 `NaN`、待機屈膝 `9.88°`、五種槍械瞄準軸誤差 `0.00°`、左掌誤差 `0.0000m`、屍體靜止漂移 `4.215e-8 rad`、布娃娃倒地起身通過 |
 | 過場動畫與電影 UI 升級 | Cinematics & Narrative Director | `DONE` | `js/slides.js`, `index.html`, `style.css`, `js/main.js`, `js/levels.js` | 新增 `renderSlide`, `#cinebar`, `#skipbtn`, `G.skipAll`, `cine.pos/fov/mood` | 瀏覽器實測通過：主選單、雷達分鏡、飛機分鏡、電影黑邊、`#sub` 抬升、`#skipbtn` 與 `Esc` 略過、第一章標題卡與 3D 過場正常，零未捕捉錯誤 |
 | Crysis 3 風格自適應配樂 | Audio & Music Composer | `DONE` | `js/music.js`, `js/audio.js`, `js/main.js`, `js/levels.js` | 新增 `CrysisScore`, `setMusicVol`, `setMood`, `setIntensity`, `cue`, `duckMusic` | `node --check` 通過；瀏覽器設定面板 `#s-mvol`（「音樂音量」）顯示 `0.75` 且可調至 `0.50` |
+
+| 序幕海灘重做與效能修正 | Claude | `DONE` | `js/beach.js`（新增）, `js/levels.js`, `js/main.js`, `style.css`, `data/gi/0*.png` | 新增 `G.crowd`（`ray`/`shot`/`blast`）、`G.lights`、`G.keep()`、`G.save.pw`（序幕已守住波數）、`G.card(a,b,c,img)` | 場景面數 636 萬降到 124 萬；序幕全程與七章自動過關通過 |
+
+**效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
+**光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。
 
 ---
 

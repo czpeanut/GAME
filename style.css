@@ -115,3 +115,7 @@ body.cn #sub,body.sl #sub{bottom:max(10.5vh,92px)!important;z-index:8;transition
 @media(prefers-reduced-motion:reduce){#cinebar i,#card p,#card h2,#card h2::after,#card span{animation:none;transition:none}}
 @media(max-height:460px){#cinebar i{height:10vh}#skipbtn{bottom:1.5vh;right:14px;font-size:12px}}
 
+@media(max-width:1180px){#boss{top:92px}}
+
+#more{position:absolute;right:calc(14px + env(safe-area-inset-right));top:62px;display:flex;flex-direction:row-reverse;gap:8px;align-items:center}#moreb{all:unset;box-sizing:border-box;min-width:48px;height:44px;padding:0 10px;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--bone);background:#0d0e10a6;border:1.5px solid #ffffff52;border-radius:12px;touch-action:none}#moreb[aria-expanded=true]{background:#ddd4bf;color:#1b1916}
+#mtray{display:none;gap:7px}#moreb[aria-expanded=true]+#mtray{display:flex}#mtray .b{position:static;width:46px;height:46px;font-size:13px}#mtray .b.off{display:none}
