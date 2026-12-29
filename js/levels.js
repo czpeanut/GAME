@@ -30,15 +30,66 @@ const gun=(k,n,mags)=>({k,cur:0,mags:Array(mags-1).fill(0),ch:false,...n});
 const kit=(melee,guns,o={})=>({inv:{melee,guns,ammo:{},heal:2,molo:0,bang:0,filter:0,nv:false,mask:false,lamp:true,...o},cur:o.cur||melee[melee.length-1]});
 export const LEVELS=[
 // ============================== 第一章 ==============================
-{name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-24,-84,26,62],env:{...NIGHT,weather:{k:'ash',o:.35,c:0x8d857a},snd:{wind:.4,night:.6,dark:.5,space:1.4}},kit:kit(['screwdriver'],[gun('t65',{cur:15},3)],{ammo:{'556':30},heal:2,lamp:true}),
+{name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['screwdriver'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true}),
  cp:[[0,18,PI,0],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
  build(w,G){const P=props(w),S={};
-  // 南端登陸防線與沙灘（取代舊地下室，直接連接北側街道）
-  w.plat(-24,-1.62,26,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-24,24,26,54,0,'sand');water(w,-160,48,160,160,-1.1);
-  P.sandbags(-9,22,-2,22,1.05);P.sandbags(2,22,9,22,1.05);P.jersey(-5.5,19.5);P.jersey(5.5,19.5);
-  P.car(-11,14,.4,'#59623f',{type:'pickup'});P.crate(-4,16,.8);P.crate(4.5,15.5,.8);w.prop('ammobox',-3.2,0,16.5,.4);
-  for(let i=-4;i<=4;i++)P.tetra(i*4.6,38+(i%2)*1.5,1.1,i*.7);
-  w.fire(12,.7,42,1.5);w.fire(-10,.7,36,1.2);w.lamp(0,4.5,18,0xffc88a,18,16,{f:1});w.lamp(0,4.5,36,0xff8a50,16,18,{f:1});
+  // 南端百人登陸防線與寬闊沙灘（連接北側街道）
+  w.plat(-52,-1.62,52,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-52,24,52,56,0,'sand');water(w,-220,48,220,180,-1.1);
+  for(const[x0,x1]of[[-44,-34],[-30,-20],[-16,-6],[-3,3],[6,16],[20,30],[34,44]])P.sandbags(x0,22,x1,22,1.05);
+  for(const x of[-28,-14,-5.5,5.5,14,28])P.jersey(x,19.5);
+  P.car(-11,14,.4,'#59623f',{type:'pickup'});P.car(15,15,-.5,'#59623f',{type:'pickup'});P.crate(-4,16,.8);P.crate(4.5,15.5,.8);w.prop('ammobox',-3.2,0,16.5,.4);
+  for(let i=-10;i<=10;i++)P.tetra(i*4.6,37+(i%2)*1.8,1.1,i*.7);
+  // 3 艘搶灘登陸艇剪影與灘頭火光
+  for(const lx of[-32,0,34]){
+   w.box(lx,.4,52,5.6,1.8,13,'iron',{c:[.22,.24,.23]});w.box(lx,1.9,56.5,5.4,1.6,3.2,'iron',{c:[.2,.22,.21]});
+   w.box(lx,.1,44.2,4.4,.2,3.4,'iron',{c:[.18,.2,.19],rx:.22});w.fire(lx+rand(-2,2),1.4,50,1.3);
+  }
+  w.fire(18,.7,40,1.6);w.fire(-22,.7,38,1.5);w.fire(34,.7,43,1.4);w.fire(-36,.7,44,1.4);
+  w.lamp(0,5.5,18,0xffc88a,22,22,{f:1});w.lamp(-24,6,22,0xffa86a,16,22,{f:1});w.lamp(24,6,22,0xffa86a,16,22,{f:1});
+  w.lamp(-18,16,38,0xff4a38,24,42,{f:1});w.lamp(20,16,40,0xff4a38,24,42,{f:1});
+  // 百人戰場 InstancedMesh（36 國軍守軍 + 72 共軍搶灘部隊 = 108 人，僅 3 次 Draw Call）
+  const N=108,gBody=new T.BoxGeometry(.42,.82,.26),gHead=new T.SphereGeometry(.15,7,6),gGun=new T.BoxGeometry(.07,.09,.78);
+  const mBody=new T.MeshStandardMaterial({roughness:.85}),mHead=new T.MeshStandardMaterial({color:0x3c4038,roughness:.75}),mGun=new T.MeshStandardMaterial({color:0x1b1c1e,roughness:.5});
+  const iB=new T.InstancedMesh(gBody,mBody,N),iH=new T.InstancedMesh(gHead,mHead,N),iG=new T.InstancedMesh(gGun,mGun,N);
+  iB.frustumCulled=iH.frustumCulled=iG.frustumCulled=false;
+  const dm=new T.Object3D(),cROC=new T.Color(0x4c583a),cPLA=new T.Color(0x6e7160),crowd=[];
+  for(let i=0;i<N;i++){
+   const side=i<36?0:1;
+   const x=side==0?rand(-44,44):(i%3==0?-32:i%3==1?0:34)+rand(-13,13);
+   const z=side==0?rand(18.5,21.8):rand(26,50);
+   crowd.push({side,x:clamp(x,-48,48),z,bx:x,bz:z,ph:rand(6.28),sp:rand(1.4,2.4),alive:true,gone:false,ft:rand(.2,2.2),crouch:side==0&&Math.random()<.55});
+   iB.setColorAt(i,side==0?cROC:cPLA);
+  }
+  iB.instanceColor.needsUpdate=true;
+  const cg=new T.Group();cg.add(iB,iH,iG);w.add(cg);
+  S.crowd=crowd;S.crowdOn=true;S.crowdGrp=cg;
+  S.crowdSync=(dt,t,battle)=>{
+   for(let i=0;i<N;i++){
+    const c=crowd[i];
+    if(c.gone){dm.scale.setScalar(0);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);iH.setMatrixAt(i,dm.matrix);iG.setMatrixAt(i,dm.matrix);continue}
+    if(!c.alive){
+     dm.position.set(c.x,.14,c.z);dm.rotation.set(-PI/2,c.ph,0);dm.scale.setScalar(1);dm.updateMatrix();
+     iB.setMatrixAt(i,dm.matrix);dm.position.set(c.x,.16,c.z+Math.cos(c.ph)*.5);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
+     dm.scale.setScalar(0);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);continue;
+    }
+    if(battle&&c.side==1&&c.z>25){c.z-=c.sp*dt;c.x+=Math.sin(t*1.2+c.ph)*.5*dt}
+    const bob=c.side==1&&battle&&c.z>25?Math.abs(Math.sin(t*9+c.ph))*.08:0,cy=c.crouch?.62:.92;
+    const yaw=c.side==0?0:PI;
+    dm.position.set(c.x,cy*.5+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.set(1,c.crouch?.72:1,1);dm.updateMatrix();iB.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x,cy+.16+bob,c.z);dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iH.setMatrixAt(i,dm.matrix);
+    dm.position.set(c.x+(c.side==0?-.15:.15),cy-.05+bob,c.z+(c.side==0?.35:-.35));dm.rotation.set(0,yaw,0);dm.scale.setScalar(1);dm.updateMatrix();iG.setMatrixAt(i,dm.matrix);
+    if(battle){
+     c.ft-=dt;if(c.ft<=0){c.ft=rand(.9,2.8);
+      const p0=V(c.x,cy,c.z+(c.side==0?.5:-.5)),p1=V(c.x+rand(-14,14),rand(.4,2.6),c.side==0?rand(28,48):rand(16,24));
+      G.fx.tracer(p0,p1,c.side==0?[1,4,1.5]:[4,1.4,.4]);
+      if(Math.random()<.28)G.fx.muzzle(p0,p1.clone().sub(p0).normalize(),.65);
+     }
+    }
+   }
+   iB.instanceMatrix.needsUpdate=iH.instanceMatrix.needsUpdate=iG.instanceMatrix.needsUpdate=true;
+  };
+  S.crowdSync(0,0,false);
+  w.tick.push((dt,t)=>{if(S.crowdOn)S.crowdSync(dt,t,S.battle)});
   // 街道
   w.plat(-7,-84,7,-1.62,0,'asphalt');w.plat(-22,-84,-7,0,0,'concrete');w.plat(7,-84,24,0,0,'concrete');street(w,P,-7,7,-1.5,-48,{skip:[[-1,-15,-28.5],[1,-19.5,-34]],gap:[[1,-43.4,-49]],lit:.05,zebra:[-44.5],text:[['慢',3.4,-13]]});for(const s of[-1,1])w.box(s*7,0,-1.2,4,7,.6,'plaster');
   P.car(-3.6,-10,.25,'#7d8287');P.scooter(3.9,-7.6,.4,'#2f5d8a');P.scooter(4.7,-8.6,1.2,'#b9bdc0',1);P.car(3.5,-22,PI-.2,'#3c4a58',{type:'van'});own(w,3142,r=>{for(const[x,z,a,t]of[[-4.4,-16.3,0,'truck'],[-4.1,-38,PI],[4.2,-35.6,0],[4.1,-41.4,PI]])P.park(x,z,a+(r()-.5)*.07,t?{type:t}:{})});P.rubble(5.2,-14,1.7);P.rubble(-4.9,-31,2,.7,'brick');P.scooter(-5.2,-6,.1,'#a33028');for(const p of[[2.2,-14.4],[-1.6,-19],[4.9,-29]])P.crate(p[0],p[1],.5,0,p[0]);
@@ -55,24 +106,28 @@ export const LEVELS=[
   for(const x of[-11,-7.5,-4])P.shelf(x,-52.4,3.4,PI/2,1.5);w.box(2.7,0,-54.9,3.4,1.05,.7,'wood',{c:[.9,.9,.88]});w.box(4.4,0,-52.6,.7,1.05,3.6,'wood',{c:[.9,.9,.88]});P.crate(3.9,-61.1,.8);P.crate(-.2,-61.2,.9,0,.2);P.crate(-.1,-61.2,.6,.9,.5);P.shelf(-4,-61.6,3,0,2);P.crate(-13,-61,.7);P.crate(-13.1,-57.4,.8);w.box(-12.6,1.2,-61.7,2,.03,.3,'metal',{solid:false});
   w.wall(-22,-48,-14,-48,3,'brick');w.wall(9,-66,9,-48,3.4,'brick');w.wall(9,-48,12,-48,3.4,'brick');P.house(9.2,-66,20,-48,3,'w',{g0:0});w.wall(-22,-66,9,-66,3.6,'brick');P.barrel(7.9,-52,'#4a5a4c');P.crate(8.1,-56.6,.8);P.scooter(6.5,-49.6,.2,'#d8d3c6',1);w.box(5.9,0,-64.8,1.4,1.2,1,'metal',{c:[.25,.4,.3]});w.lamp(5.6,2.75,-60.6,0xffc88a,9,8,{});P.car(-4.2,-41.5,1.9,'#8a2f28');P.scooter(1.8,-46.4,1.6,'#444');
   P.tree(-6.1,-34.6,8);S.P=P;return S},
- restore:[(G,S)=>{G.items.length;},()=>{},(G,S)=>{S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
+ restore:[(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
- async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
-  const allies=[[-7.5,21],[-3.2,21.5],[3.4,21.5],[7.8,21]].map(([x,z])=>{const a=G.npc('major',x,z,PI,'t65');a.allyCombat=true;a.hp=95;a.mode='combat';return a});
-  for(const[x,z]of[[-9,38],[-3,41],[3,40],[9,37]])G.spawn('pla',x,z,{g:'land',aware:true});
-  G.obj('與國軍弟兄守住南端登陸防線',[0,34]);G.ui.bark('國軍班長','共軍搶灘了！守住沙包線，別讓他們上岸！');
-  G.ui.hint(G.key('alt')=='右鍵'?'按住右鍵瞄準，左鍵射擊；{crouch} 蹲下躲在沙包後':'按「瞄準」開鏡，點「攻擊」射擊');
-  await G.wait(5.5);for(const[x,z]of[[-6,43],[0,45],[7,42]])G.spawn('pla',x,z,{g:'land',aware:true});G.spawn('plaH',-1,44,{g:'land',aware:true});
-  await G.wait(8.5);G.ui.bark('國軍排長','頭上！無人機蜂群來了——臥倒！！');G.audio.play('alarm',{});
-  for(let i=0;i<5;i++)G.spawn('drone',-8+i*4,42,{y:6.5,route:[[p.pos.x+rand(-3,3),p.pos.z+rand(-2,2)],[p.pos.x,p.pos.z]]});
+ async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=true;await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
+  const allies=[[-11,20.5],[-6.5,21],[-2.2,21.5],[2.6,21.5],[6.8,21],[11.5,20.5]].map(([x,z])=>{const a=G.npc('major',x,z,PI,'t65');a.allyCombat=true;a.hp=110;a.mode='combat';return a});
+  for(const[x,z]of[[-13,38],[-7,40],[-2,42],[4,41],[9,39],[14,37]])G.spawn('pla',x,z,{g:'land',aware:true});
+  G.obj('與國軍弟兄死守百人登陸防線',[0,34]);G.ui.bark('國軍連長','全連開火！共軍整團壓上來了，絕對不能退！');
+  G.ui.hint(G.key('alt')=='右鍵'?'按住右鍵瞄準，左鍵射擊；{crouch} 蹲在沙包後躲砲火':'按「瞄準」開鏡，點「攻擊」射擊');
+  let shellT=0;const barr=dt=>{if(!S.battle)return;shellT-=dt;if(shellT<=0){shellT=rand(1.3,2.3);const sx=rand(-38,38),sz=rand(22,42);if(Math.abs(sx-p.pos.x)>6||Math.abs(sz-p.pos.z)>6){G.fx.boom(V(sx,.2,sz),rand(1.1,1.8));G.audio.play('boom',{p:V(sx,0,sz),v:.55});p.shake(.14);for(const c of S.crowd)if(c.alive&&Math.hypot(c.x-sx,c.z-sz)<6)c.alive=false}}};
+  w.tick.push(barr);
+  await G.wait(5.5);for(const[x,z]of[[-10,43],[-4,45],[2,46],[8,44],[13,42]])G.spawn('pla',x,z,{g:'land',aware:true});G.spawn('plaH',-3,44,{g:'land',aware:true});G.spawn('plaH',5,44,{g:'land',aware:true});
+  await G.wait(8.5);G.ui.bark('國軍排長','天上！黑壓壓一片無人機蜂群——臥倒！！');G.audio.play('alarm',{});
+  for(let i=0;i<10;i++)G.spawn('drone',-24+i*5.2,44+(i%2)*4,{y:6.5+rand(0,3),route:[[p.pos.x+rand(-8,8),p.pos.z+rand(-4,4)],[p.pos.x,p.pos.z]]});
   await G.wait(2.8);G.explode(p.pos.clone().add(V(0,1,1.6)),4.5,26,1.3);G.white=1.6;p.daze=1.4;G.audio.deaf(1);await G.wait(.5);await G.fade(1,.9);
+  S.battle=false;
   for(const e of G.enemies){e.dead=true;e.gone=true;e.root.visible=false}
   for(const a of allies){a.allyCombat=false;a.dead=true;a.lie()}
+  for(const c of S.crowd){if(c.side==0){c.alive=false}else{c.gone=Math.random()<.82;c.alive=false}}S.crowdSync(0,0,false);
   S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.8);
   p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=68;p.equip('screwdriver');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
   await G.wait(1.0);await G.fade(0,1.2);
-  await G.say([[Y,'……班長？連長？……全都陣亡了。'],[Y,'防線被突破，共軍已經往內陸推進了……我得活著往北走，回嘉義找雅涵跟念念。']]);
-  await G.reach(0,-1.5,3.2,'向北撤離，進入東港街道')},
+  await G.say([[Y,'……連長？班長？……整條防線……全都沒了。'],[Y,'共軍主力已經往內陸推進了……我得活著往北走，回嘉義找雅涵跟念念。']]);
+  await G.reach(0,-1.5,3.2,'向北撤離，進入東港街道');S.crowdOn=false;S.crowdGrp.visible=false},
  async(G,S)=>{const p=G.player;G.player.inv.lamp=true;
   const e=G.spawn('thug',2.2,-12,{w:'bat',yaw:0,hp:.8,g:'a'}),e2=G.spawn('thug',-2.4,-13.2,{w:'pipe',yaw:0,hp:.8,g:'a'});
   const stand=(self,dt)=>{self.face(p.pos.x,p.pos.z,dt,4);self.anim(dt,{st:'fight',plant:true,grip:false,pose:T0=>{T0.uaR=[-1.1,-.2,-.3];T0.faR=[-.8,0,0];T0.chest=[0,-.15,0]}})};
