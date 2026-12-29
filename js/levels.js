@@ -30,14 +30,15 @@ const gun=(k,n,mags)=>({k,cur:0,mags:Array(mags-1).fill(0),ch:false,...n});
 const kit=(melee,guns,o={})=>({inv:{melee,guns,ammo:{},heal:2,molo:0,bang:0,filter:0,nv:false,mask:false,lamp:true,...o},cur:o.cur||melee[melee.length-1]});
 export const LEVELS=[
 // ============================== 第一章 ==============================
-{name:'第一章　東港廢墟',bounds:[-22,-84,24,14],env:{...NIGHT,weather:{k:'ash',o:.35,c:0x8d857a},snd:{wind:.4,night:.6,dark:.5,space:1.4}},kit:kit(['screwdriver'],[],{heal:1,lamp:false}),
- cp:[[1.4,6.2,2.5,-2.6],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
+{name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-24,-84,26,62],env:{...NIGHT,weather:{k:'ash',o:.35,c:0x8d857a},snd:{wind:.4,night:.6,dark:.5,space:1.4}},kit:kit(['screwdriver'],[gun('t65',{cur:15},3)],{ammo:{'556':30},heal:2,lamp:true}),
+ cp:[[0,18,PI,0],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
  build(w,G){const P=props(w),S={};
-  // 防空洞
-  w.room(-3.2,2,3.2,9,2.45,{y:-2.6,mat:'concrete',floor:'concrete',op:{n:[{at:3.2,w:1.4,h:2.2}]},c:[.72,.74,.68]});w.stairs(0,2,1.4,11,-2.6,[0,-1],'concrete',.2364,.32);w.plat(-.75,-1.62,.75,-1.5,0,'concrete');w.wall(-.75,-1.5,-.75,2,2.7,'concrete',{y:-2.6});w.wall(.75,-1.5,.75,2,2.7,'concrete',{y:-2.6});
-  w.box(-3.4,0,4,5,7,11,'tile',{c:[.8,.78,.7]});w.box(3.4,0,4,5,7,11,'tile',{c:[.8,.78,.7]});w.box(0,2.35,4,1.82,4.6,11,'tile',{c:[.8,.78,.7]});w.box(0,2.2,-1.6,2.3,.14,.5,'concrete',{solid:false});
-  w.lamp(0,-.42,5.4,0xffb469,11,8,{gy:-2.6,shade:1,f:1});P.bed(-2.45,7.6,0,-2.6);sheet(w,-2.45,-2.13,7.6,0);P.table(-2.6,5.4,.5,.6,.6,'wood',-2.6);P.table(1.9,8.3,1.8,.7,.75,'wood',-2.6);P.shelf(2.9,4.2,2,PI/2,1.7,-2.6,1.2);P.crate(1.1,7.0,.45,-2.6);P.crate(-1.2,8.6,.6,-2.6,.3);w.cyl(-2.6,-2,5.35,.02,.1,'metal',{solid:false});
-  w.text(-3.08,-.95,6.2,.55,.75,PI/2,'9\n二十',{bg:'#d9ceb0',fg:'#9c2a20'});w.text(3.08,-.8,6.6,.9,.5,-PI/2,'防空避難處所\n容量 24 人',{bg:'#c9b23a',fg:'#1b1a16'});
+  // 南端登陸防線與沙灘（取代舊地下室，直接連接北側街道）
+  w.plat(-24,-1.62,26,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-24,24,26,54,0,'sand');water(w,-160,48,160,160,-1.1);
+  P.sandbags(-9,22,-2,22,1.05);P.sandbags(2,22,9,22,1.05);P.jersey(-5.5,19.5);P.jersey(5.5,19.5);
+  P.car(-11,14,.4,'#59623f',{type:'pickup'});P.crate(-4,16,.8);P.crate(4.5,15.5,.8);w.prop('ammobox',-3.2,0,16.5,.4);
+  for(let i=-4;i<=4;i++)P.tetra(i*4.6,38+(i%2)*1.5,1.1,i*.7);
+  w.fire(12,.7,42,1.5);w.fire(-10,.7,36,1.2);w.lamp(0,4.5,18,0xffc88a,18,16,{f:1});w.lamp(0,4.5,36,0xff8a50,16,18,{f:1});
   // 街道
   w.plat(-7,-84,7,-1.62,0,'asphalt');w.plat(-22,-84,-7,0,0,'concrete');w.plat(7,-84,24,0,0,'concrete');street(w,P,-7,7,-1.5,-48,{skip:[[-1,-15,-28.5],[1,-19.5,-34]],gap:[[1,-43.4,-49]],lit:.05,zebra:[-44.5],text:[['慢',3.4,-13]]});for(const s of[-1,1])w.box(s*7,0,-1.2,4,7,.6,'plaster');
   P.car(-3.6,-10,.25,'#7d8287');P.scooter(3.9,-7.6,.4,'#2f5d8a');P.scooter(4.7,-8.6,1.2,'#b9bdc0',1);P.car(3.5,-22,PI-.2,'#3c4a58',{type:'van'});own(w,3142,r=>{for(const[x,z,a,t]of[[-4.4,-16.3,0,'truck'],[-4.1,-38,PI],[4.2,-35.6,0],[4.1,-41.4,PI]])P.park(x,z,a+(r()-.5)*.07,t?{type:t}:{})});P.rubble(5.2,-14,1.7);P.rubble(-4.9,-31,2,.7,'brick');P.scooter(-5.2,-6,.1,'#a33028');for(const p of[[2.2,-14.4],[-1.6,-19],[4.9,-29]])P.crate(p[0],p[1],.5,0,p[0]);
@@ -56,15 +57,38 @@ export const LEVELS=[
   P.tree(-6.1,-34.6,8);S.P=P;return S},
  restore:[(G,S)=>{G.items.length;},()=>{},(G,S)=>{S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
- async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=1;corpse;await G.wait(.6);await G.card('第一章','東港與林園廢墟','Day 21');G.cine={hold:1,look:V(-2.4,-1.9,7.6),fov:54,mood:'emotion'};G.fadeT=0;G.fadeS=.5;await G.wait(1.6);await G.say([[Y,'阿伯，這條命是你給的。藥真的找不到了……'],[Y,'你先睡，我得回嘉義找雅涵跟念念了。']],{cine:{hold:1,look:V(-2.4,-1.9,7.6),fov:54,mood:'emotion'}});
-  const t=G.item('t65',1.7,8.3,{y:-1.84,ry:1.4,n:[13,9,6][G.save.diff],mags:3,eq:1});let got=false;t.o.cb=()=>got=true;G.obj('拿起桌上的步槍',[1.7,8.3,-1.6]);G.ui.hint(G.key('use')=='E'?'滑鼠轉動視角，W A S D 移動。看著物品按 {use}':'左搖桿移動，拖曳右半邊轉動視角。看著物品按 {use}');await G.ev(()=>got);G.ui.hint('T65K2，彈匣彈簧老化，每匣只能壓 15 發。舉槍很慢，先開槍不一定划算。按 {alt} 瞄準');await G.wait(2.4);
-  G.obj('拿走手電筒',[2.7,4.2,-1.5]);await G.use(2.7,-1.6,4.2,'拿取手電筒',{r:2.4,snd:'pick'});p.inv.lamp=true;p.light=true;G.ui.hint('{light} 開關手電筒。變暗時按住 {light} 手搖充電');await G.say([[Y,'子彈就這幾發。能用手解決的，就別開槍。']]);p.equip('screwdriver');await G.reach(0,-2.4,1.4,'離開防空洞')},
- async(G,S)=>{const p=G.player;G.player.inv.lamp=true;const e=G.spawn('thug',3.3,-9.2,{w:'bat',yaw:2.6,act:'loot',hp:.8,g:'a'});e.o.act='loot';G.ui.hint('按 {crouch} 蹲低，從背後接近，再按 {use} 背刺。被發現就用 {alt} 格擋、{dodge} 閃避，{jump} 可以跳過矮障礙');G.obj('北上林園，沿途找補給',[0,-34]);G.ev(()=>e.aware||e.dead).then(()=>{if(!e.dead)G.ui.hint('{attack} 輕擊。按住再放是重擊。{alt} 格擋，格擋中按 {attack} 推開對方')});
+ async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
+  const allies=[[-7.5,21],[-3.2,21.5],[3.4,21.5],[7.8,21]].map(([x,z])=>{const a=G.npc('major',x,z,PI,'t65');a.allyCombat=true;a.hp=95;a.mode='combat';return a});
+  for(const[x,z]of[[-9,38],[-3,41],[3,40],[9,37]])G.spawn('pla',x,z,{g:'land',aware:true});
+  G.obj('與國軍弟兄守住南端登陸防線',[0,34]);G.ui.bark('國軍班長','共軍搶灘了！守住沙包線，別讓他們上岸！');
+  G.ui.hint(G.key('alt')=='右鍵'?'按住右鍵瞄準，左鍵射擊；{crouch} 蹲下躲在沙包後':'按「瞄準」開鏡，點「攻擊」射擊');
+  await G.wait(5.5);for(const[x,z]of[[-6,43],[0,45],[7,42]])G.spawn('pla',x,z,{g:'land',aware:true});G.spawn('plaH',-1,44,{g:'land',aware:true});
+  await G.wait(8.5);G.ui.bark('國軍排長','頭上！無人機蜂群來了——臥倒！！');G.audio.play('alarm',{});
+  for(let i=0;i<5;i++)G.spawn('drone',-8+i*4,42,{y:6.5,route:[[p.pos.x+rand(-3,3),p.pos.z+rand(-2,2)],[p.pos.x,p.pos.z]]});
+  await G.wait(2.8);G.explode(p.pos.clone().add(V(0,1,1.6)),4.5,26,1.3);G.white=1.6;p.daze=1.4;G.audio.deaf(1);await G.wait(.5);await G.fade(1,.9);
+  for(const e of G.enemies){e.dead=true;e.gone=true;e.root.visible=false}
+  for(const a of allies){a.allyCombat=false;a.dead=true;a.lie()}
+  S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.8);
+  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=68;p.equip('screwdriver');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
+  await G.wait(1.0);await G.fade(0,1.2);
+  await G.say([[Y,'……班長？連長？……全都陣亡了。'],[Y,'防線被突破，共軍已經往內陸推進了……我得活著往北走，回嘉義找雅涵跟念念。']]);
+  await G.reach(0,-1.5,3.2,'向北撤離，進入東港街道')},
+ async(G,S)=>{const p=G.player;G.player.inv.lamp=true;
+  const e=G.spawn('thug',2.2,-12,{w:'bat',yaw:0,hp:.8,g:'a'}),e2=G.spawn('thug',-2.4,-13.2,{w:'pipe',yaw:0,hp:.8,g:'a'});
+  const stand=(self,dt)=>{self.face(p.pos.x,p.pos.z,dt,4);self.anim(dt,{st:'fight',plant:true,grip:false,pose:T0=>{T0.uaR=[-1.1,-.2,-.3];T0.faR=[-.8,0,0];T0.chest=[0,-.15,0]}})};
+  e.o.script=stand;e2.o.script=stand;
+  G.ui.hint('前方街道有人攔路。先觀察情勢，或按 {crouch} 蹲低潛行');G.obj('北上林園，沿途找補給',[0,-34]);
+  G.ev(()=>p.pos.z<-2.8||e.hp<e.max||e2.hp<e2.max).then(async()=>{
+   if(!e.dead&&!e2.dead&&e.hp==e.max&&e2.hp==e2.max){
+    await G.say([['路邊混混','站住！前面這條街現在歸我們管！'],['路邊混混','看你穿著軍服……部隊潰敗了吧？把身上的槍跟背包留下，滾回海邊去！'],[Y,'讓開。我沒時間跟你們耗。'],['路邊混混','敬酒不吃吃罰酒！兄弟，抄傢伙！']],{cine:{look:V(0,1.4,-12.4),fov:56}});
+   }
+   e.o.script=null;e2.o.script=null;if(!e.dead)e.alert(p.pos);if(!e2.dead)e2.alert(p.pos);
+   G.ui.hint('{attack} 輕擊。按住再放是重擊。{alt} 格擋，格擋中按 {attack} 推開對方')});
   G.item('heal',-5.5,-13.5);G.item('ammo',4.6,-15.6,{cal:'556',n:3});
   G.spawn('thug',-9.5,-19,{w:'pipe',g:'off',act:'loot',yaw:-1}).o.act='loot';G.spawn('thug',-12.5,-25.2,{w:'bat',g:'off',yaw:3}).o.act='loot';G.spawn('thug',-3.2,-20,{w:'machete',g:'off',route:[[-3.4,-20],[-4.6,-29],[1.5,-27]]});
   // 可略過的持槍角頭
   const g=G.spawn('gunner',14,-26.4,{w:'pistol',g:'yard',yaw:PI,act:'smoke',r:5,loot:['heal']});g.o.act='smoke';G.spawn('thug',11.4,-26.4,{w:'bat',g:'yard',yaw:1.4,act:'talk'}).o.act='talk';G.spawn('thug',16,-29.6,{g:'yard',yaw:-1}).o.act='smoke';G.item('ammo',16.8,-31,{y:.78,cal:'556',n:5});
-  G.ev(()=>e.dead||p.pos.z<-10.5).then(()=>{G.ui.obj('北上林園，沿途找補給','可選：東側院子有持槍角頭，打贏就有槍')});
+  G.ev(()=>e.dead||p.pos.z<-14).then(()=>{G.ui.obj('北上林園，沿途找補給','可選：東側院子有持槍角頭，打贏就有槍')});
   G.ev(()=>p.pos.x<-7.6&&p.pos.z<-16&&p.pos.z>-28).then(()=>G.say([[Y,'民左黨服務處……鐵門是用斧頭劈開的。']]));
   G.frag('M-01',-13.6,.77,-24.4).then(()=>G.say([[Y,'「維持準戰爭邊緣最有利特別預算通過」……'],[Y,'連這都算得這麼精，怎麼沒算到人家真的會登陸？']]));G.item('machete',-9.6,-26.6,{y:.77,ry:.8});G.item('heal',-13.6,-20,{y:.77});await G.reach(1,-35.5,4.5)},
  async(G,S)=>{const p=G.player;const a=G.spawn('thug',-7.4,-58.9,{w:'machete',g:'store',yaw:-PI/2,st:'idle'}),b=G.spawn('thug',-4.6,-57.8,{w:'bat',g:'store',yaw:-1.9,st:'idle'});a.o.act='torch';b.o.act='talk';const sp=setInterval(()=>{},1e6);clearInterval(sp);const tk=(d)=>{if(!a.dead&&!a.aware&&Math.random()<d*16)G.fx.sparks(V(-8.35,1.15,-59.2),V(1,.3,0),4,.8,[2,4,9])};G.world.tick.push(tk);const L=G.world.lamp(-8.2,1.2,-59.2,0x78a8ff,16,6,{f:1,fire:true});G.ev(()=>a.dead||a.aware).then(()=>L.on=false);
