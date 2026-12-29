@@ -37,6 +37,7 @@
 | `js/music.js` | Crysis 3 風格混合管弦＋電子動態自適應配樂引擎（Web Audio API） | `CrysisScore` | 原生 Web Audio API | 低–中 |
 | `js/audio.js` | 音效取樣解碼、空間化混音、環境音、耳鳴、配樂橋接 | `Sound` | `util.js`, `music.js`, `data/sound.json` | 中 |
 | `js/levels.js` | 七章關卡建構、敵人與物品配置、劇情對話與 3D 過場腳本 | `LEVELS`, `FRAGS` | `sr.js`, `models.js`, `world.js`, `ship.js`, `scan.js`, `textures.js` | 高 |
+| `js/ships.js` | 船艦幾何（`Mesher`、客貨滾裝船 `ropax`），序幕與終章港口共用 | `Mesher`, `ropax` | `util.js` | 低 |
 | `js/beach.js` | 序幕枋寮海岸：海浪、船團、低面數部隊、照明彈、砲擊、無人機蜂群（只在第一章 stage 0 建立，`S.beach.end()` 釋放） | `beach`, `slope` | `models.js`, `motion.js`, `util.js` | 中 |
 | `js/world.js` | 關卡網格、碰撞盒、視線/射線查詢、尋路 Flow Field、燈光 | `World`, `sky`, `skyTex`, `coneMat`, `mergeStatic` | `dress.js`, `scan.js`, `gi.js` | 高 |
 | `js/fx.js` | 粒子、血跡貼花、雨/沙/灰燼、SSAO/SSR、墨線與最終後製著色器 | `FX`, `Post` | `textures.js`, `util.js` | 中–高 |

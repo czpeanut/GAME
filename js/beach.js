@@ -3,32 +3,18 @@ import * as T from 'three';
 import {makeChar,look} from './models.js';
 import {initMotion,animate,gunAim,gunCarry} from './motion.js';
 import {rand,clamp,damp,lerp,rng} from './util.js';
+import {Mesher,SM,GM,WARM,COOL,REDL,ropax} from './ships.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 export const slope=z=>z<50?0:-(z-50)*.105;   // 50 公尺以外的沙灘往海裡斜
 const SEA=-.62;
 
-// ---------- 小工具：頂點色方塊與船殼 ----------
-class Mesher{constructor(){this.p=[];this.c=[];this.g=[];this.gc=[]}
- quad(a,b,c,d,col,glow){const P=glow?this.g:this.p,C=glow?this.gc:this.c;for(const v of[a,b,c,a,c,d]){P.push(...v);C.push(...col)}return this}
- box(x,y,z,w,h,d,col,o={}){const cs=Math.cos(o.ry||0),sn=Math.sin(o.ry||0),q=(i,j,k)=>{const X=i*w/2*(j>0?(o.tx??1):1),Z=k*d/2*(j>0?(o.tz??1):1)+(j>0?(o.sh||0):0);return[x+X*cs+Z*sn,y+(j>0?h:0),z-X*sn+Z*cs]};const A=q(-1,-1,1),B=q(1,-1,1),C=q(1,1,1),D=q(-1,1,1),E=q(1,-1,-1),F=q(-1,-1,-1),G=q(-1,1,-1),H=q(1,1,-1),k=o.glow,dk=col.map(v=>v*.82);return this.quad(A,B,C,D,col,k).quad(E,F,G,H,col,k).quad(B,E,H,C,dk,k).quad(F,A,D,G,dk,k).quad(D,C,H,G,col.map(v=>v*1.12),k)}
- // 船殼：船首朝 -z；flat=平頭登陸艇
- hull(L,W,H,dr,col,bot,o={}){const n=14,S=[];for(let i=0;i<=n;i++){const u=i/n,z=-L/2+L*u,b=o.flat?W/2*(u<.08?.93:1):W/2*Math.min(1,Math.pow(clamp(u/(o.bow||.28)),.62))*(u>.9?1-(u-.9)*1.2:1),sh=H*(1+(o.sheer??.35)*Math.pow(Math.max(0,1-u/.4),2)),rk=(o.flat?.05:.16)*L*Math.max(0,1-u/.2);S.push([[-b,sh,z],[-b*.93,.35,z+rk*.45],[-b*.55,-dr,z+rk],[b*.55,-dr,z+rk],[b*.93,.35,z+rk*.45],[b,sh,z]])}
-  for(let i=0;i<n;i++)for(let k=0;k<5;k++)this.quad(S[i][k],S[i][k+1],S[i+1][k+1],S[i+1][k],k==0||k==4?col:bot);
-  for(let i=0;i<n;i++)if(o.deck!==0)this.quad(S[i][0].map((v,q)=>q==1?v-.25:v),S[i+1][0].map((v,q)=>q==1?v-.25:v),S[i+1][5].map((v,q)=>q==1?v-.25:v),S[i][5].map((v,q)=>q==1?v-.25:v),(o.dc||[.16,.15,.14]));
-  for(const e of[0,n]){const s=S[e];this.quad(s[0],s[1],s[4],s[5],col);this.quad(s[1],s[2],s[3],s[4],bot)}return this}
- build(){const g=new T.Group(),mk=(p,c,m)=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('color',new T.Float32BufferAttribute(c,3));q.computeVertexNormals();const o=new T.Mesh(q,m);g.add(o);return o};if(this.p.length)mk(this.p,this.c,SM());if(this.g.length)mk(this.g,this.gc,GM());return g}}
-let _s,_g;const SM=()=>_s||(_s=Object.assign(new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.15,side:T.DoubleSide,fog:false,color:0xb8bcc4}),{_shared:true})),GM=()=>_g||(_g=Object.assign(new T.MeshBasicMaterial({vertexColors:true}),{_shared:true}));
-
-const WARM=[2.6,1.75,.8],COOL=[1.3,1.8,2.2],REDL=[3.2,.25,.15];
 const SHIPS={
  // 徵用漁船
  fish(m,v){const c=[[.46,.50,.52],[.14,.26,.40],[.42,.16,.12],[.16,.32,.26]][v%4];m.hull(24,6.4,2.5,1.4,c,[.22,.07,.05],{sheer:.75});m.box(0,2.2,4.5,4.2,2.6,6.5,[.56,.55,.50]);m.box(0,4.8,3.4,3.6,2.1,3.6,[.60,.59,.54]);for(const x of[-1.1,0,1.1])m.box(x,5.6,1.56,.8,.8,.05,WARM,{glow:1});m.box(0,6.9,4.4,.16,5.4,.16,[.2,.2,.2]);m.box(0,9.4,4.4,3.2,.1,.1,[.2,.2,.2]);for(let i=0;i<5;i++)m.box((i%2?1:-1)*1.3,2.2,-7+i*1.6,1.6,1.1,1.3,[.25,.20,.14]);for(const s of[-1,1])for(let i=0;i<7;i++)m.box(s*3.15,2.05,-6+i*2.4,.25,.7,.7,[.05,.05,.05]);m.box(0,12.2,4.4,.35,.3,.35,REDL,{glow:1})},
  // 平頭登陸艇（跳板放下）
  lcm(m){m.hull(15,4.8,1.9,.6,[.19,.23,.20],[.10,.10,.09],{flat:1,sheer:0,deck:0});m.box(0,.25,0,4.3,.1,14,[.10,.11,.10]);m.box(0,1.6,5.9,3.4,1.9,2.4,[.20,.24,.21]);m.box(0,2.9,4.66,2.2,.5,.05,[.05,.07,.08]);m.box(0,3.5,6,.1,2.2,.1,[.15,.15,.15]);m.quad([-2,.35,-7.3],[2,.35,-7.3],[1.9,-.75,-10.6],[-1.9,-.75,-10.6],[.14,.16,.14])},
- // 大型滾裝船
- roro(m,v){const c=v%2?[.40,.40,.38]:[.13,.20,.29];m.hull(104,19,13,3,c,[.26,.08,.06],{sheer:.12,bow:.2});m.box(0,12.7,4,18.4,6.5,84,c.map(x=>x*.92));m.box(0,19.2,-30,18.4,5.2,13,[.52,.52,.48]);m.box(0,24.4,-30,19.6,2.8,8,[.56,.56,.52]);for(let i=0;i<9;i++)m.box(-8+i*2,25.2,-34.06,1.4,1.1,.05,i%4==1?WARM:[.12,.16,.18],{glow:i%4==1});for(let r=0;r<2;r++)for(let i=0;i<9;i++)m.box(-8+i*2,20.4+r*2.2,-36.56,.8,.8,.05,(i*7+r*3+v)%5<2?WARM:[.1,.12,.13],{glow:(i*7+r*3+v)%5<2});for(const s of[-1,1])for(let i=0;i<22;i++)m.box(s*9.26,15,-32+i*3.5,.05,1.6,1.9,[.05,.06,.07]);m.box(0,19.2,30,7,8.5,9,c);m.box(0,27.7,30,7.2,1.2,9.2,[.42,.12,.09]);m.box(0,27.2,-29,.5,9,.5,[.4,.4,.4]);m.box(0,33,-29,7,.35,.35,[.4,.4,.4]);m.box(0,36.2,-29,.6,.5,.6,REDL,{glow:1});
-  // 船首大門與跳板
-  m.box(0,.8,-46.6,9.4,7.6,.5,[.03,.03,.035]);m.box(-5.4,.6,-47.6,1.2,8.6,3,c);m.box(5.4,.6,-47.6,1.2,8.6,3,c);for(const s of[-1,1])m.box(s*3.6,7.4,-46.9,.8,.3,.1,WARM,{glow:1});m.quad([-3.9,1.1,-46.8],[3.9,1.1,-46.8],[3.6,-1.2,-60],[-3.6,-1.2,-60],[.17,.17,.16])},
+ // 大型客貨滾裝船（艏門掀起、放下跳板）
+ roro(m,v){ropax(m,v,true)},
  // 無人機母艦：斜面匿蹤外型
  spec(m){m.hull(86,15,8,3,[.17,.19,.215],[.08,.06,.06],{sheer:.1,bow:.45});m.box(0,7.8,-4,12,9,20,[.20,.22,.25],{tx:.62,tz:.72});m.box(0,16.8,-4,4,6,5,[.18,.20,.225],{tx:.4,tz:.4});m.box(0,7.8,24,13,2.2,32,[.10,.11,.12]);for(let i=0;i<6;i++)for(const s of[-1,1])m.box(s*3,10,12+i*4.4,4.4,.12,2.6,[1.6,.16,.1],{glow:1});m.box(0,13.4,-13.2,5,.35,.1,REDL,{glow:1})}};
 
@@ -86,12 +72,12 @@ export function beach(w,P,G,S){
  {const g=new T.PlaneGeometry(900,1,low?60:150,1),q=[];const rows=low?26:60,cols=low?60:120,ps=[],ix=[];for(let j=0;j<=rows;j++){const z=53+Math.pow(j/rows,2.4)*520;for(let i=0;i<=cols;i++)ps.push((i/cols-.5)*2*(110+(z-53)*1.3),SEA,z)}for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+cols+1;ix.push(a,b,a+1,a+1,b,b+1)}const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(ps,3));s.setIndex(ix);g.dispose();const o=new T.Mesh(s,sm);o.frustumCulled=false;grp.add(o)}
  // ---------- 船 ----------
  const ships=[],fireAt=(s,k=1)=>{const f=fires.find(q=>q.z<=0);if(f){f.set(s.x,s.z,k,0);s.f=f}};
- const mk=(kind,x,z,tz,o={})=>{const m=new Mesher();SHIPS[kind](m,o.v||0);const g=m.build();g.position.set(x,SEA,z);g.visible=false;grp.add(g);const s={g,kind,x,z,tz,sp:o.sp||7,sink:o.sink||0,on:false,hit:0,seed:rand(9),L:{fish:24,lcm:15,roro:104,spec:86}[kind],ry:o.ry||0};ships.push(s);return s};
+ const mk=(kind,x,z,tz,o={})=>{const m=new Mesher();SHIPS[kind](m,o.v||0);const g=m.build();g.position.set(x,SEA,z);g.visible=false;grp.add(g);const s={g,kind,x,z,tz,sp:o.sp||7,sink:o.sink||0,on:false,hit:0,seed:rand(9),L:{fish:24,lcm:15,roro:132,spec:86}[kind],ry:o.ry||0};ships.push(s);return s};
  // 船身中心的停泊位置＝船首靠上沙灘
  B.fish=[[-39,150,69,0],[-24,168,82,1],[-11,140,68,1],[13,150,70,0],[27,165,84,1],[42,146,69,0]].map(([x,z,t,k],i)=>mk('fish',x,z,t,{v:i,sink:k,sp:9.5}));
  B.lcm=[[-31,130,62.5],[-5.5,136,62],[8,128,62.5],[33,134,62.5]].map(([x,z,t],i)=>mk('lcm',x,z,t,{sp:9}));
  B.lcm2=[[-43,140,62.5],[-17,144,62.3],[20,140,62.3],[45,146,62.5]].map(([x,z,t],i)=>mk('lcm',x,z,t,{sp:9.5}));
- B.roro=[mk('roro',-28,250,121,{v:0,sp:16}),mk('roro',30,268,123,{v:1,sp:16}),mk('roro',-92,290,190,{v:0,sp:12,sink:1,ry:.25})];
+ B.roro=[mk('roro',-29,262,140,{v:0,sp:16}),mk('roro',31,280,142,{v:1,sp:16}),mk('roro',-92,290,190,{v:0,sp:12,sink:1,ry:.25})];
  B.spec=[mk('spec',-31,330,150,{sp:21,ry:-.16}),mk('spec',33,350,156,{sp:21,ry:.14})];
  for(const s of B.spec){const lz=new T.Mesh(new T.CylinderGeometry(.03,.12,112,6,1,true).rotateX(PI/2).translate(0,0,-56),new T.MeshBasicMaterial({color:new T.Color(5,.35,.2),transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false,fog:false}));lz.position.set(0,16,-14);lz.visible=false;s.g.add(lz);s.laser=lz}
  // 遠方船團剪影
@@ -108,7 +94,7 @@ export function beach(w,P,G,S){
  for(const o of[...IM,IR,IG,bl]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);grp.add(o)}B.tris=F.map(f=>f.geo.index.count/3);
  const pla=Array.from({length:NP},()=>({st:'off',t:rand(3)})),rocs=Array.from({length:NR},(_,i)=>{const s=i%2?1:-1,k=i>>1;return{x:s*(9+k*(low?6:2.75))+rand(-.5,.5),z:21.1+rand(-.35,.3),st:'on',t:0,ft:rand(2),y:0}}).filter(r=>Math.abs(r.x)<46),dead=[];
  const M=new T.Matrix4(),Yq=new T.Quaternion(),UP=V(0,1,0),A1=V(),cnt=[];
- const spawnPt=()=>{const L=ships.filter(s=>s.on&&!s.hit&&s.z<=s.tz+.5&&s.kind!='spec');if(!L.length)return null;const s=L[Math.random()*L.length|0],e=s.kind=='roro'?61:s.kind=='lcm'?10.5:12;return[s.x+rand(-1.6,1.6),Math.min(64,s.z-e)+rand(-.6,.6)]};
+ const spawnPt=()=>{const L=ships.filter(s=>s.on&&!s.hit&&s.z<=s.tz+.5&&s.kind!='spec');if(!L.length)return null;const s=L[Math.random()*L.length|0],e=s.kind=='roro'?78:s.kind=='lcm'?10.5:12;return[s.x+rand(-1.6,1.6),Math.min(64,s.z-e)+rand(-.6,.6)]};
  const kill=(c,dx=0)=>{if(c.st=='fall')return;c.st='fall';c.t=0;c.sd=rand(-.5,.5)+dx;c.back=Math.random()<.6?-1:1};
  B.ray=(o,d,max)=>{let h=null;const A=d.x*d.x+d.z*d.z;for(const c of pla){if(c.st!='run'&&c.st!='aim')continue;const dx=o.x-c.x,dz=o.z-c.z,b=dx*d.x+dz*d.z,q=b*b-A*(dx*dx+dz*dz-.1);if(q<0)continue;const t=(-b-Math.sqrt(q))/A,y=o.y+d.y*t-c.y,H=c.kn?1.25:1.78;if(t>0&&t<max&&y>0&&y<H){max=t;h={c,t,head:y>H-.3}}}return h};
  B.shot=(h,d)=>{kill(h.c,d.x);h.c.pk=1};B.blast=(p,r)=>{for(const c of pla)if((c.st=='run'||c.st=='aim')&&Math.hypot(c.x-p.x,c.z-p.z)<r)kill(c,c.x-p.x)};
@@ -148,7 +134,7 @@ export function beach(w,P,G,S){
   for(const s of ships){if(!s.on)continue;const g=s.g;if(s.hit){s.ht+=dt;const u=clamp(s.ht/14),q=s.kind=='roro'?.10:.34;g.position.y=SEA-u*(s.kind=='roro'?3.4:1.9);g.rotation.z=u*q*(s.seed>4?1:-1);g.rotation.x=-u*.10;if(s.f)s.f.z=(s.kind=='roro'?1.6:.9)*(.8+.2*Math.sin(t*11+s.seed));const y=s.kind=='roro'?15:3.2;if(Math.random()<dt*(low?6:15))G.fx.part({p:V(s.x+rand(-2,2),y,s.z+rand(-.22,.22)*s.L),v:V(.5,rand(2,4.5),0),g:-.8,l:rand(.6,1.1),s:rand(1,2.3)*(s.kind=='roro'?2:1),gr:1.1,c:[rand(3,6),rand(1,1.8),.3],a:.6,ty:1});if(Math.random()<dt*(low?2:5))G.fx.part({p:V(s.x,y+2,s.z),v:V(1.3,rand(3,5),0),g:-.3,l:rand(4,7),s:rand(2,3.6)*(s.kind=='roro'?1.8:1),gr:1.7,c:[.045,.042,.04],a:.42,ty:1})}
    else{if(s.back){s.bv=Math.min(17,(s.bv||0)+dt*3);s.z+=s.bv*dt;if(s.z>330){s.on=false;s.g.visible=false}}else if(s.z>s.tz){const v=s.sp*clamp((s.z-s.tz)/12+.12);s.z-=v*dt;if(s.sink&&s.z<s.tz+rand(16,26)){s.hit=1;s.ht=0;const p=V(s.x,3,s.z);G.fx.boom(p,s.kind=='roro'?3.2:2);G.audio.play('boom',{p,v:.9});fireAt(s)}if(Math.random()<dt*6&&s.z<200)G.fx.part({p:V(s.x+rand(-3,3),SEA+.4,s.z-s.L/2),v:V(rand(-2,2),rand(1,2.4),0),g:4,l:.8,s:rand(.4,1),gr:.8,c:[.3,.33,.35],a:.35,ty:1})}g.position.set(s.x,SEA+(s.z>s.tz+.6?Math.sin(t*1.1+s.seed)*.22:.12),s.z);g.rotation.set(Math.sin(t*.9+s.seed)*.014,s.ry,Math.sin(t*.7+s.seed)*.02)}
    if(s.laser?.visible){const p=G.player.pos,a=Math.atan2(-(p.x-s.x),-(p.z-s.z))-s.ry;s.laser.rotation.set(-.105+Math.sin(t*.9+s.seed)*.03,a+Math.sin(t*1.3+s.seed*3)*.20,0,'YXZ')}}
-  B.beams.forEach((m,i)=>{const s=[B.roro[0],B.roro[1],B.fish[3]][i];m.visible=s.on&&!s.hit&&s.z<210;if(m.visible){m.position.set(s.x,s.kind=='roro'?24:8,s.z-(s.kind=='roro'?34:0));m.rotation.set(-.09+Math.sin(t*.5+i)*.05,Math.sin(t*.33+i*2.1)*.42-s.x*.006,0,'YXZ')}});
+  B.beams.forEach((m,i)=>{const s=[B.roro[0],B.roro[1],B.fish[3]][i];m.visible=s.on&&!s.hit&&s.z<210;if(m.visible){m.position.set(s.x,s.kind=='roro'?27:8,s.z-(s.kind=='roro'?46:0));m.rotation.set(-.09+Math.sin(t*.5+i)*.05,Math.sin(t*.33+i*2.1)*.42-s.x*.006,0,'YXZ')}});
   if(B.fleetL.visible&&B.war){gfT-=dt;if(gfT<0){gfT=rand(.25,1.4);const i=(Math.random()*B.fleetP.length/6|0)*6,p=V(B.fleetP[i],12,B.fleetP[i+2]-8);for(let k=0;k<4;k++)G.fx.part({p:p.clone(),v:V(rand(-4,4),rand(0,4),-6),g:0,l:rand(.1,.3),s:rand(3,8),c:[7,4.4,1.8],a:.9,ty:1})}}
   if(B.art){arT-=dt;if(arT<0){arT=rand(.7,2.4)/B.art;let x=rand(-46,46),z=Math.random()<.55?rand(55,86):rand(26,48);const p=G.player.pos;if(Math.hypot(x-p.x,z-p.z)<9)z+=26;B.impact(x,z,rand(.7,1.2))}}
   crowd(dt,t);

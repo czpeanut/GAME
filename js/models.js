@@ -1,4 +1,5 @@
 // 模型：人物(蒙皮)、武器、第一人稱手臂、車輛等道具
+import {Mesher,ropax} from './ships.js';
 import * as T from 'three';
 import {texSet} from './textures.js';
 import {charAtlas,compose,charPatch,TH} from './assets.js';
@@ -156,4 +157,4 @@ function tankGeo(){const m=new MB(),c='#474d38',d='#23261d';m.ext('a',c,[[-3.1,.
 export function ifv(){const h=new MB(),t=new MB(),c='#5b6052',d='#2a2d27';h.ext('paint',c,[[-3.9,1.05],[-3.7,1.35],[-1.9,1.95],[3.7,2.0],[3.8,1.0],[3.3,.65],[-3.0,.65]],2.5,0,.06);h.box('paint',d,0,1.0,0,2.75,.12,6.8);for(const s of[-1,1])for(let i=0;i<4;i++){h.cyl('poly','#121212',s*1.28,.58,-2.75+i*1.78,.58,.42,'x',.58,20);h.cyl('paint','#4a4e43',s*1.5,.58,-2.75+i*1.78,.28,.03,'x')}h.box('glow',[3,2.6,2],-.85,1.32,-3.72,.2,.12,.04).box('glow',[3,2.6,2],.85,1.32,-3.72,.2,.12,.04);
  t.ext('paint',c,[[-1.3,.05],[-1.1,.6],[.9,.7],[1.2,.05]],1.7,0,.08);t.cyl('steel',d,0,.36,-2.3,.045,2.2);t.cyl('steel',d,0,.36,-3.35,.07,.25);t.cyl('steel',d,.3,.36,-1.6,.025,.7);t.box('paint',d,.5,.8,-.2,.3,.25,.35).box('glow',[.2,1.8,.4],.5,.82,-.39,.12,.08,.01);const o=new T.Group(),a=h.build(),b=t.build();b.position.set(0,1.98,.1);o.add(a,b);o.traverse(e=>{if(e.isMesh)e.castShadow=true});o.turret=b;return o}
 export function drone(){const m=new MB();m.box('poly','#2a2d2f',0,0,0,.22,.09,.34).box('poly','#1d1f21',0,-.08,-.08,.1,.09,.12);for(const x of[-1,1])for(const z of[-1,1]){m.add(new T.CylinderGeometry(.014,.014,.34,6),'poly','#1a1c1e',x*.18,.02,z*.2,Math.PI/2,x*z*.75,0);m.cyl('poly','#222',x*.3,.05,z*.32,.025,.07,'y');m.cyl('glass','#33383a',x*.3,.09,z*.32,.17,.004,'y')}m.sph('glow',[4,.2,.15],0,-.1,-.15,.018);return m.build()}
-export function ferry(){const m=new MB();const hull=(L,W,H,c)=>[[-L/2,H],[-L/2+L*.08,0],[L/2,0],[L/2,H]];m.ext('paint','#e8e6df',hull(60,12,6),12,0,.2);m.ext('paint','#1f4d7a',[[-28,.1],[-27,0],[30,0],[30,1.6],[-28.6,1.6]],12.2,0,.1);m.box('paint','#efece4',0,8,4,10.5,5,40);m.box('paint','#efece4',0,12,-4,9,3.4,20);m.cyl('paint','#1f4d7a',0,16,10,1.6,5,'y');for(let f=0;f<3;f++)for(let i=0;i<18;i++)for(const s of[-1,1])m.box('glow',[2.4,1.9,1.1],s*(f<2?5.27:4.52),6.6+f*2.6-(f==2?.0:0),-13+i*2-(f==2?0:0),.04,.6,.9);return m.build()}
+export function ferry(v=1){const m=ropax(new Mesher(),v,false),g=m.build(),o=new T.Group();g.scale.setScalar(.62);o.add(g);return o}
