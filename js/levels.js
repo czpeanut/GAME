@@ -33,20 +33,45 @@ export const LEVELS=[
 {name:'第一章　枋寮海岸 → 東港廢墟',bounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
  cp:[[0,18,PI,0],[0,-3,0,0],[2,-35,0,0],[-5.2,-60.5,2.3,0]],
  build(w,G){const P=props(w),S={};
-  // 南端百人登陸防線與寬闊沙灘（連接北側街道）
-  w.plat(-52,-1.62,52,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-52,24,52,56,0,'sand');water(w,-220,48,220,180,-1.1);
+  // 南端台灣海岸沙灘防線（沙丘、防風林木麻黃、消波塊、沙包掩體、遠海艦船群）
+  w.plat(-52,-1.62,52,24,0,'dirt');w.plat(-7,-1.62,7,20,0,'asphalt');w.plat(-52,24,52,56,0,'sand');water(w,-240,48,240,260,-1.1);
   for(const[x0,x1]of[[-44,-34],[-30,-20],[-16,-6],[-3,3],[6,16],[20,30],[34,44]])P.sandbags(x0,22,x1,22,1.05);
   for(const x of[-28,-14,-5.5,5.5,14,28])P.jersey(x,19.5);
+  for(const[tx,tz]of[[-42,14],[-36,11],[-30,15],[31,14],[37,11],[43,15]])P.tree(tx,tz,6.5+w.rnd()*2);
   P.car(-11,14,.4,'#59623f',{type:'pickup'});P.car(15,15,-.5,'#59623f',{type:'pickup'});P.crate(-4,16,.8);P.crate(4.5,15.5,.8);w.prop('ammobox',-3.2,0,16.5,.4);
   for(let i=-10;i<=10;i++)P.tetra(i*4.6,37+(i%2)*1.8,1.1,i*.7);
-  // 3 艘搶灘登陸艇剪影與灘頭火光
-  for(const lx of[-32,0,34]){
-   w.box(lx,.4,52,5.6,1.8,13,'iron',{c:[.22,.24,.23]});w.box(lx,1.9,56.5,5.4,1.6,3.2,'iron',{c:[.2,.22,.21]});
-   w.box(lx,.1,44.2,4.4,.2,3.4,'iron',{c:[.18,.2,.19],rx:.22});w.fire(lx+rand(-2,2),1.4,50,1.3);
-  }
-  w.fire(18,.7,40,1.6);w.fire(-22,.7,38,1.5);w.fire(34,.7,43,1.4);w.fire(-36,.7,44,1.4);
   w.lamp(0,5.5,18,0xffc88a,22,22,{f:1});w.lamp(-24,6,22,0xffa86a,16,22,{f:1});w.lamp(24,6,22,0xffa86a,16,22,{f:1});
-  w.lamp(-18,16,38,0xff4a38,24,42,{f:1});w.lamp(20,16,40,0xff4a38,24,42,{f:1});
+  // 艦船建構（民用船、大型 RORO 滾裝船、特殊無人機母艦＋雷射光束）
+  const shipGrp=new T.Group();w.add(shipGrp);S.shipGrp=shipGrp;
+  const boxM=(W,H,D,c,em)=>{const m=new T.Mesh(new T.BoxGeometry(W,H,D),new T.MeshStandardMaterial({color:c,roughness:.8,emissive:em||0,emissiveIntensity:em?1.8:0}));m.castShadow=false;return m};
+  const mkShip=(kind,x,z,tz,sunk)=>{
+   const g=new T.Group();g.position.set(x,0,z);
+   if(kind=='civ'){g.add(boxM(3.4,1.6,10,0x2a2d30));const cb=boxM(2.6,1.8,2.8,0xc4bfb2);cb.position.set(0,1.6,2.2);g.add(cb)}
+   else if(kind=='roro'){g.add(boxM(6.8,3.6,24,0x2e3336));const br=boxM(6.2,3.2,5.5,0x3c4145);br.position.set(0,3.4,7.5);g.add(br);const rm=boxM(4.8,.25,4.2,0x202224);rm.position.set(0,1.1,-13.2);rm.rotation.x=.35;g.add(rm)}
+   else{g.add(boxM(5.8,3.2,22,0x1d2226));const tw=boxM(3.8,3.4,6.5,0x252b30);tw.position.set(0,3.1,2);g.add(tw);const lz=new T.Mesh(new T.CylinderGeometry(.06,.22,85,8),new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}));lz.rotation.x=PI/2;lz.position.set(0,4.5,-44);lz.visible=false;g.add(lz);g.laser=lz}
+   g.visible=false;shipGrp.add(g);return{g,kind,x,z,tz,sunk,hit:false,on:false};
+  };
+  S.civShips=[[-38,118,46,1],[-16,112,45,0],[4,122,47,1],[22,114,45,0],[40,120,46,1]].map(([x,z,tz,sk])=>mkShip('civ',x,z,tz,sk));
+  S.roroShips=[[-30,138,52,1],[-4,132,48,0],[28,136,49,0]].map(([x,z,tz,sk])=>mkShip('roro',x,z,tz,sk));
+  S.specShips=[[-18,144,72,0],[18,144,72,0]].map(([x,z,tz,sk])=>mkShip('spec',x,z,tz,sk));
+  // 40 架壓迫感無人機蜂群（InstancedMesh）
+  const swN=40,swG=new T.BoxGeometry(.55,.12,.55),swM=new T.MeshBasicMaterial({color:0xff3022}),iSw=new T.InstancedMesh(swG,swM,swN);
+  iSw.frustumCulled=false;iSw.visible=false;w.add(iSw);S.swarmGrp=iSw;S.swarmOn=false;
+  const swD=Array.from({length:swN},(_,i)=>({x:rand(-36,36),y:rand(12,24),z:rand(58,82),tx:rand(-26,26),tz:rand(15,26),sp:rand(11,17),ph:rand(6.28)}));
+  const swO=new T.Object3D();
+  w.tick.push((dt,t)=>{
+   for(const s of[...S.civShips,...S.roroShips,...S.specShips]){
+    if(!s.on)continue;
+    if(s.hit){s.g.position.y=damp(s.g.position.y,-2.6,1.2,dt);s.g.rotation.z=damp(s.g.rotation.z,.35,1.5,dt);continue}
+    if(s.z>s.tz){s.z=Math.max(s.tz,s.z-(s.kind=='civ'?9:s.kind=='roro'?8.5:10)*dt);s.g.position.z=s.z;if(s.sunk&&s.z<s.tz+24){s.hit=true;G.fx.boom(V(s.x,1.5,s.z),s.kind=='roro'?2.6:1.6);G.audio.play('boom',{p:V(s.x,0,s.z),v:.7})}}
+    if(s.g.laser&&s.g.laser.visible){s.g.rotation.y=Math.sin(t*1.6+s.x)*.28}
+   }
+   if(S.swarmOn){
+    iSw.visible=true;
+    for(let i=0;i<swN;i++){const q=swD[i],dx=q.tx-q.x,dz=q.tz-q.z,dy=1.6-q.y,l=Math.hypot(dx,dy,dz)||1;if(l>1.2){q.x+=dx/l*q.sp*dt;q.y+=dy/l*q.sp*.7*dt;q.z+=dz/l*q.sp*dt}else{q.x+=Math.sin(t*8+q.ph)*3*dt}swO.position.set(q.x,q.y+Math.sin(t*6+q.ph)*.3,q.z);swO.rotation.set(.2,Math.atan2(-dx,-dz),Math.sin(t*9+q.ph)*.2);swO.updateMatrix();iSw.setMatrixAt(i,swO.matrix)}
+    iSw.instanceMatrix.needsUpdate=true;
+   }
+  });
   // 百人戰場 InstancedMesh（直接使用 makeChar 真實士兵模型烘焙戰鬥姿勢，兩翼 36 國軍 + 72 共軍 = 108 人）
   const bakeChar=(kind,crouch)=>{
    const ch=makeChar(look(kind)),B=ch.B,m=ch.mesh,g=m.geometry.clone();
@@ -118,28 +143,68 @@ export const LEVELS=[
   for(const x of[-11,-7.5,-4])P.shelf(x,-52.4,3.4,PI/2,1.5);w.box(2.7,0,-54.9,3.4,1.05,.7,'wood',{c:[.9,.9,.88]});w.box(4.4,0,-52.6,.7,1.05,3.6,'wood',{c:[.9,.9,.88]});P.crate(3.9,-61.1,.8);P.crate(-.2,-61.2,.9,0,.2);P.crate(-.1,-61.2,.6,.9,.5);P.shelf(-4,-61.6,3,0,2);P.crate(-13,-61,.7);P.crate(-13.1,-57.4,.8);w.box(-12.6,1.2,-61.7,2,.03,.3,'metal',{solid:false});
   w.wall(-22,-48,-14,-48,3,'brick');w.wall(9,-66,9,-48,3.4,'brick');w.wall(9,-48,12,-48,3.4,'brick');P.house(9.2,-66,20,-48,3,'w',{g0:0});w.wall(-22,-66,9,-66,3.6,'brick');P.barrel(7.9,-52,'#4a5a4c');P.crate(8.1,-56.6,.8);P.scooter(6.5,-49.6,.2,'#d8d3c6',1);w.box(5.9,0,-64.8,1.4,1.2,1,'metal',{c:[.25,.4,.3]});w.lamp(5.6,2.75,-60.6,0xffc88a,9,8,{});P.car(-4.2,-41.5,1.9,'#8a2f28');P.scooter(1.8,-46.4,1.6,'#444');
   P.tree(-6.1,-34.6,8);S.P=P;return S},
- restore:[(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
+ restore:[(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;},(G,S)=>{S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;S.swarmGrp.visible=false;S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-60.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
- async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=true;p.equip('t65');await G.card('第一章','枋寮登陸線 → 東港廢墟','Day 00');
-  const allies=[[-11,20.5],[-6.5,21],[-2.2,21.5],[2.6,21.5],[6.8,21],[11.5,20.5]].map(([x,z])=>{const a=G.npc('major',x,z,PI,'t65');a.allyCombat=true;a.hp=110;a.mode='combat';return a});
-  for(const[x,z]of[[-13,38],[-7,40],[-2,42],[4,41],[9,39],[14,37]])G.spawn('pla',x,z,{g:'land',aware:true});
-  G.obj('與國軍弟兄死守百人登陸防線',[0,34]);G.ui.bark('國軍連長','全連開火！共軍整團壓上來了，絕對不能退！');
-  G.ui.hint(G.key('alt')=='右鍵'?'按住右鍵瞄準，左鍵射擊；{crouch} 蹲在沙包後躲砲火':'按「瞄準」開鏡，點「攻擊」射擊');
-  let shellT=0;const barr=dt=>{if(!S.battle)return;shellT-=dt;if(shellT<=0){shellT=rand(1.3,2.3);const sx=rand(-38,38),sz=rand(22,42);if(Math.abs(sx-p.pos.x)>6||Math.abs(sz-p.pos.z)>6){G.fx.boom(V(sx,.2,sz),rand(1.1,1.8));G.audio.play('boom',{p:V(sx,0,sz),v:.55});p.shake(.14);for(const c of S.crowd)if(c.alive&&Math.hypot(c.x-sx,c.z-sz)<6)c.alive=false}}};
-  w.tick.push(barr);
-  await G.wait(5.5);for(const[x,z]of[[-10,43],[-4,45],[2,46],[8,44],[13,42]])G.spawn('pla',x,z,{g:'land',aware:true});G.spawn('plaH',-3,44,{g:'land',aware:true});G.spawn('plaH',5,44,{g:'land',aware:true});
-  await G.wait(8.5);G.ui.bark('國軍排長','天上！黑壓壓一片無人機蜂群——臥倒！！');G.audio.play('alarm',{});
-  for(let i=0;i<10;i++)G.spawn('drone',-24+i*5.2,44+(i%2)*4,{y:6.5+rand(0,3),route:[[p.pos.x+rand(-8,8),p.pos.z+rand(-4,4)],[p.pos.x,p.pos.z]]});
-  await G.wait(2.8);G.explode(p.pos.clone().add(V(0,1,1.6)),4.5,26,1.3);G.white=1.6;p.daze=1.4;G.audio.deaf(1);await G.wait(.5);await G.fade(1,.9);
-  S.battle=false;
+ async(G,S)=>{const p=G.player,w=G.world;G.fdv=1;G.fadeT=0;G.fadeS=.8;S.battle=false;p.equip('t65');await G.card('序幕','枋寮海岸防線','Day 00');
+  const sgt=G.npc('major',-3.6,21.2,PI,'t65'),comm=G.npc('major',-7.8,19.8,PI,'t65');
+  const allies=[sgt,comm,...[[-11.5,20.5],[2.6,21.5],[7.2,21],[11.5,20.5]].map(([x,z])=>G.npc('major',x,z,PI,'t65'))];
+  for(const a of allies){a.allyCombat=true;a.hp=120;a.mode='combat'}
+  // 1. 掩體待命與班長訓斥
+  G.obj('在沙包掩體後待命警戒',[0,22]);
+  await G.say([['國軍弟兄','欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],['國軍弟兄','天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],['班長','閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
+  // 2. 民用艦船持續湧入，多數被擊毀、少數靠岸
+  for(const s of S.civShips){s.on=true;s.g.visible=true}
+  G.ui.bark('班長','海面有船！大批民船強行靠岸——自由射擊！');
+  await G.wait(4.5);S.battle=true;
+  for(const[x,z]of[[-16,38],[-8,40],[4,40],[14,38]])G.spawn('pla',x,z,{g:'w1',aware:true});
+  G.obj('清除搶灘共軍（第 1/5 波）',[0,34]);
+  await G.clear('w1','清除搶灘共軍（第 1/5 波）');
+  await G.say([['國軍弟兄','……原來共軍侵台就是這樣？感覺靠我們這排就夠了嘛！']]);
+  // 3. 大型 RORO 船接近＋兩棲車＋六六火箭彈＋5波攻勢
+  for(const s of S.roroShips){s.on=true;s.g.visible=true}
+  G.ui.bark('班長','別大意！遠方有大型 RORO 滾裝船接近！');
+  await G.wait(3.8);
+  const ifv1=G.ifv(0,44,PI);ifv1.st='fight';ifv1.name='ZTD-05 兩棲突擊車';G.boss=ifv1;
+  for(const[x,z]of[[-12,42],[-5,44],[6,43],[13,41]])G.spawn('pla',x,z,{g:'w2',aware:true});
+  const rk=G.item('rocket',-3.2,16.5,{n:1,ry:.4});G.ui.bark('班長','大型滾裝船靠岸了！後面彈藥箱有六六火箭彈，快去拿來轟掉那台兩棲車！');
+  G.obj('拿取後方六六火箭彈擊毀兩棲車（第 2/5 波）',[-3.2,16.5]);
+  let rkTick=true;w.tick.push(()=>{if(!rkTick)return;if(ifv1.dead){G.boss=null;G.mark=null;rkTick=false;return}if(!p.gun('rocket')&&!G.items.some(i=>i.k=='rocket')&&!G.proj.length)G.item('rocket',-3.2,16.5,{n:1});G.mark=p.gun('rocket')?{x:ifv1.pos.x,z:ifv1.pos.z,y:2.2}:{x:-3.2,z:16.5,y:.5}});
+  await G.wait(4);G.ui.bark('班長','不要往後退！要擋住！等空軍跟砲兵營補過來！');
+  await G.ev(()=>ifv1.dead);G.boss=null;rkTick=false;
+  for(let wv=3;wv<=5;wv++){
+   G.obj(`守住沙灘防線（第 ${wv}/5 波）`,[0,34]);
+   for(let i=0;i<3+wv;i++)G.spawn(i==0&&wv>=4?'plaH':'pla',-15+i*5,42+rand(-2,3),{g:'w'+wv,aware:true});
+   await G.clear('w'+wv,`守住沙灘防線（第 ${wv}/5 波）`);
+  }
+  // 4. 五波結束，通訊兵回報失聯
+  await G.say([['通訊兵','班長！其它單位剛剛就沒有再回報到達時間了……長官，我們是否繼續等？'],['班長','繼續呼叫！再試一次無線電，不管哪個頻道都給我叫！']]);
+  // 5. 特殊軍艦＋雷射定位＋前三波無人機（未擊落會炸死隊友）＋蜂群炸暈
+  for(const s of S.specShips){s.on=true;s.g.visible=true}
+  await G.wait(2.5);for(const s of S.specShips)if(s.g.laser)s.g.laser.visible=true;
+  G.audio.play('alarm',{});G.ui.bark('通訊兵','海面上那是什麼船？！有雷射在掃我們！！');
+  for(let dw=1;dw<=3;dw++){
+   G.obj(`擊落無人機（第 ${dw}/3 波）`,[0,30]);
+   const liv=allies.filter(a=>!a.dead);
+   for(let i=0;i<dw+1;i++){const tgt=liv.length?liv[i%liv.length]:null;G.spawn('drone',-12+i*8,44,{y:6.5,dive:1,sp:4.2,tgt,route:[[tgt?tgt.pos.x:p.pos.x,tgt?tgt.pos.z:p.pos.z]]})}
+   await G.ev(()=>!G.enemies.some(e=>e.kind=='drone'&&!e.dead&&!e.gone));
+   await G.wait(.8);
+  }
+  G.ui.bark('班長','天上……全是無人機蜂群！！臥倒——！！');G.audio.play('alarm',{});
+  S.swarmOn=true;
+  for(let i=0;i<8;i++)G.spawn('drone',-20+i*5.5,42,{y:7,dive:1,sp:5.5,route:[[p.pos.x+rand(-4,4),p.pos.z]]});
+  await G.wait(2.4);G.explode(p.pos.clone().add(V(0,1,1.6)),4.5,18,1.5);G.white=1.8;p.daze=1.6;G.audio.deaf(1);await G.wait(.5);await G.fade(1,.9);
+  // 6. 戰場全滅、主角瀕死醒來 → 結束序關 → 省道步行過場
+  S.battle=false;S.swarmOn=false;S.swarmGrp.visible=false;for(const s of S.specShips)if(s.g.laser)s.g.laser.visible=false;
   for(const e of G.enemies){e.dead=true;e.gone=true;e.root.visible=false}
   for(const a of allies){a.allyCombat=false;a.dead=true;a.lie()}
   for(const c of S.crowd){if(c.side==0){c.alive=false}else{c.gone=Math.random()<.82;c.alive=false}}S.crowdSync(0,0,false);
-  S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.8);
-  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=68;p.equip('bayonet');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
-  await G.wait(1.0);await G.fade(0,1.2);
-  await G.say([[Y,'……連長？班長？……整條防線……全都沒了。'],[Y,'共軍主力已經往內陸推進了……我得活著往北走，回嘉義找雅涵跟念念。']]);
-  await G.reach(0,-1.5,3.2,'向北撤離，進入東港街道');S.crowdOn=false;S.crowdGrp.visible=false},
+  S.P.crate(-2,27,.7,0,.4);S.P.crate(4,25,.6,0,-.5);w.fire(1,0,26,.9);w.fire(-8,0,23,.8);
+  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.hp=18;p.equip('bayonet');p.inv.lamp=true;p.light=true;p.pos.set(0,0,16);p.yaw=0;
+  await G.wait(1.2);await G.fade(0,1.4);
+  await G.say([[Y,'……都死了。建制全沒了……我要找誰回報？還有長官嗎？'],[Y,'……我的家人還好嗎？'],[Y,'先回去吧。']]);
+  await G.fade(1,1.0);S.crowdOn=false;S.crowdGrp.visible=false;S.shipGrp.visible=false;
+  await G.slides('march');
+  p.hp=74;p.pos.set(0,0,-2);p.yaw=0;await G.fade(0,1.0)},
  async(G,S)=>{const p=G.player;G.player.inv.lamp=true;
   const e=G.spawn('thug',2.2,-12,{w:'bat',yaw:0,hp:.8,g:'a'}),e2=G.spawn('thug',-2.4,-13.2,{w:'pipe',yaw:0,hp:.8,g:'a'});
   const stand=(self,dt)=>{self.face(p.pos.x,p.pos.z,dt,4);self.anim(dt,{st:'fight',plant:true,grip:false,pose:T0=>{T0.uaR=[-1.1,-.2,-.3];T0.faR=[-.8,0,0];T0.chest=[0,-.15,0]}})};
