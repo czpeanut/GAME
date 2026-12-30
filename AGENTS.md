@@ -141,6 +141,7 @@
 | 雅涵、念念、老主席與平民換寫實模型 | Claude | `DONE` | `js/models.js`, `js/real.js`, `js/levels.js`（第五章重逢、終章醫院鏡頭）, `data/h/{fy,fn,fc,c1,c2,fs,fp}.json`, `data/s/{home,port,airport,tunnel}.jpg` | `data/h` 可帶 `bp`（各人自己的骨頭位置）與 `sc`（身高縮放），`makeChar` 自動採用；`civ`／`suit`／`cop` 也改用寫實模型；新增 `addReal(k, low)` | 七章自動過關通過。`data/s` 的手繪插畫（beach、ship、plane、dusk 等）不可用重拍工具覆蓋 |
 | 序關重編（更黑、共軍先打照明彈、六六火箭、滑翔炸彈、清掃小隊） | Claude | 完成 | `js/beach.js` 可見度全由 `B.flare` 控制（天空、霧、船、海面），新增船燈或光源請跟著它；`B.star(x,z,1)`＝共軍照明彈；蜂群與後撤已移除；`G.save.pw=6` 為轟炸後續打點；六六火箭是新武器 `law`，紅隼仍是 `rocket` |  |  |
 | 佑任遇到暴民的憤怒 | Claude | `DONE` | `js/main.js` 的 `G.rage(e,倒地?)`：前三章打中／打倒暴民時佑任吼台詞，有冷卻、不重複、字幕出現時不插話；第一章攔路段佑任會邊說邊走近；第一、二章暴民相關台詞改寫；致晴相遇那段改成與新序關一致 |  |  |
+| 暴民重傷爬行、逃跑、哀嚎 | Claude | `DONE` | `js/actors.js`（`canWound`/`wound`/`suffer`/`cry`、狀態 `crawl`）、`js/motion.js` 的 `crawlPose`、`js/audio.js` 的 `howl`/`moan`；`e.crit=1` 代表已失去戰力，算清場、算在場敵人數時要排除；有 `brave`、`script` 或是頭目的不會進入重傷 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

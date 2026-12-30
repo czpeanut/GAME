@@ -151,6 +151,17 @@ export function stepUp(a,dt,S){const U=a.up,K=UP[U.sup?'sup':'pro'];U.t+=dt*(a.u
  // 站姿的基準骨盆下沉在這裡扣掉，避免穿地（對應 0 + 0.038）
  S.hip[1]+=.038*(1-smooth(.9,1.45,U.t));animate(a,dt,S);const w=1-smooth(0,.42,U.t);if(w>0){for(const k in a.b)a.b[k].quaternion.slerp(U.snap.q[k],w);a.b.hips.position.lerp(U.snap.p,w)}return U.t>=1.45}
 
+// ---------- 重傷爬行：趴著用手肘拖著走；仰倒的人用腳蹬、單手撐地往後縮，另一手擋在前面 ----------
+// w＝力氣（0 至 1，越小動得越慢越趴）；回傳這一刻的拖行力道
+export function crawlPose(a,dt,S,w=1){const U=a.up;U.t+=dt;U.ph=(U.ph||0)+dt*(U.sup?4.4:3.7)*(.35+.65*w);const c=Math.sin(U.ph),d=Math.cos(U.ph),tr=Math.sin(a.G.time*23+a.idleS)*.025;S.st='';S.plant=true;S.k=9;S.grip=false;
+ if(U.sup){const up=.35+.65*w;S.hip=[c*.03,-.775+.02*Math.max(0,d),-.02];S.hr=[lerp(-1.2,-.62,up),c*.10,c*.07];S.feet=[[.17,.40+c*.13],[-.17,.40-c*.13]];S.tol=.08;S.sd=.20;S.lw=.9;
+  S.pose=T0=>{T0.spine=[lerp(.1,.26,up)+tr,c*.08,0];T0.chest=[lerp(.1,.28,up),c*.12,c*.05];T0.neck=[.12,0,0];T0.head=[.05+tr,tr*2,0];T0.uaR=[.72+c*.22,-.22,-.42];T0.faR=[-.30-Math.max(0,-c)*.35,0,0];T0.haR=[-.7,0,0];const g=smooth(.2,.8,w);T0.uaL=[lerp(-.2,-1.35,g)+tr*2,.18,.32];T0.faL=[lerp(-.5,-.95,g)+c*.12,0,0];T0.haL=[-.75*g,0,.1]}}
+ else{const l=Math.max(0,c),r=Math.max(0,-c),h=.4+.6*w;S.fk=true;S.fkw=1;S.hip=[c*.035,-.80+.015*Math.abs(d),0];S.hr=[1.47,c*.13,c*.11];S.lw=.35;
+  S.pose=T0=>{T0.spine=[-.10*h,c*.10,0];T0.chest=[-.16*h+tr,c*.17,c*.05];T0.neck=[-.42*h,0,0];T0.head=[-.20*h+tr,-c*.12,0];T0.uaL=[lerp(-1.32,-2.38,(c+1)/2),-.05,.36-.16*l];T0.faL=[lerp(-1.50,-.22,(c+1)/2),0,0];T0.haL=[-.35+.5*r,0,0];T0.uaR=[lerp(-2.38,-1.32,(c+1)/2),.05,-.36+.16*r];T0.faR=[lerp(-.22,-1.50,(c+1)/2),0,0];T0.haR=[-.35+.5*l,0,0];
+   // 一腳蹬、一腳拖著
+   const k=a.limpL?r:l;const A=[-.62*k*w,0,.42*k*w+.07],B=[1.25*k*w+.06,0,0];T0[a.limpL?'thR':'thL']=a.limpL?[A[0],0,-A[2]]:A;T0[a.limpL?'shR':'shL']=B;T0[a.limpL?'thL':'thR']=[.03,0,(a.limpL?1:-1)*.10];T0[a.limpL?'shL':'shR']=[.10,0,0];T0.ftL=T0.ftR=[.75,0,0]}}
+ animate(a,dt,S);const q=1-smooth(0,.5,U.t);if(q>0){for(const k in a.b)if(U.snap.q[k])a.b[k].quaternion.slerp(U.snap.q[k],q);a.b.hips.position.lerp(U.snap.p,q)}return Math.max(0,U.sup?Math.abs(d):Math.abs(d)*1.1-.1)}
+
 // ---------- 雙手重武器（壯漢的大鎚、斧頭）：先決定武器在哪、朝哪，再讓雙手去握 ----------
 const hw=V(),dw=V(),ew=V(),h1=V(),h2=V(),h3=V(),k1=Q(),k2=Q(),k3=Q(),k4=Q(),HM=Q().setFromEuler(new T.Euler(PI/2,0,0)),mm=new T.Matrix4(),UY=V(0,1,0),UX=V(1,0,0);
 // 前臂帶著手腕一起轉，讓拳頭順著握柄

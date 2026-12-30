@@ -31,6 +31,9 @@ export class Sound{
   case'glass':return m('glass0',{v:.9,wet:.25});
   case'hurt':m(A('pain',5),{v:.85,rate:.96});return m(A('hit',5),{v:.7,rate:.8});
   case'grunt':if(o.q)return false;return m(A('pain_b',3).concat(A('pain',5)),{v:(v||.75)*.95,wet:.22,r:9,rate:clamp((o.f||130)/130,.8,1.35),len:o.l?o.l+.25:undefined});
+  // 哀嚎：重擊時整聲喊出來；呻吟：倒地後斷斷續續、壓低音高
+  case'howl':return m(Math.random()<.62?A('die',8):A('pain',5),{v:(v||1)*1.05,wet:.3,r:11,rate:clamp((o.f||130)/130,.85,1.25)*1.04,jit:.09});
+  case'moan':return m(A('pain_b',3).concat(A('pain',5)),{v:(v||.6)*.8,wet:.22,r:7,rate:.74,jit:.1});
   case'die':return m(A('die',8),{v:1,wet:.3,r:10,jit:.08});
   case'fall':m(A('wet',3),{v:.6,rate:.6,wet:.2});return m(A('hit',5),{v:.8,rate:.6,wet:.2});
   case'heart':return m('heart0',{v:1,jit:0});
@@ -80,6 +83,8 @@ export class Sound{
   case'hurt':g=this.out({v:.8});this.voice(g,t,.24,118,95,.9);N(g,t,.08,.9,'lowpass',500,100);break;
   case'grunt':g=this.out({v:o.v||.75,p:o.p,wet:.25,r:9});this.voice(g,t,o.l||.3,(o.f||rand(105,165)),(o.f||130)*(o.up?1.5:.7),1,o.q);break;
   case'shout':g=this.out({v:.95,p:o.p,wet:.4,r:13});{const f=rand(130,190);this.voice(g,t,.22,f,f*1.35,1);this.voice(g,t+.24,.4,f*1.4,f*.9,1,1)}break;
+  case'howl':g=this.out({v:o.v||.95,p:o.p,wet:.35,r:11});{const f=rand(150,200);this.voice(g,t,.75,f*1.45,f*.8,1,1)}break;
+  case'moan':g=this.out({v:o.v||.5,p:o.p,wet:.25,r:7});{const f=rand(85,120);this.voice(g,t,.8,f*1.15,f*.8,1)}break;
   case'die':g=this.out({v:.85,p:o.p,wet:.35,r:9});this.voice(g,t,.65,rand(140,190),70,1,1);break;
   case'fall':g=this.out({v:.8,p:o.p,wet:.2});N(g,t,.18,1.3,'lowpass',500,90);T(g,t,.15,.9,'sine',80,38);N(g,t+.09,.15,.5,'lowpass',900,200);break;
   case'heart':g=this.out({v:.7});T(g,t,.13,1.2,'sine',62,40);T(g,t+.19,.14,.9,'sine',55,36);break;
