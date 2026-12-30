@@ -39,6 +39,8 @@
 | `js/levels.js` | 七章關卡建構、敵人與物品配置、劇情對話與 3D 過場腳本 | `LEVELS`, `FRAGS` | `sr.js`, `models.js`, `world.js`, `ship.js`, `scan.js`, `textures.js` | 高 |
 | `js/ships.js` | 船艦幾何（`Mesher`、客貨滾裝船 `ropax`），序幕與終章港口共用 | `Mesher`, `ropax` | `util.js` | 低 |
 | `js/beach.js` | 序幕枋寮海岸：海浪、船團、低面數部隊、照明彈、砲擊、無人機蜂群（只在第一章 stage 0 建立，`S.beach.end()` 釋放） | `beach`, `slope` | `models.js`, `motion.js`, `util.js` | 中 |
+| `js/ch1.js` | 第一章加細：玄靈宮 `temple`、廠房 `factory`、撤退車陣／檢查哨／魚塭等 `dressCh1`（自帶亂數，不影響關卡 `w.rnd` 順序） | `temple`, `factory`, `dressCh1` | `sr.js` | 低 |
+| `js/face.js` | 臉部表情：眨眼、嘴型、怒、懼。數值放在骨架第 18 根骨頭（`mesh.userData.face`），著色器用 `getBoneMatrix(17.)[0]` 取用；`G.say` 會依名字找說話者 | `Face`, `faceBone`, `speaker` | three | 低 |
 | `js/world.js` | 關卡網格、碰撞盒、視線/射線查詢、尋路 Flow Field、燈光 | `World`, `sky`, `skyTex`, `coneMat`, `mergeStatic` | `dress.js`, `scan.js`, `gi.js` | 高 |
 | `js/fx.js` | 粒子、血跡貼花、雨/沙/灰燼、SSAO/SSR、墨線與最終後製著色器 | `FX`, `Post` | `textures.js`, `util.js` | 中–高 |
 | `js/gi.js`, `js/far.js`, `js/dress.js`, `js/tw.js`, `js/st.js`, `js/sr.js`, `js/scan.js`, `js/guns.js`, `js/cars.js`, `js/moto.js`, `js/fleet.js`, `js/props.js`, `js/ship.js`, `js/pile.js`, `js/textures.js` | 場景烘焙光線、遠景、台灣街景建築與招牌、載具、掃描道具、槍械外觀、貼圖 | 各模組專責匯出 | `three`, `util.js` | 低–中 |
@@ -135,6 +137,7 @@
 | Crysis 3 風格自適應配樂 | Audio & Music Composer | `DONE` | `js/music.js`, `js/audio.js`, `js/main.js`, `js/levels.js` | 新增 `CrysisScore`, `setMusicVol`, `setMood`, `setIntensity`, `cue`, `duckMusic` | `node --check` 通過；瀏覽器設定面板 `#s-mvol`（「音樂音量」）顯示 `0.75` 且可調至 `0.50` |
 
 | 序幕海灘重做與效能修正 | Claude | `DONE` | `js/beach.js`（新增）, `js/levels.js`, `js/main.js`, `style.css`, `data/gi/0*.png` | 新增 `G.crowd`（`ray`/`shot`/`blast`）、`G.lights`、`G.keep()`、`G.save.pw`（序幕已守住波數）、`G.card(a,b,c,img)` | 場景面數 636 萬降到 124 萬；序幕全程與七章自動過關通過 |
+| 人物表情、國軍模型、第一章加細 | Claude | `DONE` | `js/face.js`、`js/ch1.js`（新增）, `js/real.js`, `js/zhi.js`, `js/actors.js`, `js/levels.js`, `data/h/*.json`, `data/gi/0*.png` | `major` 改用寫實模型 `r1`–`r3`；`data/h` 全部重產（含表情位移，欄位 `fs/nf/fi/f`）；第一章 `giBounds` 擴到全圖並重烘。改第一章靜態幾何、燈光後要再重烘 |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

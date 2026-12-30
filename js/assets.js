@@ -75,7 +75,9 @@ function face(g,X,Y,W,k){const f=k==1||k==5,old=k==3,cv=document.createElement('
  if(k==4){for(const s of[-1,1]){c.fillStyle='rgba(44,46,36,.7)';path([[s*.026,1.638],[s*.04,1.642,s*.056,1.647],[s*.058,1.641],[s*.04,1.6335,s*.027,1.6315]],1);c.fill()}}// 眼下抗反光塗彩
  if(old){c.strokeStyle='rgba(150,96,78,.34)';c.lineWidth=2;for(let i=0;i<3;i++){path([[-.032,1.7+i*.0095],[0,1.703+i*.0095,.032,1.7+i*.0095]]);c.stroke()}}
  g.drawImage(cv,X,Y,W,W)}
-function fpAtlas(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');px(g,0,0,512,1024,(u,v,i,j)=>{const q=camo(CA,9,13)(u,v,i,j),w=.9+.13*Math.sin(i*1.05)*.5+.13*Math.sin(j*1.05)*.5,st=clamp(fb(u*5+2,v*8)*1.8-.75);return[q[0]*w*(1-st*.4),q[1]*w*(1-st*.42),q[2]*w*(1-st*.42)]});
+// 國軍數位迷彩：與 r1–r3 同色
+const DG=[[86,94,68],[54,82,56],[100,72,50],[146,142,106],[42,40,36]],digi=(u,v)=>{const U=Math.floor(u*56)/56,V=Math.floor(v*112)/112,n=(a,b,s)=>fb(U*7*s+a,V*11*s+b)*.7+fb(U*22+a*2,V*40+b*2)*.3;return n(3,1,1)>.60?DG[4]:n(41,7,1.3)>.585?DG[3]:n(17,29,1)>.57?DG[2]:n(9,53,1)>.51?DG[1]:DG[0]};
+function fpAtlas(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');px(g,0,0,512,1024,(u,v,i,j)=>{const q=digi(u,v),w=.9+.13*Math.sin(i*1.05)*.5+.13*Math.sin(j*1.05)*.5,st=clamp(fb(u*5+2,v*8)*1.8-.75);return[q[0]*w*(1-st*.4),q[1]*w*(1-st*.42),q[2]*w*(1-st*.42)]});
  // 皮膚（下半 v>.5 在畫布上方）
  px(g,512,0,512,512,(u,v)=>{const a=fb(u*70,v*70),b=fb(u*7,v*7),d=clamp(fb(u*11+4,v*11)*2.1-1);const m=214+40*a-12*b;return[m*(1-d*.25),m*(.93+.05*a)*(1-d*.3),m*(.9+.05*a)*(1-d*.32)]});
  px(g,512,512,512,512,(u,v)=>{const a=fb(u*85,v*85),b=N0(u*150,v*150),d=fb(u*8,v*8),m=(150+70*a+38*b)*(.75+.5*d);return[m,m*.985,m*.96]});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t._keep=true;return t}

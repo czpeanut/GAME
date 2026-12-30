@@ -8,6 +8,7 @@ import {prop as scanProp} from './scan.js';
 import {canvasTex,texSet} from './textures.js';
 import {rand,clamp,damp,smooth} from './util.js';
 import {beach} from './beach.js';
+import {temple,factory,dressCh1} from './ch1.js';
 import {gunAim} from './motion.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,Y='陳佑任',Q='李致晴';
 export const FRAGS={
@@ -31,13 +32,15 @@ const gun=(k,n,mags)=>({k,cur:0,mags:Array(mags-1).fill(0),ch:false,...n});
 const kit=(melee,guns,o={})=>({inv:{melee,guns,ammo:{},heal:2,molo:0,bang:0,filter:0,nv:false,mask:false,lamp:true,...o},cur:o.cur||melee[melee.length-1]});
 export const LEVELS=[
 // ============================== 第一章 ==============================
-{name:'第一章　枋寮海岸 → 屏南街區',bounds:[-88,-148,88,64],giBounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
+{name:'第一章　枋寮海岸 → 屏南街區',bounds:[-88,-148,88,64],giBounds:[-88,-148,88,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
  cp:[[0,18,PI,0],[-78,-47,-PI/2,0],[-13,-55,0,0],[-13,-71,2.3,0]],
  build(w,G){const P=props(w),S={};
   // 序幕海灘（地形、船團、部隊都在 beach.js，完整保留）
   S.beach=beach(w,P,G,S);S.ready=()=>S.beach.arm?.();
   // 半開放式大場景：基地水泥地＋所有道路鋪設深色柏油路面（與遠景 B.road 無縫銜接）
   w.plat(-88,-148,88,-10,0,'concrete');
+  // 空地：海岸側砂土、農地雜草、廠區舊柏油
+  w.plat(40,-40,88,-10,0,'dirt');w.plat(49,-70,88,-54,0,'dirt');w.plat(-52,-40,-19,-36.5,0,'dirt');w.plat(-88,-40,-82,-10,0,'dirt');w.plat(-28,-78,-4,-68,0,'dirt');w.plat(8,-148,34,-68,0,'asphalt');w.plat(42,-148,88,-70,0,'dirt');w.plat(-28,-148,-4,-88,0,'dirt');w.plat(-88,-148,-36,-70,0,'dirt');
   w.plat(-88,-54,36,-40,.003,'asphalt');w.plat(-4,-148,8,-14,.003,'asphalt');
   w.plat(-62,-40,-52,-14,.003,'asphalt');w.plat(-84,-22,52,-14,.003,'asphalt');
   w.plat(-80,-76,80,-70,.003,'asphalt');w.plat(-80,-96,80,-90,.003,'asphalt');
@@ -107,26 +110,18 @@ export const LEVELS=[
   for(const[x,z]of[[-50,-39],[-26,-55.5],[12,-55.5],[-12,-77],[14,-97],[-14,-115]])P.crate(x,z,.6,0,x*.2);
   w.fire(-50,.72,-39,.8);P.barrel(-50,-39,'#3a2c22');w.fire(12,.72,-55.5,.9);P.barrel(12,-55.5,'#332');w.fire(-6,.72,-97,.9);P.barrel(-6,-97,'#3a2c22');
   // 沿線街燈光源
-  for(const lx of[-72,-44,-16,16,46])w.lamp(lx,4.6,-47,lx%32===0?0xd8e6ff:0xffd09a,22,18,{});
-  w.lamp(-57,3.4,-20,0xffd8a8,16,14,{f:1});w.lamp(-39,3.6,-25,0xffb478,16,14,{});w.lamp(31,3.6,-23,0xd0e4ff,18,16,{});
-  w.lamp(2,4.4,-84,0xffd09a,20,18,{});w.lamp(2,4.4,-120,0xd8e6ff,20,18,{});
+  for(const[lx,c]of[[-76,0xffd09a],[-58,0xffd09a],[-40,0xd8e6ff],[-22,0xffd09a],[32,0xffd09a]])w.lamp(lx+2.1,7.6,-41.2,c,40,24,{cone:0,bulb:0});w.lamp(3,6.2,-46,0xffd09a,30,20,{cone:0,bulb:0});
+  w.lamp(-39,3.6,-25,0xffb478,16,14,{});w.lamp(31,3.6,-23,0xd0e4ff,18,16,{});
+  for(const[z,c]of[[-25,0xffd09a],[-87,0xffd09a],[-118,0xd8e6ff]])w.lamp(5.2,7.6,z,c,44,22,{cone:0,bulb:0});
   // 西南角：魚醫師動物診所（東林路西側，入口朝東）
   P.house(-76,-38,-64,-26,2,'e',{g0:0});w.text(-63.9,3.2,-32,5.2,1.1,PI/2,'魚醫師動物診所',{bg:'#e9ecec',fg:'#1b5c7a'});
   w.box(-63.8,1.5,-28.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});w.box(-63.8,1.5,-35.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});
-  // 西南角：玄靈宮文明堂（三階台基、朱紅龍柱＋金柱礎、雙層燕尾翹脊琉璃瓦屋頂、紅燈籠、青銅三足天公爐與金爐）
-  w.box(-39,0,-32,14.8,.36,9.2,'concrete',{c:[.72,.70,.66]});
-  w.room(-46,-36,-32,-28,4.2,{mat:'plaster',c:[.78,.22,.18],op:{s:[{at:7,w:3.6,h:3.2}]}});
-  for(const px of[-45.4,-41.4,-36.6,-32.6]){w.cyl(px,.36,-27.4,.30,.32,'concrete',{c:[.85,.72,.35]});w.cyl(px,.68,-27.4,.22,3.6,'paint',{c:[.76,.16,.12]})}
-  w.box(-39,4.4,-32,16.4,.45,10.2,'brick',{c:[.82,.52,.16]});w.box(-39,5.0,-32,13.6,.75,7.8,'brick',{c:[.78,.22,.14]});
-  w.box(-39,5.7,-32,12.2,.42,1.1,'paint',{c:[.85,.24,.16]});
-  for(const s of[-1,1]){w.box(-39+s*6.4,6.15,-32,1.4,.75,.9,'paint',{c:[.92,.68,.20],rz:s*.45});w.box(-39+s*7.4,5.0,-27.2,.9,.35,.9,'paint',{c:[.92,.68,.20],rz:s*.35,rx:.25})}
-  w.box(-39,6.25,-32,.6,.7,.6,'paint',{c:[.95,.76,.22],solid:false});
-  w.text(-39,3.75,-27.85,6.2,1.15,0,'玄靈宮文明堂',{bg:'#8f1a16',fg:'#f6d86e'});
+  // 西南角：玄靈宮文明堂（燕尾重簷、龍柱、門神、剪黏，見 ch1.js）
+  w.room(-46,-36,-32,-28,4.2,{mat:'plaster',c:[.78,.22,.18],op:{s:[{at:7,w:3.6,h:3.2}]}});temple(w,P,-39,-28,'玄靈宮文明堂');
   w.cyl(-39,.32,-24.6,.56,.88,'metal',{c:[.56,.46,.28]});w.cyl(-39,1.20,-24.6,.64,.16,'metal',{c:[.72,.58,.32]});
   for(let k=0;k<3;k++){const a=k*2.094;w.cyl(-39+Math.sin(a)*.46,0,-24.6+Math.cos(a)*.46,.12,.38,'metal',{c:[.48,.40,.24]})}
   w.fire(-39,1.28,-24.6,.32);w.lamp(-39,3.4,-29,0xff7040,14,12,{f:1});
   w.cyl(-45.2,0,-25.6,.62,1.85,'brick',{c:[.76,.28,.20]});w.box(-45.2,1.9,-25.6,1.45,.25,1.45,'paint',{c:[.85,.62,.18]});
-  for(const x of[-44,-41.5,-36.5,-34]){w.cyl(x,3.35,-27.1,.22,.46,'paint',{c:[1.7,.18,.12],solid:false});w.cyl(x,3.60,-27.1,.16,.06,'paint',{c:[.9,.7,.2],solid:false});w.cyl(x,3.10,-27.1,.16,.06,'paint',{c:[.9,.7,.2],solid:false})}
   // 民左黨鄉代服務處（保留碎片 M-01）
   w.room(-18,-38,-7,-28,3.2,{mat:'plaster',c:[.85,.9,.84],op:{s:[{at:5.5,w:2.2,h:2.5}],e:[{at:5,w:2.2,h:2.5}]}});
   P.house(-18,-38,-7,-28,3,'e',{shell:0,g0:0,roof:0,wall:['mosaic',[.66,.80,.72],[.70,.38,.32]]});
@@ -184,18 +179,11 @@ export const LEVELS=[
   for(const wz of[-86,-83,-80]){w.box(-5.86,4.6,wz,.06,1.3,2.0,'glassd',{c:[.06,.08,.10],solid:false});w.box(-5.84,4.6,wz,.08,1.3,.06,'metal',{c:[.74,.76,.76],solid:false})}
   w.text(-5.84,3.5,-83,6.2,1.2,PI/2,'屏南會館',{bg:'#7a2b24',fg:'#f2e6c8'});
   P.table(-16,-83,2.8,1.1);P.crate(-22,-86,.9);w.lamp(-16,3.0,-83,0xffe2b0,14,12,{});
-  for(const[x0,z0,x1,z1,lb]of[[10,-88,32,-78,'健合實業'],[44,-88,72,-78,'東海倉儲'],[-72,-106,-38,-98,'樂聯工業'],[10,-106,32,-98,'聯超實業'],[-72,-124,-38,-116,'南科建材'],[10,-124,32,-116,'高屏物流']]){
-   const cx=(x0+x1)/2,cz=(z0+z1)/2,W=x1-x0,D=z1-z0;
-   w.box(cx,0,cz,W,6.2,D,'iron',{c:[.56,.60,.62]});
-   w.box(cx,6.2,cz,W+.6,1.1,D+.6,'iron',{c:[.34,.42,.48]});
-   w.box(cx,0,z1+.06,4.2,3.4,.12,'iron',{c:[.42,.46,.48]});
-   for(let vx=x0+4;vx<x1-2;vx+=8)w.cyl(vx,7.3,cz,.55,.65,'metal',{c:[.78,.80,.82]});
-   w.text(cx,4.8,z1+.1,8,1.4,0,lb,{bg:'#23415a',fg:'#eef1f4'});
-  }
+  [[10,-88,32,-78,'健合實業'],[44,-88,72,-78,'東海倉儲'],[-72,-106,-38,-98,'樂聯工業'],[10,-106,32,-98,'聯超實業'],[-72,-124,-38,-116,'南科建材'],[10,-124,32,-116,'高屏物流']].forEach(([x0,z0,x1,z1,lb],i)=>factory(w,P,x0,z0,x1,z1,lb,i+1));
   P.container(22,-138,0,'#8c3b2a');P.container(30,-138,0,'#39596b');P.container(-22,-138,1.57,'#6e7a54');
   oil(w,-16,-122);oil(w,14,-97);oil(w,26,-55);
   for(const x of[-68,-48,-22,20,42,60])P.tree(x,-39.5,7+w.rnd()*2);
-  P.tree(-5.2,-41,8);S.P=P;return S},
+  P.tree(-5.2,-41,8);dressCh1(w,P,G,water);S.P=P;return S},
  restore:[(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-16.4,-66.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
  async(G,S)=>{const p=G.player,w=G.world,B=S.beach,SG='班長',CM='通訊兵',BR='國軍弟兄';let pw=G.save.pw||0;   // pw：已守住的波數，陣亡後從這一波接著打
@@ -306,7 +294,7 @@ export const LEVELS=[
   await G.reach(-14,-54,8)},
  async(G,S)=>{const p=G.player;const a=G.spawn('thug',-17.4,-64.9,{w:'machete',g:'store',yaw:-PI/2,st:'idle'}),b=G.spawn('thug',-14.6,-63.8,{w:'bat',g:'store',yaw:-1.9,st:'idle'});a.o.act='torch';b.o.act='talk';const tk=(d)=>{if(!a.dead&&!a.aware&&Math.random()<d*16)G.fx.sparks(V(-18.35,1.15,-65.2),V(1,.3,0),4,.8,[2,4,9])};G.world.tick.push(tk);const L=G.world.lamp(-18.2,1.2,-65.2,0x78a8ff,16,6,{f:1,fire:true});G.ev(()=>a.dead||a.aware).then(()=>L.on=false);
   G.spawn('thug',-2.8,-62.6,{w:'pipe',g:'back',route:[[-2.8,-61],[-2.8,-69]]});G.item('ammo',-6.1,-67.1,{y:.82,cal:'556',n:4});G.item('heal',-7.6,-62.9,{y:1.07});
-  G.obj('從後門潛入日日安超商',[-3.6,-65.6]);await G.inside(-18.6,-68,-4.5,-62);G.say([['混混','快點啦，裡面那個女的跑不掉。']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-18.2,-65.4]);await G.use(-18.3,1.2,-65.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
+  G.obj('從後門潛入日日安超商',[-5.6,-65.6]);await G.inside(-18.6,-68,-4.5,-62);G.say([['混混','快點啦，裡面那個女的跑不掉。']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-18.2,-65.4]);await G.use(-18.3,1.2,-65.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
   const z=G.ally=G.npc('zhi',-20.6,-65.6,PI/2);z.lookT=p;z.pose=t=>{t.uaR=[-1.45,.2,0];t.faR=[-.2,0,0];t.uaL=[-1.2,-.5,0];t.faL=[-.8,0,0];t.spine=[.1,0,0]};G.obj('');const L2=V(-20.6,1.45,-65.6);await G.wait(.5);G.cine={look:L2,fov:54,mood:'emotion'};z.goto(-19.6,-65.5,1.4);
   await G.say([[Q,'別過來！我……我是戰貓部隊的！我有武器！'],[Y,'把剪刀放下吧，戰貓小姐。妳再抖下去，剪刀都要戳到自己動脈了。'],[Y,'巧克力，過期的。吃。']],{cine:{look:L2,fov:54,mood:'emotion'}});z.pose=null;
   await G.say([[Q,'你是八軍團的？你們主力呢？我跟小嵐從台北南下支援城鎮防衛，結果連半個解放軍都沒看到，就被一堆流氓圍攻……'],[Q,'小嵐為了引開他們，被拖走了！'],[Y,'我只當過四個月軍事訓練役，在南科做機台維護的。整個後備連在枋寮海灘上排排站，連敵人的臉都沒看到，就被無人機炸光了。'],[Q,'四個月……那你還不趕快去跟軍隊會合？你就這樣拿著破槍想回家？！'],[Y,'想活著去高雄找妳女朋友，還是留在這裡等下一批流氓？'],[Y,'決定好就跟上。我右腿破片傷發炎了，妳背心裡那幾捲繃帶應該是真的吧？']],{cine:{look:L2,fov:54,mood:'emotion'}});p.inv.heal=Math.min(5,p.inv.heal+2);p.hp=Math.min(100,p.hp+40);G.ui.toast('致晴給了繃帶 ×2');G.ui.hint('按 {heal} 包紮傷口');z.mode='follow'},
