@@ -31,48 +31,59 @@ const gun=(k,n,mags)=>({k,cur:0,mags:Array(mags-1).fill(0),ch:false,...n});
 const kit=(melee,guns,o={})=>({inv:{melee,guns,ammo:{},heal:2,molo:0,bang:0,filter:0,nv:false,mask:false,lamp:true,...o},cur:o.cur||melee[melee.length-1]});
 export const LEVELS=[
 // ============================== 第一章 ==============================
-{name:'第一章　枋寮海岸 → 屏南街區',bounds:[-76,-148,76,64],giBounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
- cp:[[0,18,PI,0],[-56,-14,-.5,0],[2,-52,0,0],[-5.2,-72.5,2.3,0]],
+{name:'第一章　枋寮海岸 → 屏南街區',bounds:[-88,-148,88,64],giBounds:[-52,-84,52,64],env:{...NIGHT,weather:{k:'ash',o:.45,c:0x8d857a},snd:{wind:.5,night:.6,dark:.5,space:1.5}},kit:kit(['bayonet'],[gun('t65',{cur:15},4)],{ammo:{'556':45},heal:2,lamp:true,cur:'t65'}),
+ cp:[[0,18,PI,0],[-78,-47,-PI/2,0],[-13,-55,0,0],[-13,-71,2.3,0]],
  build(w,G){const P=props(w),S={};
   // 序幕海灘（地形、船團、部隊都在 beach.js，完整保留）
   S.beach=beach(w,P,G,S);S.ready=()=>S.beach.arm?.();
-  // 半開放式大場景：枋寮臨海路（台17線）× 東林路 × 文明路 × 屏南工業區
-  w.plat(-74,-144,74,-10,0,'concrete');
-  // 海岸隔離堤牆（z=-10，區隔序幕海灘與街區）
-  w.wall(-74,-10,74,-10,3.2,'concrete');
-  // 東林路（西南角入口，南北向）與文明路（東西向）
-  P.road(-62,-50,-10,-54,{park:0,text:[['慢',-56,-20]]});
-  P.road(-62,48,-28,-20,{park:0,text:[['慢',-20,-24]]});
-  // 台17線臨海路（貫穿東西向省道，寬 14m）
-  P.street(-74,74,-54,-40,{dbl:1,lanes:1,lit:.04,zebra:[-4,-24],text:[['台17線',-36,-47]]});
-  // 中央南北向主路（中華路／工業路聯絡道，x=-6..6）
-  P.street(-6,6,-20,-142,{skip:[[-1,-28,-40],[1,-28,-40],[-1,-54,-72]],lit:.05,zebra:[-56],text:[['慢',3.2,-26],['工業路',2.5,-82]]});
-  // 工業六街／工業八街（東西向工業區道路）
-  P.road(-70,70,-104,-96,{park:0});P.road(-70,70,-130,-122,{park:0});
-  w.text(0,5.2,-40.2,9,1.6,0,'台 17 線　臨海路\n東港 18  │  林園 26',{bg:'#1d5a3a',fg:'#f2f2ec'});
-  for(const x of[-5,5])w.bar([x,0,-40.3],[x,6.1,-40.3],.1);w.bar([-5,6,-40.3],[5,6,-40.3],.08);
-  // 街道車輛、路障、火桶與路燈
-  P.car(-55,-26,.2,'#7d8287');P.scooter(-52,-18,.5,'#2f5d8a');P.car(-24,-45,PI/2-.1,'#3c4a58',{type:'van'});P.car(18,-49,-PI/2+.15,'#7a3a2e');
-  P.car(-3.4,-32,.2,'#5d646b');P.car(3.6,-66,PI-.15,'#4a584c',{type:'pickup'});P.car(-2.8,-92,.1,'#6d6a62');P.car(3.2,-114,PI,'#2b333d',{type:'van'});
-  for(const[x,z]of[[-53,-36],[-32,-44],[12,-46],[-12,-24],[28,-24],[-38,-100],[22,-100],[12,-126]])P.rubble(x,z,1.6);
-  for(const[x,z]of[[-52,-22],[-36,-25],[14,-23],[-16,-49],[24,-46],[10,-98],[-14,-118]])P.crate(x,z,.6,0,x*.2);
-  w.fire(-53,.72,-32,.8);P.barrel(-53,-32,'#3a2c22');w.fire(12,.72,-44,.9);P.barrel(12,-44,'#332');w.fire(-4,.72,-100,.9);P.barrel(-4,-100,'#3a2c22');
-  w.lamp(-56,3.4,-16,0xffd8a8,16,14,{f:1});w.lamp(-38,3.6,-26,0xffb478,16,14,{});w.lamp(26,3.6,-26,0xd0e4ff,18,16,{});
-  w.lamp(-24,4.2,-47,0xffd09a,20,18,{});w.lamp(18,4.2,-47,0xd8e6ff,20,18,{f:1});w.lamp(0,4.2,-88,0xffd09a,20,18,{});w.lamp(0,4.2,-124,0xd8e6ff,20,18,{});
-  // 西南角：魚醫師動物診所（入口旁：騎樓柱、冷氣室外機、鋁窗與招牌）
-  P.house(-73,-22,-63,-12,2,'e',{g0:0});w.text(-62.9,3.2,-17,5.2,1.1,PI/2,'魚醫師動物診所',{bg:'#e9ecec',fg:'#1b5c7a'});
-  w.box(-62.8,1.5,-13.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});w.box(-62.8,1.5,-20.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});
+  // 半開放式大場景：台17線臨海路 × 東林路 × 文明路 × 工業路（屏南工業區）
+  w.plat(-88,-148,88,-10,0,'concrete');
+  // 海岸隔離堤牆（z=-10，僅區隔序幕海灘與街區；西側台17線、東南東海路與北側工業路完全開放無牆）
+  w.wall(-88,-10,88,-10,3.2,'concrete');
+  // 台17線臨海路（貫穿東西向省道，寬 14m 四線道，z=-54..-40，西側無牆直通遠景公路）
+  P.street(-88,34,-54,-40,{dbl:1,lanes:1,lit:.04,zebra:[-4,-50],text:[['台17線',-64,-47],['台17線',-24,-47]]});
+  // 台17線東段彎向東海路（平滑接續東南方向遠景）
+  for(let i=0;i<4;i++){
+   const x0=34+i*13.5,z0=-47+i*1.8,x1=x0+14,z1=z0+1.8,mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(x1-x0,z1-z0);
+   w.box(mx,-.02,mz,14,.06,15,'asphalt',{ry,solid:false});
+   w.box(mx,.015,mz,.22,.02,14.2,'paint',{c:[.78,.62,.18],ry,solid:false});
+  }
+  // 工業路（中央南北向主幹道，x=-4..8，北端無牆直通遠景）
+  P.street(-4,8,-148,-14,{skip:[[-1,-54,-40],[1,-54,-40]],lit:.05,zebra:[-56,-38],text:[['慢',2,-28],['工業路',2,-82],['工業路',2,-122]]});
+  // 東林路（西南角南北向街巷）與文明路（東西向社區道路）
+  P.road(-62,-52,-40,-14,{park:0,text:[['慢',-57,-24]]});
+  P.road(-84,52,-22,-14,{park:0,text:[['文明路',-24,-18]]});
+  // 屏南工業區格狀道路：工業六/七/八/九街 + 科技路/精進路
+  P.road(-80,80,-76,-70,{park:0});P.road(-80,80,-96,-90,{park:0});
+  P.road(-80,80,-114,-108,{park:0});P.road(-80,80,-132,-126,{park:0});
+  P.road(-36,-28,-144,-54,{park:0});P.road(34,42,-144,-54,{park:0});
+  // 省道路標牌（立於十字路口人行道旁，不擋車道）
+  w.text(9.5,5.2,-39.2,7.6,1.5,0,'台 17 線　臨海路\n東港 18  │  林園 26',{bg:'#1d5a3a',fg:'#f2f2ec'});
+  for(const x of[6.2,12.8])w.bar([x,0,-39.3],[x,6.1,-39.3],.1);w.bar([6.2,6,-39.3],[12.8,6,-39.3],.08);
+  // 路邊停放車輛（一律平行道路停於路肩白線外，車道中央 100% 淨空）
+  P.car(-68,-40.8,PI/2,'#7d8287');P.scooter(-48,-53.2,-PI/2,'#2f5d8a');
+  P.car(-28,-53.2,-PI/2,'#3c4a58',{type:'van'});P.car(18,-40.8,PI/2,'#7a3a2e');
+  P.car(-3.4,-84,0,'#6d6a62');P.car(7.4,-102,PI,'#2b333d',{type:'van'});
+  // 人行道與廠區邊緣雜物、木箱、燃燒桶（不佔用任何馬路車道）
+  for(const[x,z]of[[-60,-39],[-36,-39],[14,-39],[-18,-55.5],[20,-55.5],[-40,-77],[18,-77],[-20,-106]])P.rubble(x,z,1.4);
+  for(const[x,z]of[[-50,-39],[-26,-55.5],[12,-55.5],[-12,-77],[14,-97],[-14,-115]])P.crate(x,z,.6,0,x*.2);
+  w.fire(-50,.72,-39,.8);P.barrel(-50,-39,'#3a2c22');w.fire(12,.72,-55.5,.9);P.barrel(12,-55.5,'#332');w.fire(-6,.72,-97,.9);P.barrel(-6,-97,'#3a2c22');
+  // 沿線街燈
+  for(const lx of[-72,-44,-16,16,46])w.lamp(lx,4.6,-47,lx%32===0?0xd8e6ff:0xffd09a,22,18,{});
+  w.lamp(-57,3.4,-20,0xffd8a8,16,14,{f:1});w.lamp(-39,3.6,-25,0xffb478,16,14,{});w.lamp(31,3.6,-23,0xd0e4ff,18,16,{});
+  w.lamp(2,4.4,-84,0xffd09a,20,18,{});w.lamp(2,4.4,-120,0xd8e6ff,20,18,{});
+  // 西南角：魚醫師動物診所（東林路西側，入口朝東）
+  P.house(-76,-38,-64,-26,2,'e',{g0:0});w.text(-63.9,3.2,-32,5.2,1.1,PI/2,'魚醫師動物診所',{bg:'#e9ecec',fg:'#1b5c7a'});
+  w.box(-63.8,1.5,-28.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});w.box(-63.8,1.5,-35.5,.5,.4,.6,'metal',{c:[.78,.78,.75]});
   // 西南角：玄靈宮文明堂（三階台基、朱紅龍柱＋金柱礎、雙層燕尾翹脊琉璃瓦屋頂、紅燈籠、青銅三足天公爐與金爐）
   w.box(-39,0,-32,14.8,.36,9.2,'concrete',{c:[.72,.70,.66]});
   w.room(-46,-36,-32,-28,4.2,{mat:'plaster',c:[.78,.22,.18],op:{s:[{at:7,w:3.6,h:3.2}]}});
   for(const px of[-45.4,-41.4,-36.6,-32.6]){w.cyl(px,.36,-27.4,.30,.32,'concrete',{c:[.85,.72,.35]});w.cyl(px,.68,-27.4,.22,3.6,'paint',{c:[.76,.16,.12]})}
-  // 雙層燕尾屋頂與琉璃瓦脊
   w.box(-39,4.4,-32,16.4,.45,10.2,'brick',{c:[.82,.52,.16]});w.box(-39,5.0,-32,13.6,.75,7.8,'brick',{c:[.78,.22,.14]});
   w.box(-39,5.7,-32,12.2,.42,1.1,'paint',{c:[.85,.24,.16]});
   for(const s of[-1,1]){w.box(-39+s*6.4,6.15,-32,1.4,.75,.9,'paint',{c:[.92,.68,.20],rz:s*.45});w.box(-39+s*7.4,5.0,-27.2,.9,.35,.9,'paint',{c:[.92,.68,.20],rz:s*.35,rx:.25})}
   w.box(-39,6.25,-32,.6,.7,.6,'paint',{c:[.95,.76,.22],solid:false});
   w.text(-39,3.75,-27.85,6.2,1.15,0,'玄靈宮文明堂',{bg:'#8f1a16',fg:'#f6d86e'});
-  // 三足青銅天公爐＋金爐＋紅燈籠
   w.cyl(-39,.32,-24.6,.56,.88,'metal',{c:[.56,.46,.28]});w.cyl(-39,1.20,-24.6,.64,.16,'metal',{c:[.72,.58,.32]});
   for(let k=0;k<3;k++){const a=k*2.094;w.cyl(-39+Math.sin(a)*.46,0,-24.6+Math.cos(a)*.46,.12,.38,'metal',{c:[.48,.40,.24]})}
   w.fire(-39,1.28,-24.6,.32);w.lamp(-39,3.4,-29,0xff7040,14,12,{f:1});
@@ -84,64 +95,58 @@ export const LEVELS=[
   w.text(-6.86,4.15,-33,6.4,1.3,PI/2,'民左黨　鄉代服務處',{bg:'#2c6b46',fg:'#f4f1e6'});
   w.sign(-17.88,1.8,-33,3.6,1.7,PI/2,(g,W,H)=>{g.fillStyle='#e9d9a8';g.fillRect(0,0,W,H);g.fillStyle='#c3322a';g.font=`900 ${H*.27}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.fillText('戰貓出擊',W/2,H*.42);g.fillText('抗中保台',W/2,H*.76)});
   P.table(-14.2,-31.5,1.8,.8);P.table(-14.2,-35.2,1.8,.8);P.shelf(-11.5,-28.4,2.4,0);w.lamp(-12.5,2.95,-33,0xcfe6d8,11,9,{tube:1,f:1});
-  // 文明路東段南側：角頭的院子
-  w.wall(7,-39,18,-39,2.4,'brick');w.wall(7,-29,18,-29,2.4,'brick',{op:[{at:4.5,w:2.4,h:2.3}]});w.wall(18,-39,18,-29,2.4,'brick');w.wall(7,-39,7,-29,2.4,'brick',{op:[{at:5,w:2.2,h:2.3}]});
-  P.car(14.6,-32,1.3,'#1d1d20');w.fire(11.4,.72,-34,1);P.barrel(11.4,-34,'#3b2a20');P.crate(9.4,-37,.9);P.table(15,-36.8,1.6,.8);
-  // 東側：枋寮分局 東海派出所（二層藍白磁磚建築、洗石子門柱、雨遮門廊、警徽燈箱、2F鋁窗與冷氣、屋頂水塔、無障礙扶手、警用巡邏車）
+  // 文明路東段北側：角頭的院子
+  w.wall(9,-39,20,-39,2.4,'brick');w.wall(9,-29,20,-29,2.4,'brick',{op:[{at:4.5,w:2.4,h:2.3}]});w.wall(20,-39,20,-29,2.4,'brick');w.wall(9,-39,9,-29,2.4,'brick',{op:[{at:5,w:2.2,h:2.3}]});
+  P.car(16.6,-32,1.3,'#1d1d20');w.fire(13.4,.72,-34,1);P.barrel(13.4,-34,'#3b2a20');P.crate(11.4,-37,.9);P.table(17,-36.8,1.6,.8);
+  // 東側：屏東縣政府警察局 東海派出所（二層藍白磁磚建築、洗石子門柱、雨遮門廊、警徽燈箱、警用巡邏車）
   w.room(22,-38,40,-24,3.4,{mat:'tile',c:[.88,.90,.94],op:{s:[{at:9,w:3.2,h:2.6}],n:[{at:9,w:2.2,h:2.4}]}});
   w.wall(32,-38,32,-24,3.4,'plaster',{inn:1,op:[{at:7,w:1.6,h:2.3}]});
-  // 二樓主體＋藍白飾條＋女兒牆＋不鏽鋼水塔
   w.box(31,3.55,-31,18.4,3.3,14.4,'mosaic',{c:[.86,.88,.92]});
   w.box(31,6.95,-31,18.8,.35,14.8,'concrete',{c:[.62,.65,.70]});
   w.cyl(37,7.1,-35,.85,1.8,'metal',{c:[.78,.80,.82]});w.cyl(37,8.9,-35,.85,.25,'metal',{c:[.72,.74,.76]});
   w.box(31,3.68,-23.72,18.5,.48,.12,'paint',{c:[.12,.26,.54],solid:false});
   w.box(31,6.72,-23.72,18.5,.32,.12,'paint',{c:[.12,.26,.54],solid:false});
-  // 二樓四扇鋁框玻璃窗＋冷氣室外機
   for(const wx of[24.5,28.5,33.5,37.5]){
    w.box(wx,5.15,-23.76,2.1,1.35,.08,'glassd',{c:[.06,.08,.10],solid:false});
    for(const e of[-1.05,0,1.05])w.box(wx+e,5.15,-23.72,.06,1.35,.06,'metal',{c:[.75,.77,.78],solid:false});
    w.box(wx,4.45,-23.70,2.2,.08,.14,'concrete',{c:[.72,.74,.76],solid:false});
    if(wx<30)w.box(wx+1.2,4.3,-23.58,.65,.48,.32,'metal',{c:[.76,.76,.74],solid:false});
   }
-  // 一樓門廊雨遮、藍色洗石子方柱、無障礙扶手
   w.box(31,3.25,-22.6,8.2,.32,2.8,'concrete',{c:[.78,.80,.84]});
   for(const px of[27.4,34.6]){w.box(px,0,-21.6,.55,3.25,.55,'concrete',{c:[.18,.32,.56]})}
   for(const rx of[29.1,32.9]){w.bar([rx,.95,-23.8],[rx,.95,-21.2],.035,'metal',{c:[.82,.84,.86]});w.bar([rx,0,-21.2],[rx,.95,-21.2],.035,'metal',{c:[.82,.84,.86]})}
-  // 警徽燈箱（手繪盾形警徽）＋派出所招牌＋紅藍警燈
   w.sign(31,4.65,-23.62,1.6,1.9,0,(g,W,H)=>{g.fillStyle='#142a52';g.fillRect(0,0,W,H);g.strokeStyle='#e8c547';g.lineWidth=10;g.beginPath();g.moveTo(W*.18,H*.15);g.lineTo(W*.82,H*.15);g.lineTo(W*.82,H*.58);g.lineTo(W*.5,H*.86);g.lineTo(W*.18,H*.58);g.closePath();g.stroke();g.fillStyle='#f4f6f8';g.beginPath();g.arc(W*.5,H*.44,W*.16,0,7);g.fill();g.fillStyle='#c42820';g.fillRect(W*.34,H*.64,W*.32,H*.08)});
   w.text(31,3.45,-21.18,7.8,1.05,0,'屏東縣政府警察局　東海派出所',{bg:'#18305c',fg:'#f2f4f8'});
   w.lamp(27.4,3.1,-21.1,0x2e6bff,12,10,{f:1});w.lamp(34.6,3.1,-21.1,0xff2e2e,12,10,{f:1});
   w.lamp(27,3.0,-31,0xdbeaff,14,12,{tube:1});w.lamp(36,3.0,-31,0xdbeaff,14,12,{tube:1});
-  // 門口黑白警用巡邏車（車頂雙色爆閃燈條＋引擎蓋白漆）
-  P.car(24.8,-18.8,.12,'#191d24');w.box(24.8,1.12,-18.8,1.45,.08,1.2,'paint',{c:[.92,.94,.96],solid:false});
-  w.box(24.55,1.48,-18.8,.45,.14,.28,'paint',{c:[.15,.45,1.9],solid:false});w.box(25.05,1.48,-18.8,.45,.14,.28,'paint',{c:[1.9,.18,.15],solid:false});
-  // 派出所內部：值班台電腦、檔案櫃、槍櫃鐵柵
+  P.car(24.8,-22.2,PI/2,'#191d24');w.box(24.8,1.12,-22.2,1.2,.08,1.45,'paint',{c:[.92,.94,.96],solid:false});
+  w.box(24.8,1.48,-22.45,.28,.14,.45,'paint',{c:[.15,.45,1.9],solid:false});w.box(24.8,1.48,-21.95,.28,.14,.45,'paint',{c:[1.9,.18,.15],solid:false});
   P.table(26.5,-29,3.2,.8);w.box(26.2,.82,-29,.5,.38,.06,'metal',{c:[.15,.17,.20]});w.box(27.4,.82,-29.1,.3,.04,.22,'plaster',{c:[.92,.90,.84]});
   P.table(36.5,-34,2.2,.8);P.shelf(38.8,-29,2.8,PI/2,1.6);P.crate(37.5,-26,.8);
   for(let bx=32.4;bx<=34.0;bx+=.28)w.bar([bx,0,-31],[bx,2.4,-31],.025,'iron',{c:[.22,.24,.26]});
-  // 民宅填充街廓（東林路、文明路兩側連棟透天厝）
-  P.house(-72,-39,-63,-29,3,'e',{g0:0});P.house(-49,-19,-33,-11,3,'n',{g0:0});P.house(-31,-19,-15,-11,2,'n',{g0:0});P.house(9,-19,25,-11,3,'n',{g0:0});
-  P.house(-72,-68,-54,-56,3,'s',{g0:0});P.house(-51,-68,-34,-56,3,'s',{g0:0});P.house(10,-68,28,-56,3,'s',{g0:0});P.house(31,-68,48,-56,2,'s',{g0:0});
-  // 台17線十字路口西北角：日日安超商（對應全家枋寮臨海店位置，z=-72..-56）
-  w.room(-14,-72,5,-58,3.3,{mat:'tile',c:[.92,.94,.94],op:{s:[{at:5,w:3.4,h:2.6},{at:13.4,w:3.6,h:2.6}],e:[{at:2.4,w:1.2,h:2.2}]}});
-  w.wall(-14,-66.5,5,-66.5,3.3,'plaster',{inn:1,op:[{at:16.6,w:1.3,h:2.2}]});w.wall(-8.6,-72,-8.6,-66.5,3.3,'metal',{inn:1,c:[.85,.88,.9],op:[{at:2.6,w:1.3,h:2.1}],t:.25});
-  w.box(-4.5,3.5,-65,19.2,3.4,14.2,'mosaic',{c:[.90,.90,.86]});
-  for(const[y,h,c]of[[3.95,.26,[.80,.16,.10]],[4.21,.26,[.90,.50,.08]],[4.47,.26,[.10,.46,.26]]])w.box(-4.5,y,-57.84,19.3,h,.1,'paint',{c,solid:false});
-  w.box(-4.5,7.3,-58.6,12,2.2,.16,'metal',{c:[.5,.5,.48],solid:false});w.text(-4.5,8.4,-58.5,11.8,2.1,0,'日日安超商',{bg:'#e9e4d8',fg:'#0f6a3c'});
-  w.text(-4.5,3.05,-57.8,17,.9,0,'日日安超商　生鮮 雜貨 冷飲　日日安超商',{bg:'#e8e4da',fg:'#b8322a',glow:.55,px:60});
-  S.shut=[dyn(w,-9,0,-58,3.4,2.6,.08,'iron',[.7,.74,.76]),dyn(w,-.6,0,-58,3.6,2.6,.08,'iron',[.7,.74,.76])];
-  S.freezer=dyn(w,-8.6,0,-69.4,.16,2.1,1.3,'metal',[1.15,1.2,1.25]);
-  w.lamp(-11.5,3.0,-69.4,0xaecbff,8,7,{tube:'z',f:1});w.lamp(-1.6,3.0,-69.4,0xffe6c4,8,8,{tube:1});w.lamp(-6,3.05,-62,0xd9ecff,14,11,{tube:1,f:1});w.lamp(1.5,3.05,-62,0xd9ecff,9,9,{tube:1});
-  for(const x of[-11,-7.5,-4])P.shelf(x,-62.4,3.4,PI/2,1.5);w.box(2.7,0,-64.9,3.4,1.05,.7,'wood',{c:[.9,.9,.88]});w.box(4.4,0,-62.6,.7,1.05,3.6,'wood',{c:[.9,.9,.88]});
-  P.crate(3.9,-71.1,.8);P.crate(-.2,-71.2,.9,0,.2);P.shelf(-4,-71.6,3,0,2);P.crate(-13,-71,.7);P.crate(-13.1,-67.4,.8);
-  // 北側：屏南工業區（屏南會館＋樂聯工業／健合實業廠房倉庫：斜頂浪板、通風球、捲門、貨櫃）
-  w.room(-28,-94,-8,-78,3.4,{mat:'mosaic',c:[.82,.78,.72],op:{e:[{at:8,w:2.8,h:2.6}]}});
-  w.box(-18,6.6,-86,20.2,6.4,16.2,'mosaic',{c:[.78,.74,.68]});w.box(-18,9.9,-86,20.8,.35,16.8,'concrete',{c:[.60,.58,.54]});
-  for(const wz of[-90,-86,-82]){w.box(-7.86,5.2,wz,.06,1.3,2.2,'glassd',{c:[.06,.08,.10],solid:false});w.box(-7.84,5.2,wz,.08,1.3,.06,'metal',{c:[.74,.76,.76],solid:false})}
-  w.text(-7.84,3.9,-86,6.8,1.3,PI/2,'屏南會館',{bg:'#7a2b24',fg:'#f2e6c8'});
-  P.table(-18,-86,2.8,1.1);P.crate(-24,-91,.9);w.lamp(-18,3.0,-86,0xffe2b0,14,12,{});
-  // 東側／北側工業廠房（健合實業、東海倉儲、樂聯工業、聯超實業）
-  for(const[x0,z0,x1,z1,lb]of[[10,-94,34,-78,'健合實業'],[38,-94,64,-78,'東海倉儲'],[-64,-120,-34,-106,'樂聯工業'],[12,-120,42,-106,'聯超實業']]){
+  // 民宅填充街廓（沿台17線北側與東林路兩側退縮排列，絕不突出車道）
+  P.house(-82,-38,-78,-26,2,'e',{g0:0});P.house(-82,-68,-64,-56,3,'s',{g0:0});
+  P.house(-62,-68,-44,-56,3,'s',{g0:0});P.house(-42,-68,-26,-56,2,'s',{g0:0});
+  P.house(10,-68,28,-56,3,'s',{g0:0});P.house(30,-68,48,-56,2,'s',{g0:0});
+  // 台17線 × 工業路 十字路口西北角：日日安超商（對應全家枋寮臨海店位置，x=-24..-5, z=-68..-56）
+  w.room(-24,-68,-5,-56,3.3,{mat:'tile',c:[.92,.94,.94],op:{s:[{at:5,w:3.4,h:2.6},{at:13.4,w:3.6,h:2.6}],e:[{at:2.4,w:1.2,h:2.2}]}});
+  w.wall(-24,-64.5,-5,-64.5,3.3,'plaster',{inn:1,op:[{at:16.6,w:1.3,h:2.2}]});w.wall(-18.6,-68,-18.6,-64.5,3.3,'metal',{inn:1,c:[.85,.88,.9],op:[{at:2.6,w:1.3,h:2.1}],t:.25});
+  w.box(-14.5,3.5,-62,19.2,3.4,12.2,'mosaic',{c:[.90,.90,.86]});
+  for(const[y,h,c]of[[3.95,.26,[.80,.16,.10]],[4.21,.26,[.90,.50,.08]],[4.47,.26,[.10,.46,.26]]])w.box(-14.5,y,-55.84,19.3,h,.1,'paint',{c,solid:false});
+  w.box(-14.5,7.3,-56.6,12,2.2,.16,'metal',{c:[.5,.5,.48],solid:false});w.text(-14.5,8.4,-56.5,11.8,2.1,0,'日日安超商',{bg:'#e9e4d8',fg:'#0f6a3c'});
+  w.text(-14.5,3.05,-55.8,17,.9,0,'日日安超商　生鮮 雜貨 冷飲　日日安超商',{bg:'#e8e4da',fg:'#b8322a',glow:.55,px:60});
+  S.shut=[dyn(w,-19,0,-56,3.4,2.6,.08,'iron',[.7,.74,.76]),dyn(w,-10.6,0,-56,3.6,2.6,.08,'iron',[.7,.74,.76])];
+  S.freezer=dyn(w,-18.6,0,-65.4,.16,2.1,1.3,'metal',[1.15,1.2,1.25]);
+  w.lamp(-21.5,3.0,-66.4,0xaecbff,8,7,{tube:'z',f:1});w.lamp(-11.6,3.0,-66.4,0xffe6c4,8,8,{tube:1});w.lamp(-16,3.05,-60,0xd9ecff,14,11,{tube:1,f:1});w.lamp(-8.5,3.05,-60,0xd9ecff,9,9,{tube:1});
+  for(const x of[-21,-17.5,-14])P.shelf(x,-60.4,3.4,PI/2,1.5);w.box(-7.3,0,-62.9,3.4,1.05,.7,'wood',{c:[.9,.9,.88]});w.box(-5.6,0,-60.6,.7,1.05,3.6,'wood',{c:[.9,.9,.88]});
+  P.crate(-6.1,-67.1,.8);P.crate(-10.2,-67.2,.9,0,.2);P.shelf(-14,-67.6,3,0,2);P.crate(-23,-67,.7);P.crate(-23.1,-65.4,.8);
+  // 北側：屏南工業區（屏南會館＋健合實業、東海倉儲、樂聯工業、聯超實業）
+  w.room(-26,-88,-6,-78,3.4,{mat:'mosaic',c:[.82,.78,.72],op:{e:[{at:5,w:2.8,h:2.6}]}});
+  w.box(-16,6.6,-83,20.2,6.4,10.2,'mosaic',{c:[.78,.74,.68]});w.box(-16,9.9,-83,20.8,.35,10.8,'concrete',{c:[.60,.58,.54]});
+  for(const wz of[-86,-83,-80]){w.box(-5.86,5.2,wz,.06,1.3,2.0,'glassd',{c:[.06,.08,.10],solid:false});w.box(-5.84,5.2,wz,.08,1.3,.06,'metal',{c:[.74,.76,.76],solid:false})}
+  w.text(-5.84,3.9,-83,6.2,1.2,PI/2,'屏南會館',{bg:'#7a2b24',fg:'#f2e6c8'});
+  P.table(-16,-83,2.8,1.1);P.crate(-22,-86,.9);w.lamp(-16,3.0,-83,0xffe2b0,14,12,{});
+  for(const[x0,z0,x1,z1,lb]of[[10,-88,32,-78,'健合實業'],[44,-88,72,-78,'東海倉儲'],[-72,-106,-38,-98,'樂聯工業'],[10,-106,32,-98,'聯超實業'],[-72,-124,-38,-116,'南科建材'],[10,-124,32,-116,'高屏物流']]){
    const cx=(x0+x1)/2,cz=(z0+z1)/2,W=x1-x0,D=z1-z0;
    w.box(cx,0,cz,W,6.2,D,'iron',{c:[.56,.60,.62]});
    w.box(cx,6.2,cz,W+.6,1.1,D+.6,'iron',{c:[.34,.42,.48]});
@@ -149,13 +154,11 @@ export const LEVELS=[
    for(let vx=x0+4;vx<x1-2;vx+=8)w.cyl(vx,7.3,cz,.55,.65,'metal',{c:[.78,.80,.82]});
    w.text(cx,4.8,z1+.1,8,1.4,0,lb,{bg:'#23415a',fg:'#eef1f4'});
   }
-  P.container(20,-134,0,'#8c3b2a');P.container(28,-134,0,'#39596b');P.container(-22,-134,1.57,'#6e7a54');
-  oil(w,-16,-126);oil(w,14,-98);oil(w,26,-50);
-  // 北端工業路出口路障
-  w.wall(-74,-144,-6,-144,3.2,'concrete');w.wall(6,-144,74,-144,3.2,'concrete');
-  for(const x of[-48,-36,-22,20,38,54])P.tree(x,-42,7+w.rnd()*2);
-  P.tree(-6.1,-44.6,8);S.P=P;return S},
- restore:[(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-6.4,-70.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
+  P.container(22,-138,0,'#8c3b2a');P.container(30,-138,0,'#39596b');P.container(-22,-138,1.57,'#6e7a54');
+  oil(w,-16,-122);oil(w,14,-97);oil(w,26,-55);
+  for(const x of[-68,-48,-22,20,42,60])P.tree(x,-39.5,7+w.rnd()*2);
+  P.tree(-5.2,-41,8);S.P=P;return S},
+ restore:[(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();},(G,S)=>{S.beach.end();S.freezer.open(0,0,1.2,.1);G.ally=G.npc('zhi',-16.4,-66.2,1,'mp5');G.ally.b.haR.remove(G.ally.wm);G.ally.wm=null;G.ally.isGun=false;G.ally.wk='x'}],
  stages:[
  async(G,S)=>{const p=G.player,w=G.world,B=S.beach,SG='班長',CM='通訊兵',BR='國軍弟兄';let pw=G.save.pw||0;   // pw：已守住的波數，陣亡後從這一波接著打
   G.fdv=1;G.fadeT=1;G.audio.setMood(pw?'combat':'tension',{chapter:0});p.equip('t65');await G.wait(.3);
@@ -212,28 +215,28 @@ export const LEVELS=[
   p.hp=Math.max(p.hp,40);G.fx.boom(p.pos.clone().add(V(0,1,1.8)),1.6);G.white=1.8;p.daze=1.6;G.audio.deaf(1);p.shake(1.6);await G.wait(.35);await G.fade(1,.5);
   // 5. 醒來，只剩自己
   G.audio.setMood('emotion',{chapter:0});B.sw.o.visible=B.sw.e.visible=false;B.sw.t=-1;for(const s of B.spec){s.on=false;s.g.visible=false}for(const s of[...B.fish,...B.lcm,...B.lcm2])if(s.seed>5)s.on||(s.g.visible=false);
-  for(const e of G.enemies){e.dead=true;e.gone=true;if(e.root)e.root.visible=false}for(const a of allies){a.allyCombat=false;if(!a.dead){a.dead=true;a.lie()}}B.fallen();
+  for(const e of G.enemies){e.dead=true;e.gone=true;if(e.root)e.root.visible=false}for(const a of allies){if(!a.dead){a.allyCombat=true;a.hit({dmg:999,dir:V(rand(-.4,.4),0,-1).normalize(),stag:2.2,boom:1})}a.allyCombat=false}B.fallen();
   w.fire(-1.6,0,26,1);w.fire(-8,0,23.4,.9);w.fire(10.5,0,24.4,1.1);G.items.slice().forEach(i=>{if(i.k!='x')G.scene.remove(i.m)});G.items.length=0;
   p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.inv.guns=p.inv.guns.filter(q=>q.k!='rocket');p.hp=18;p.equip('bayonet');p.inv.lamp=true;p.light=false;p.pos.set(0,0,17);p.yaw=PI;p.pitch=-.12;
   await G.wait(1.8);await G.fade(0,2.4);await G.wait(1);
   await G.say([[Y,'班長……？ 喂……']],{cine:{look:V(sgt.pos.x,.2,sgt.pos.z-.6),fov:60}});await G.say([[Y,'……都死了。建制全沒了……我要找誰回報？還有長官嗎？'],[Y,'……我的家人還好嗎？'],[Y,'先回去吧。']],{cine:{look:V(6,1.2,60),fov:58}});
   await G.fade(1,1.4);S.beach.end();G.save.pw=0;for(const a of allies){a.dispose?.();G.scene.remove(a.root)}G.npcs.length=0;
   await G.slides('march');
-  p.hp=74;p.pos.set(-56,0,-14);p.yaw=-.5;p.pitch=0;p.light=true;G.audio.setMood('explore',{chapter:0});await G.fade(0,1.0)},
+  p.hp=74;p.pos.set(-78,0,-47);p.yaw=-PI/2;p.pitch=0;p.light=true;G.audio.setMood('explore',{chapter:0});await G.fade(0,1.0)},
  async(G,S)=>{const p=G.player;G.player.inv.lamp=true;
-  // 西南角東林路攔路混混（威嚇對話）
-  const e=G.spawn('thug',-53.5,-24,{w:'bat',yaw:.2,hp:.8,g:'a'}),e2=G.spawn('thug',-58,-25.5,{w:'pipe',yaw:-.1,hp:.8,g:'a'});
+  // 台17線臨海路 × 東林路口攔路混混（站於路肩人行道側，不擋車道）
+  const e=G.spawn('thug',-56.5,-40.2,{w:'bat',yaw:1.4,hp:.8,g:'a'}),e2=G.spawn('thug',-58,-53.5,{w:'pipe',yaw:2.2,hp:.8,g:'a'});
   const stand=(self,dt)=>{self.face(p.pos.x,p.pos.z,dt,4);self.anim(dt,{st:'fight',plant:true,grip:false,pose:T0=>{T0.uaR=[-1.1,-.2,-.3];T0.faR=[-.8,0,0];T0.chest=[0,-.15,0]}})};
   e.o.script=stand;e2.o.script=stand;
-  G.ui.hint('已進入枋寮東林路街區，可自由探索各條巷道與建築');
-  G.obj('穿越枋寮街區，前往台17線超商',[-4,-52],'可探索：玄靈宮（長矛）、東海派出所（2級防彈衣／左輪／鋼叉）、服務處');
-  G.ev(()=>p.pos.z<-17.5||e.hp<e.max||e2.hp<e2.max).then(async()=>{
+  G.ui.hint('已抵達枋寮台17線臨海路，可自由探索南側街區（東林路、文明路）或沿省道東行');
+  G.obj('穿越枋寮街區，前往台17線超商',[-14,-55],'可探索：玄靈宮（長矛）、東海派出所（2級防彈衣／左輪／鋼叉）、服務處');
+  G.ev(()=>p.pos.x>-65||e.hp<e.max||e2.hp<e2.max).then(async()=>{
    if(!e.dead&&!e2.dead&&e.hp==e.max&&e2.hp==e2.max){
-    await G.say([['路邊混混','站住！前面東林路跟文明路現在歸我們管！'],['路邊混混','看你穿著軍服……部隊潰敗了吧？把身上的槍跟背包留下！'],[Y,'讓開。我沒時間跟你們耗。'],['路邊混混','敬酒不吃吃罰酒！兄弟，抄傢伙！']],{cine:{look:V(-55.5,1.4,-24.5),fov:56}});
+    await G.say([['路邊混混','站住！前面台17線跟東林路現在歸我們管！'],['路邊混混','看你穿著軍服……部隊潰敗了吧？把身上的槍跟背包留下！'],[Y,'讓開。我沒時間跟你們耗。'],['路邊混混','敬酒不吃吃罰酒！兄弟，抄傢伙！']],{cine:{look:V(-57,1.4,-46),fov:58}});
    }
    e.o.script=null;e2.o.script=null;if(!e.dead)e.alert(p.pos);if(!e2.dead)e2.alert(p.pos);
    G.ui.hint('{attack} 輕擊／突刺，按住再放是重擊。{alt} 格擋，格擋中按 {attack} 推開對方')});
-  G.item('heal',-61,-19);G.item('ammo',-51.5,-21,{cal:'556',n:4});
+  G.item('heal',-64,-40.2);G.item('ammo',-54,-40.2,{cal:'556',n:4});
   // 玄靈宮文明堂（西南角廟宇：長柄突刺武器「鋼管長矛」與廟埕混混）
   G.spawn('thug',-39,-24.5,{w:'pipe',g:'temple',yaw:.4}).o.act='talk';G.spawn('thug',-35,-26,{w:'machete',g:'temple',yaw:-.6}).o.act='loot';
   G.item('spear',-39,-31.5,{y:.15,ry:.5});G.item('heal',-42,-31,{y:.15});
@@ -244,8 +247,8 @@ export const LEVELS=[
   G.frag('M-01',-14.2,.77,-35.2).then(()=>G.say([[Y,'「維持準戰爭邊緣最有利特別預算通過」……'],[Y,'連這都算得這麼精，怎麼沒算到人家真的會登陸？']]));
   G.item('machete',-14.2,-31.5,{y:.77,ry:.8});G.item('heal',-11.5,-28.4,{y:.77});
   // 角頭的院子（可略過）
-  const g=G.spawn('gunner',14,-33,{w:'pistol',g:'yard',yaw:PI,act:'smoke',r:5,loot:['heal']});g.o.act='smoke';
-  G.spawn('thug',11.4,-32,{w:'bat',g:'yard',yaw:1.4,act:'talk'}).o.act='talk';G.item('ammo',15,-36.8,{y:.78,cal:'556',n:5});
+  const g=G.spawn('gunner',16,-33,{w:'pistol',g:'yard',yaw:PI,act:'smoke',r:5,loot:['heal']});g.o.act='smoke';
+  G.spawn('thug',13.4,-32,{w:'bat',g:'yard',yaw:1.4,act:'talk'}).o.act='talk';G.item('ammo',17,-36.8,{y:.78,cal:'556',n:5});
   // 東海派出所（東側：警用防彈背心 2級、警用左輪手槍、.38 子彈、警用防暴鋼叉）
   G.spawn('thug',26,-21.5,{w:'bat',g:'cop',yaw:PI,act:'talk'}).o.act='talk';
   G.spawn('gunner',28,-30,{w:'revolver',g:'cop',yaw:.3,r:6,loot:['heal']}).o.act='loot';
@@ -256,27 +259,27 @@ export const LEVELS=[
   G.item('fork',26.5,-29,{y:.78,ry:1.2});
   G.item('heal',27,-28.5,{y:.78});
   G.ev(()=>p.pos.x>22&&p.pos.x<40&&p.pos.z<-24&&p.pos.z>-38).then(()=>G.say([[Y,'東海派出所……看看槍櫃跟值班台還剩什麼能用。']]));
-  // 台17線臨海路巡邏混混與路障
-  G.spawn('thug',-30,-46,{w:'machete',g:'hwy1',route:[[-38,-46],[-16,-46]]});
-  G.spawn('thug',-12,-48,{w:'bat',g:'hwy1',route:[[-12,-48],[4,-46]]});
+  // 台17線臨海路巡邏混混
+  G.spawn('thug',-34,-46,{w:'machete',g:'hwy1',route:[[-42,-46],[-22,-46]]});
+  G.spawn('thug',-18,-48,{w:'bat',g:'hwy1',route:[[-18,-48],[-2,-46]]});
   G.spawn('gunner',20,-47,{w:'pistol',g:'hwy2',yaw:PI/2,r:5}).o.act='smoke';
   G.spawn('thug',15,-45,{w:'pipe',g:'hwy2',yaw:-1}).o.act='talk';
-  G.item('ammo',-24,-45,{cal:'556',n:6});G.item('molo',10,-45);
-  await G.reach(-4,-52,7.5)},
- async(G,S)=>{const p=G.player;const a=G.spawn('thug',-7.4,-68.9,{w:'machete',g:'store',yaw:-PI/2,st:'idle'}),b=G.spawn('thug',-4.6,-67.8,{w:'bat',g:'store',yaw:-1.9,st:'idle'});a.o.act='torch';b.o.act='talk';const tk=(d)=>{if(!a.dead&&!a.aware&&Math.random()<d*16)G.fx.sparks(V(-8.35,1.15,-69.2),V(1,.3,0),4,.8,[2,4,9])};G.world.tick.push(tk);const L=G.world.lamp(-8.2,1.2,-69.2,0x78a8ff,16,6,{f:1,fire:true});G.ev(()=>a.dead||a.aware).then(()=>L.on=false);
-  G.spawn('thug',7.2,-63.6,{w:'pipe',g:'back',route:[[7.2,-62],[7,-73]]});G.item('ammo',3.9,-71.1,{y:.82,cal:'556',n:4});G.item('heal',2.4,-64.9,{y:1.07});
-  G.obj('從後門潛入日日安超商',[6.4,-69.6]);await G.inside(-8.6,-72,8.9,-66);G.say([['混混','快點啦，裡面那個女的跑不掉。']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-8.2,-69.4]);await G.use(-8.3,1.2,-69.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
-  const z=G.ally=G.npc('zhi',-10.6,-69.6,PI/2);z.lookT=p;z.pose=t=>{t.uaR=[-1.45,.2,0];t.faR=[-.2,0,0];t.uaL=[-1.2,-.5,0];t.faL=[-.8,0,0];t.spine=[.1,0,0]};G.obj('');const L2=V(-10.6,1.45,-69.6);await G.wait(.5);G.cine={look:L2,fov:54,mood:'emotion'};z.goto(-9.6,-69.5,1.4);
+  G.item('ammo',-28,-40.6,{cal:'556',n:6});G.item('molo',10,-40.6);
+  await G.reach(-14,-54,8)},
+ async(G,S)=>{const p=G.player;const a=G.spawn('thug',-17.4,-64.9,{w:'machete',g:'store',yaw:-PI/2,st:'idle'}),b=G.spawn('thug',-14.6,-63.8,{w:'bat',g:'store',yaw:-1.9,st:'idle'});a.o.act='torch';b.o.act='talk';const tk=(d)=>{if(!a.dead&&!a.aware&&Math.random()<d*16)G.fx.sparks(V(-18.35,1.15,-65.2),V(1,.3,0),4,.8,[2,4,9])};G.world.tick.push(tk);const L=G.world.lamp(-18.2,1.2,-65.2,0x78a8ff,16,6,{f:1,fire:true});G.ev(()=>a.dead||a.aware).then(()=>L.on=false);
+  G.spawn('thug',-2.8,-62.6,{w:'pipe',g:'back',route:[[-2.8,-61],[-2.8,-69]]});G.item('ammo',-6.1,-67.1,{y:.82,cal:'556',n:4});G.item('heal',-7.6,-62.9,{y:1.07});
+  G.obj('從後門潛入日日安超商',[-3.6,-65.6]);await G.inside(-18.6,-68,-4.5,-62);G.say([['混混','快點啦，裡面那個女的跑不掉。']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-18.2,-65.4]);await G.use(-18.3,1.2,-65.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
+  const z=G.ally=G.npc('zhi',-20.6,-65.6,PI/2);z.lookT=p;z.pose=t=>{t.uaR=[-1.45,.2,0];t.faR=[-.2,0,0];t.uaL=[-1.2,-.5,0];t.faL=[-.8,0,0];t.spine=[.1,0,0]};G.obj('');const L2=V(-20.6,1.45,-65.6);await G.wait(.5);G.cine={look:L2,fov:54,mood:'emotion'};z.goto(-19.6,-65.5,1.4);
   await G.say([[Q,'別過來！我……我是戰貓部隊的！我有武器！'],[Y,'把剪刀放下吧，戰貓小姐。妳再抖下去，剪刀都要戳到自己動脈了。'],[Y,'巧克力，過期的。吃。']],{cine:{look:L2,fov:54,mood:'emotion'}});z.pose=null;
   await G.say([[Q,'你是八軍團的？你們主力呢？我跟小嵐從台北南下支援城鎮防衛，結果連半個解放軍都沒看到，就被一堆流氓圍攻……'],[Q,'小嵐為了引開他們，被拖走了！'],[Y,'我只當過四個月軍事訓練役，在南科做機台維護的。整個後備連在枋寮海灘上排排站，連敵人的臉都沒看到，就被無人機炸光了。'],[Q,'四個月……那你還不趕快去跟軍隊會合？你就這樣拿著破槍想回家？！'],[Y,'想活著去高雄找妳女朋友，還是留在這裡等下一批流氓？'],[Y,'決定好就跟上。我右腿破片傷發炎了，妳背心裡那幾捲繃帶應該是真的吧？']],{cine:{look:L2,fov:54,mood:'emotion'}});p.inv.heal=Math.min(5,p.inv.heal+2);p.hp=Math.min(100,p.hp+40);G.ui.toast('致晴給了繃帶 ×2');G.ui.hint('按 {heal} 包紮傷口');z.mode='follow'},
- async(G,S)=>{const p=G.player,z=G.ally;z.mode='follow';G.audio.play('siren',{l:4});await G.say([['混混','超商裡面！他們有女人跟吃的！'],[Q,'他們回來了……外面好多人！']]);G.obj('守住超商');S.shut[0].open(0,2.3,0,1);G.ui.hint('被圍住時先推再退，別讓人繞到背後。走道能限制他們一次來幾個');const D=G.save.diff,wv=(n,X)=>{for(let i=0;i<n;i++)G.spawn('thug',X+rand(-2,2),-54-rand(4),{g:'w',aware:true})};
-  wv(3,-9);await G.wait(7);S.shut[1].open(0,2.3,0,1);wv(2+D,-.6);await G.ev(()=>G.enemies.filter(e=>e.group=='w'&&!e.dead&&!e.gone).length<=1);G.spawn('brute',-9,-55,{w:'sledge',g:'w',aware:true});G.ui.bark('暴民','阿龍哥來了！');G.ui.hint('壯漢的重擊擋不住。看到驚嘆號就往旁邊閃，再用重擊還手');wv(2,-1);await G.clear('w','守住超商');G.audio.combat=0;await G.wait(1);await G.say([[Q,'……你真的只當過四個月兵？'],[Y,'在晶圓廠值過六年大夜班。'],[Y,'走吧，往北穿過屏南工業區，天亮前要過林園。']]);
+ async(G,S)=>{const p=G.player,z=G.ally;z.mode='follow';G.audio.play('siren',{l:4});await G.say([['混混','超商裡面！他們有女人跟吃的！'],[Q,'他們回來了……外面好多人！']]);G.obj('守住超商');S.shut[0].open(0,2.3,0,1);G.ui.hint('被圍住時先推再退，別讓人繞到背後。走道能限制他們一次來幾個');const D=G.save.diff,wv=(n,X)=>{for(let i=0;i<n;i++)G.spawn('thug',X+rand(-2,2),-52-rand(4),{g:'w',aware:true})};
+  wv(3,-19);await G.wait(7);S.shut[1].open(0,2.3,0,1);wv(2+D,-10.6);await G.ev(()=>G.enemies.filter(e=>e.group=='w'&&!e.dead&&!e.gone).length<=1);G.spawn('brute',-19,-53,{w:'sledge',g:'w',aware:true});G.ui.bark('暴民','阿龍哥來了！');G.ui.hint('壯漢的重擊擋不住。看到驚嘆號就往旁邊閃，再用重擊還手');wv(2,-11);await G.clear('w','守住超商');G.audio.combat=0;await G.wait(1);await G.say([[Q,'……你真的只當過四個月兵？'],[Y,'在晶圓廠值過六年大夜班。'],[Y,'走吧，往北穿過屏南工業區，天亮前要過林園。']]);
   // 北上穿越屏南工業區（屏南會館、工業路廠房群）前往林園
-  G.spawn('thug',-16,-85,{w:'bat',g:'ind1',yaw:1}).o.act='loot';G.item('spear',-18,-86,{y:.78,ry:.3});G.item('heal',-24,-91,{y:.9});
-  G.spawn('thug',-2,-98,{w:'machete',g:'ind2',route:[[-4,-96],[4,-102]]});G.spawn('gunner',8,-102,{w:'pistol',g:'ind2',yaw:PI/2,r:5}).o.act='smoke';
-  G.spawn('thug',-4,-122,{w:'pipe',g:'ind3',route:[[-8,-124],[6,-124]]});G.spawn('brute',2,-128,{w:'axe',g:'ind3',yaw:0});
-  G.item('ammo',-10,-100,{cal:'38',n:6});G.item('ammo',10,-98,{cal:'556',n:6});
-  await G.reach(0,-139,4.5,'穿過屏南工業區，前往林園')}]},
+  G.spawn('thug',-16,-83,{w:'bat',g:'ind1',yaw:1}).o.act='loot';G.item('spear',-18,-83,{y:.78,ry:.3});G.item('heal',-22,-86,{y:.9});
+  G.spawn('thug',0,-98,{w:'machete',g:'ind2',route:[[-2,-96],[6,-102]]});G.spawn('gunner',12,-100,{w:'pistol',g:'ind2',yaw:PI/2,r:5}).o.act='smoke';
+  G.spawn('thug',0,-122,{w:'pipe',g:'ind3',route:[[-2,-124],[6,-124]]});G.spawn('brute',2,-128,{w:'axe',g:'ind3',yaw:0});
+  G.item('ammo',-10,-97,{cal:'38',n:6});G.item('ammo',10,-97,{cal:'556',n:6});
+  await G.reach(2,-141,5,'穿過屏南工業區，前往林園')}]},
 // ============================== 第二章 ==============================
 {name:'第二章　高屏溪界線',bounds:[-46,-152,40,10],env:{sk:'night',wet:.12,lit:.7,sky:{top:'#0d141c',hor:'#39424a',glow:'#6b3414',gd:[1,0,-.5],moon:1,cloud:.85,md:[-.35,.42,-.8]},fog:['#2a333a',.0088],amb:['#9fb4c6','#3c3a34',.95],moon:['#b7cbe0',1.7,[-.5,.7,-.65]],ex:1.15,vm:.24,al:.13,fxa:.3,env:.2,vmc:0xc4d4e6,weather:{k:'ash',o:.25,c:0x9aa0a4,a:.6},snd:{wind:.6,sea:1,space:1.2}},
  kit:kit(['machete'],[gun('t65',{cur:9},3)],{ammo:{'556':4},heal:3}),
