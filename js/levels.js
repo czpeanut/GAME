@@ -293,7 +293,14 @@ export const LEVELS=[
   G.obj('穿越枋寮街區，前往台17線超商',[-14,-55],'可探索：玄靈宮（長矛）、東海派出所（2級防彈衣／左輪／鋼叉）、服務處');
   G.ev(()=>p.pos.x>-65||e.hp<e.max||e2.hp<e2.max).then(async()=>{
    if(!e.dead&&!e2.dead&&e.hp==e.max&&e2.hp==e2.max){
-    await G.say([['路邊混混','站住！前面台17線跟東林路現在歸我們管！'],['路邊混混','看你穿著軍服……部隊潰敗了吧？把身上的槍跟背包留下！'],[Y,'讓開。我沒時間跟你們耗。'],['路邊混混','敬酒不吃吃罰酒！兄弟，抄傢伙！']],{cine:{look:V(-57,1.4,-46),fov:58}});
+const n1=e.pos.distanceTo(p.pos)<e2.pos.distanceTo(p.pos)?e:e2,lk=()=>n1.headP(V()),M='路邊混混';
+    await G.say([[M,'站住！前面台17線跟東林路現在歸我們管！'],[M,'喔，阿兵哥喔？不是去海邊打仗？怎麼一個人跑回來？'],[M,'打輸了喔？哈！槍跟背包留下，放你過去。']],{cine:{look:lk(),fov:46}});
+    // 佑任一步一步走到他面前
+    let ap=1;G.world.tick.push(dt=>{if(!ap||p.dead)return;const dx=n1.pos.x-p.pos.x,dz=n1.pos.z-p.pos.z,d=Math.hypot(dx,dz);if(d>2.3){const v=Math.min(.85,d-2.2)*dt;p.pos.x+=dx/d*v;p.pos.z+=dz/d*v}});
+    G.audio.play('heart',{});await G.say([[Y,'……你們怎麼會在這裡。'],[M,'蛤？']],{cine:{look:lk(),fov:46}});
+    await G.say([[Y,'海邊缺人缺到連我這種當四個月兵的都叫上去。你們有手有腳，為什麼不用去？'],[M,'我哪知道，名單上就沒我啊。去的人自己傻，怪誰？']],{cine:{look:lk(),fov:44}});
+    G.audio.play('heart',{});G.audio.play('heart',{d:.8});await G.say([[Y,'阿凱死了。小閔死了。我們班長也死了。'],[Y,'他們在前面拿命擋，你們在後面收過路費。']],{cine:{look:lk(),fov:42}});
+    await G.say([[M,'幹，瞪什麼瞪……兄弟，抄傢伙！'],[Y,'來啊。']],{cine:{look:lk(),fov:50}});ap=0;
    }
    e.o.script=null;e2.o.script=null;if(!e.dead)e.alert(p.pos);if(!e2.dead)e2.alert(p.pos);
    G.ui.hint('{attack} 輕擊／突刺，按住再放是重擊。{alt} 格擋，格擋中按 {attack} 推開對方')});
@@ -301,10 +308,10 @@ export const LEVELS=[
   // 玄靈宮文明堂（西南角廟宇：長柄突刺武器「鋼管長矛」與廟埕混混）
   G.spawn('thug',-39,-24.5,{w:'pipe',g:'temple',yaw:.4}).o.act='talk';G.spawn('thug',-35,-26,{w:'machete',g:'temple',yaw:-.6}).o.act='loot';
   G.item('spear',-39,-31.5,{y:.15,ry:.5});G.item('heal',-42,-31,{y:.15});
-  G.ev(()=>p.pos.x>-45&&p.pos.x<-33&&p.pos.z<-25&&p.pos.z>-35).then(()=>G.say([[Y,'玄靈宮……香爐旁有人把鋼管焊成一把長矛。']]));
+  G.ev(()=>p.pos.x>-45&&p.pos.x<-33&&p.pos.z<-25&&p.pos.z>-35).then(()=>G.say([[Y,'玄靈宮……香爐旁有人把鋼管焊成一把長矛。'],[Y,'會焊長矛，就是沒人拿去海邊。']]));
   // 民左黨鄉代服務處（文明路北側：碎片 M-01、西瓜刀、繃帶）
   G.spawn('thug',-12,-31,{w:'pipe',g:'off',act:'loot',yaw:-1}).o.act='loot';G.spawn('thug',-14.5,-34,{w:'bat',g:'off',yaw:3}).o.act='loot';
-  G.ev(()=>p.pos.x>-18&&p.pos.x<-7&&p.pos.z<-28&&p.pos.z>-38).then(()=>G.say([[Y,'民左黨服務處……鐵門是用斧頭劈開的。']]));
+  G.ev(()=>p.pos.x>-18&&p.pos.x<-7&&p.pos.z<-28&&p.pos.z>-38).then(()=>G.say([[Y,'民左黨服務處……鐵門是用斧頭劈開的。'],[Y,'我們連挖壕溝的工具都不夠，他們拿斧頭來劈鐵門。']]));
   G.frag('M-01',-14.2,.77,-35.2).then(()=>G.say([[Y,'「維持準戰爭邊緣最有利特別預算通過」……'],[Y,'連這都算得這麼精，怎麼沒算到人家真的會登陸？']]));
   G.item('machete',-14.2,-31.5,{y:.77,ry:.8});G.item('heal',-11.5,-28.4,{y:.77});
   // 角頭的院子（可略過）
@@ -319,7 +326,7 @@ export const LEVELS=[
   G.item('ammo',37.5,-26,{y:.8,cal:'38',n:12});
   G.item('fork',26.5,-29,{y:.78,ry:1.2});
   G.item('heal',27,-28.5,{y:.78});
-  G.ev(()=>p.pos.x>22&&p.pos.x<40&&p.pos.z<-24&&p.pos.z>-38).then(()=>G.say([[Y,'東海派出所……看看槍櫃跟值班台還剩什麼能用。']]));
+  G.ev(()=>p.pos.x>22&&p.pos.x<40&&p.pos.z<-24&&p.pos.z>-38).then(()=>G.say([[Y,'東海派出所……該守的人都去前面了，剩這種人進來翻槍櫃。'],[Y,'看看還剩什麼能用。']]));
   // 台17線臨海路巡邏混混
   G.spawn('thug',-34,-46,{w:'machete',g:'hwy1',route:[[-42,-46],[-22,-46]]});
   G.spawn('thug',-18,-48,{w:'bat',g:'hwy1',route:[[-18,-48],[-2,-46]]});
@@ -329,12 +336,12 @@ export const LEVELS=[
   await G.reach(-14,-54,8)},
  async(G,S)=>{const p=G.player;const a=G.spawn('thug',-17.4,-64.9,{w:'machete',g:'store',yaw:-PI/2,st:'idle'}),b=G.spawn('thug',-14.6,-63.8,{w:'bat',g:'store',yaw:-1.9,st:'idle'});a.o.act='torch';b.o.act='talk';const tk=(d)=>{if(!a.dead&&!a.aware&&Math.random()<d*16)G.fx.sparks(V(-18.35,1.15,-65.2),V(1,.3,0),4,.8,[2,4,9])};G.world.tick.push(tk);const L=G.world.lamp(-18.2,1.2,-65.2,0x78a8ff,16,6,{f:1,fire:true});G.ev(()=>a.dead||a.aware).then(()=>L.on=false);
   G.spawn('thug',-2.8,-62.6,{w:'pipe',g:'back',route:[[-2.8,-61],[-2.8,-69]]});G.item('ammo',-6.1,-67.1,{y:.82,cal:'556',n:4});G.item('heal',-7.6,-62.9,{y:1.07});
-  G.obj('從後門潛入日日安超商',[-5.6,-65.6]);await G.inside(-18.6,-68,-4.5,-62);G.say([['混混','快點啦，裡面那個女的跑不掉。']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-18.2,-65.4]);await G.use(-18.3,1.2,-65.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
+  G.obj('從後門潛入日日安超商',[-5.6,-65.6]);await G.inside(-18.6,-68,-4.5,-62);G.say([['混混','快點啦，裡面那個女的跑不掉。'],[Y,'（……我們在前面死，就是為了讓你們做這種事？）']]);await G.clear('store','解決冷凍庫前的兩個人');G.obj('打開冷凍庫',[-18.2,-65.4]);await G.use(-18.3,1.2,-65.4,'拉開冷凍庫',{hold:.7,r:2});S.freezer.open(0,0,1.25);
   const z=G.ally=G.npc('zhi',-20.6,-65.6,PI/2);z.lookT=p;z.pose=t=>{t.uaR=[-1.45,.2,0];t.faR=[-.2,0,0];t.uaL=[-1.2,-.5,0];t.faL=[-.8,0,0];t.spine=[.1,0,0]};G.obj('');const L2=V(-20.6,1.45,-65.6);await G.wait(.5);G.cine={look:L2,fov:54,mood:'emotion'};z.goto(-19.6,-65.5,1.4);
   await G.say([[Q,'別過來！我……我是戰貓部隊的！我有武器！'],[Y,'把剪刀放下吧，戰貓小姐。妳再抖下去，剪刀都要戳到自己動脈了。'],[Y,'巧克力，過期的。吃。']],{cine:{look:L2,fov:54,mood:'emotion'}});z.pose=null;
-  await G.say([[Q,'你是八軍團的？你們主力呢？我跟小嵐從台北南下支援城鎮防衛，結果連半個解放軍都沒看到，就被一堆流氓圍攻……'],[Q,'小嵐為了引開他們，被拖走了！'],[Y,'我只當過四個月軍事訓練役，在南科做機台維護的。整個後備連在枋寮海灘上排排站，連敵人的臉都沒看到，就被無人機炸光了。'],[Q,'四個月……那你還不趕快去跟軍隊會合？你就這樣拿著破槍想回家？！'],[Y,'想活著去高雄找妳女朋友，還是留在這裡等下一批流氓？'],[Y,'決定好就跟上。我右腿破片傷發炎了，妳背心裡那幾捲繃帶應該是真的吧？']],{cine:{look:L2,fov:54,mood:'emotion'}});p.inv.heal=Math.min(5,p.inv.heal+2);p.hp=Math.min(100,p.hp+40);G.ui.toast('致晴給了繃帶 ×2');G.ui.hint('按 {heal} 包紮傷口');z.mode='follow'},
+  await G.say([[Q,'你是八軍團的？你們主力呢？我跟小嵐從台北南下支援城鎮防衛，結果連半個解放軍都沒看到，就被一堆流氓圍攻……'],[Q,'小嵐為了引開他們，被拖走了！'],[Y,'我只當過四個月軍事訓練役，在南科做機台維護的。我們在枋寮海灘守了一整晚，把上來的都擋住了。然後幾顆炸彈掉下來，整個排只剩我一個。'],[Q,'四個月……那你還不趕快去跟軍隊會合？你就這樣拿著破槍想回家？！'],[Y,'想活著去高雄找妳女朋友，還是留在這裡等下一批流氓？'],[Y,'決定好就跟上。我右腿破片傷發炎了，妳背心裡那幾捲繃帶應該是真的吧？']],{cine:{look:L2,fov:54,mood:'emotion'}});p.inv.heal=Math.min(5,p.inv.heal+2);p.hp=Math.min(100,p.hp+40);G.ui.toast('致晴給了繃帶 ×2');G.ui.hint('按 {heal} 包紮傷口');z.mode='follow'},
  async(G,S)=>{const p=G.player,z=G.ally;z.mode='follow';G.audio.play('siren',{l:4});await G.say([['混混','超商裡面！他們有女人跟吃的！'],[Q,'他們回來了……外面好多人！']]);G.obj('守住超商');S.shut[0].open(0,2.3,0,1);G.ui.hint('被圍住時先推再退，別讓人繞到背後。走道能限制他們一次來幾個');const D=G.save.diff,wv=(n,X)=>{for(let i=0;i<n;i++)G.spawn('thug',X+rand(-2,2),-52-rand(4),{g:'w',aware:true})};
-  wv(3,-19);await G.wait(7);S.shut[1].open(0,2.3,0,1);wv(2+D,-10.6);await G.ev(()=>G.enemies.filter(e=>e.group=='w'&&!e.dead&&!e.gone).length<=1);G.spawn('brute',-19,-53,{w:'sledge',g:'w',aware:true});G.ui.bark('暴民','阿龍哥來了！');G.ui.hint('壯漢的重擊擋不住。看到驚嘆號就往旁邊閃，再用重擊還手');wv(2,-11);await G.clear('w','守住超商');G.audio.combat=0;await G.wait(1);await G.say([[Q,'……你真的只當過四個月兵？'],[Y,'在晶圓廠值過六年大夜班。'],[Y,'走吧，往北穿過屏南工業區，天亮前要過林園。']]);
+  wv(3,-19);await G.wait(7);S.shut[1].open(0,2.3,0,1);wv(2+D,-10.6);await G.ev(()=>G.enemies.filter(e=>e.group=='w'&&!e.dead&&!e.gone).length<=1);G.spawn('brute',-19,-53,{w:'sledge',g:'w',aware:true});G.ui.bark('暴民','阿龍哥來了！');G.ui.hint('壯漢的重擊擋不住。看到驚嘆號就往旁邊閃，再用重擊還手');wv(2,-11);await G.clear('w','守住超商');G.audio.combat=0;await G.wait(1);await G.say([[Q,'……你真的只當過四個月兵？'],[Y,'在晶圓廠值過六年大夜班。'],[Q,'剛剛那個人早就倒了，你還一直打。'],[Y,'……前面在死人的時候，他們在這裡搶超商。'],[Y,'我一直在想，為什麼死的是阿凱，不是他們。'],[Q,'……這種事，想不出答案的。'],[Y,'走吧，往北穿過屏南工業區，天亮前要過林園。']]);
   // 北上穿越屏南工業區（屏南會館、工業路廠房群）前往林園
   G.spawn('thug',-16,-83,{w:'bat',g:'ind1',yaw:1}).o.act='loot';G.item('spear',-18,-83,{y:.78,ry:.3});G.item('heal',-22,-86,{y:.9});
   G.spawn('thug',0,-98,{w:'machete',g:'ind2',route:[[-2,-96],[6,-102]]});G.spawn('gunner',12,-100,{w:'pistol',g:'ind2',yaw:PI/2,r:5}).o.act='smoke';
@@ -379,10 +386,10 @@ export const LEVELS=[
   G.item('heal',4.2,-52,{y:.14});G.item('ammo',3.6,-52.6,{y:.14,cal:'556',n:6});G.frag('A-01',4.8,.14,-51.8).then(()=>G.say([[Q,'……現在他們還發新聞怪我們自己沒有接應？'],[Y,'他們保護了五十個家庭不失去父親。對美國人來說，這是零傷亡的完美撤退。'],[Y,'致晴，看清楚了，這世界上沒人有義務為台灣人流血。']]));await G.reach(1.5,-77,2.4,null)},
  async(G,S)=>{const p=G.player,w=G.world;LEVELS[1].ally(G,3,-79);const L=S.sl;const boss=G.spawn('brute',0,-97,{w:'axe',g:'br',yaw:0,hp:1.9,name:'黑龍幫副幫主',brave:1});boss.name='黑龍幫副幫主';boss.o.act='mega';for(const a of[[-3,-90,'bat'],[4,-88,'machete'],[8.6,-94.6,'pipe'],[-8,-90,'machete'],[-3.6,-96,'bat']])G.spawn('thug',a[0],a[1],{w:a[2],g:'br',yaw:rand(-.6,.6),route:a[0]==4?[[4,-88],[-3,-84],[-12,-83]]:null});const gn=G.spawn('gunner',2.8,-95.4,{w:'pistol',g:'br',yaw:0,r:6});gn.o.act='smoke';
   const m=G.npc('civ',-1.6,-94.6,PI),c=G.npc('niannian',-2.2,-94.4,PI);m.pose=c.pose=t=>{t.uaL=[-2.3,0,.25];t.uaR=[-2.3,0,-.25];t.faL=t.faR=[-.7,0,0]};let seen=false;w.tick.push(d=>{for(const l of L)if(l.on&&l.hit&&!p.dead&&!G.cine&&Math.hypot(l.hit.x-p.pos.x,l.hit.z-p.pos.z)<2.6&&w.los(l.s.position,p.eye(V()))){l.w=(l.w||0)+d;G.threat({pos:l.s.position,dead:false},clamp(l.w/.7));if(l.w>.7&&!seen){seen=true;G.ui.flash('探照燈照到你了');for(const e of G.enemies)if(e.group=='br')e.alert(true)}}else l.w=0});
-  G.say([['副幫主','（大聲公）抗生素、金子放下來！沒有就回去游泳啦！'],[Q,'……靠，那個光頭？開戰前他每場戰貓造勢都贊助五百個便當，在台上喊得比誰都大聲！'],[Y,'想幫他重溫一下政黨價值嗎？等我剪斷發電機的電線，妳就用那瓶威士忌，請他吃一顆熱的。']]);
+  G.say([['副幫主','（大聲公）抗生素、金子放下來！沒有就回去游泳啦！'],[Q,'……靠，那個光頭？開戰前他每場戰貓造勢都贊助五百個便當，在台上喊得比誰都大聲！'],[Y,'他手下這麼多年輕人，沒有一個去過海邊。……到底憑什麼？'],[Y,'想幫他重溫一下政黨價值嗎？等我剪斷發電機的電線，妳就用那瓶威士忌，請他吃一顆熱的。']]);
   G.obj('避開探照燈，剪斷發電機電線',[-17.6,-95]);await G.use(-17.6,1,-95.4,'剪斷電線',{hold:1.4,r:2,snd:'click'});G.audio.play('spark',{p:V(-17.6,1,-96)});G.fx.sparks(V(-17.6,1.2,-96),V(0,1,0),30,1.6);L.forEach(l=>{l.on=false;l.s.intensity=0;l.c.visible=false});G.ui.bark('暴民','燈怎麼滅了？！');await G.wait(.9);
   G.ui.sub(Q,'吃我的便當啦！');const q=boss.dead?V(0,0,-95):boss.pos;G.throwObj('molo',V(q.x+3,3,q.z+9),V(-3,1.6,-9).normalize().multiplyScalar(11));await G.wait(1.3);G.ui.sub();for(const e of G.enemies)if(e.group=='br')e.alert(true);boss.max=boss.hp=Math.max(boss.hp,boss.max*.86);G.boss=boss;m.goto(-20,-80,3.4);c.goto(-20.6,-81,3.4);m.pose=c.pose=null;
-  await G.ev(()=>boss.dead||boss.hp<boss.max*.5);for(let i=0;i<2+G.save.diff;i++)G.spawn('thug',14+rand(3),-91+rand(3),{g:'br',aware:true});await G.clear('br','解決黑龍幫');G.boss=null;G.item('heal',1,-96);await G.wait(.8);await G.say([[Y,'藥還給那對母子。'],[Q,'光頭身上有一整袋。……他連我們發的手環都還戴著。']]);G.obj('打開鐵橋閘門',[0,-100.4]);await G.use(0,1.1,-100.8,'推開閘門',{hold:.8,r:2.2});S.gate.open(9,0,0,2)},
+  await G.ev(()=>boss.dead||boss.hp<boss.max*.5);for(let i=0;i<2+G.save.diff;i++)G.spawn('thug',14+rand(3),-91+rand(3),{g:'br',aware:true});await G.clear('br','解決黑龍幫');G.boss=null;G.item('heal',1,-96);await G.wait(.8);await G.say([[Y,'你們要是有一半的人肯站在海邊，我們排不會死光。'],[Y,'……算了。藥還給那對母子。'],[Q,'光頭身上有一整袋。……他連我們發的手環都還戴著。']]);G.obj('打開鐵橋閘門',[0,-100.4]);await G.use(0,1.1,-100.8,'推開閘門',{hold:.8,r:2.2});S.gate.open(9,0,0,2)},
  async(G,S)=>{const p=G.player;G.spawn('thug',-1,-119,{g:'e',w:'machete',yaw:0});G.spawn('thug',2,-126,{g:'e',w:'bat',yaw:.4});G.spawn('thug',-2.4,-134,{g:'e',w:'pipe'});G.item('ammo',2.6,-124,{cal:'556',n:5});await G.reach(0,-143.6,2.4,'過橋，進入高雄');await G.say([[Q,'過了這座橋，就是小嵐被帶走的方向。'],[Y,'空氣有股瓦斯味。前面是石化區，跟緊。']])}]},
 // ============================== 第三章 ==============================
 {name:'第三章　高雄焦土帶',bounds:[-30,-160,30,8],env:{sk:'over',wet:.95,lit:1.2,mat:{dirt:'mud',plaster:'plaster2'},sky:{top:'#0b0c0b',hor:'#3a3424',glow:'#a8481a',gd:[.4,0,-1],moon:.1,cloud:1},fog:['#2b2a1d',.025],amb:['#aeb0a0','#453d30',1.75],moon:['#c8b890',1.0,[.4,.8,.3]],ex:1.12,vm:.2,al:.12,fxa:.28,env:.16,vmc:0xe0d6b0,tint:[1.02,1,.94],weather:{k:'rain',o:.22,c:0x8d8f7c,a:.7},snd:{rain:.8,wind:.3,hum:.5,dark:.5,space:1.5}},
