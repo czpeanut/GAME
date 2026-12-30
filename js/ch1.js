@@ -125,3 +125,28 @@ export function dressCh1(w,P,G,water){const LO=!!w.G.q.low;own(w,5521,r=>{const 
  // 地上的彈孔、焦痕
  for(const[x,z,q]of[[-36,-45,1.8],[4,-61,1.5],[1,-92,2.1],[-52,-18,1.5],[20,-18,1.8],[3,-116,1.7]]){w.geo(P._sc||(P._sc=new T.CircleGeometry(1,22).rotateX(-PI/2)),'patch',{x,y:.017,z,s:q,sy:1,c:[.05,.045,.04]});w.geo(P._sc,'patch',{x:x+.3,y:.021,z:z-.2,s:q*.45,sy:1,c:[.025,.022,.02]});for(let i=0;i<9;i++){const a=r()*6.3,d=q*(.5+r()*.8);w.box(x+Math.cos(a)*d,0,z+Math.sin(a)*d,.1+r()*.22,.05+r()*.1,.1+r()*.2,'concrete',{ry:r()*6,rx:r(),solid:false,c:[.30,.29,.28]})}}
  })}
+// ---------- 拒馬：交叉鐵架、橫桿與蛇腹刀片網；ry=0 時沿 x 排開 ----------
+let _coil;export function juma(w,x,z,L,ry=0,o={}){const LO=!!w.G.q.low,n=Math.max(1,Math.round(L/2.2)),u=L/n,cs=Math.cos(ry),sn=Math.sin(ry),at=(a,y,b)=>[x+a*cs+b*sn,y,z-a*sn+b*cs],YEL=[.82,.58,.10],BLK=[.10,.10,.11],RUST=[.44,.33,.27];
+ if(!_coil){const p=[];for(let i=0;i<=72;i++){const a=i/72*6.283*9;p.push(new T.Vector3((i/72-.5)*2.15,Math.sin(a)*.40,Math.cos(a)*.40))}_coil=new T.TubeGeometry(new T.CatmullRomCurve3(p),LO?110:170,.0085,3)}
+ for(let i=0;i<n;i++){const c=(i+.5)*u-L/2,j=((i*37)%7-3)*.02;for(const e of[-.86,0,.86])for(const s of[-1,1]){const A=at(c+e,.0,-.52*s+j),M=at(c+e,.62,0+j),B=at(c+e,1.24,.52*s+j);w.bar(A,M,.026,'metal',{c:YEL});w.bar(M,B,.026,'metal',{c:e?BLK:YEL})}
+  w.bar(at(c-1.04,.62,j),at(c+1.04,.62,j),.030,'metal',{c:RUST});for(const[y,b]of[[1.20,.50],[1.20,-.50],[.06,.48],[.06,-.48]])w.bar(at(c-1.0,y,b+j),at(c+1.0,y,b+j),.012,'metal',{c:RUST});const q=at(c,.66,j);w.geo(_coil,'metal',{x:q[0],y:q[1],z:q[2],ry,c:[.66,.68,.70]})}
+ const hx=Math.abs(cs)*L/2+.35,hz=Math.abs(sn)*L/2+.35;if(o.col!==0)w.col(x,0,z,hx*2,1.3,hz*2,{surf:'metal',see:true});
+ if(o.t){const q=at(0,.86,.60*(o.f||1));w.box(q[0],.52,q[2],Math.abs(cs)*1.5+.04,.68,Math.abs(sn)*1.5+.04,'metal',{c:[.8,.8,.78],solid:false});const e=at(0,.86,.63*(o.f||1));w.text(e[0],.86,e[2],1.46,.62,ry+(o.f<0?PI:0),o.t,{bg:'#b3241c',fg:'#f6f0e2'})}}
+// ---------- 第一章外圍：海岸矮堤與防風林、每個路口的拒馬 ----------
+export function edgeCh1(w,P){const LO=!!w.G.q.low;own(w,7719,r=>{
+ // 海岸線：台灣海邊常見的矮堤，後面是木麻黃；馬路口才擺拒馬
+ const gaps=[[-62.6,-51.4],[-4.6,8.6]],segs=[[-88,-62.6],[-51.4,-4.6],[8.6,88]];
+ for(const[a,b]of segs){w.wall(a,-10,b,-10,.92,'concrete',{c:[.74,.73,.68]});w.box((a+b)/2,.92,-10,b-a,.10,.42,'concrete',{c:[.82,.80,.74],solid:false});for(let x=a+3;x<b;x+=6)w.box(x,0,-9.86,.34,.94,.30,'concrete',{c:[.66,.65,.60],solid:false})}
+ for(const e of[segs[0][1],segs[1][0],segs[1][1],segs[2][0]])w.box(e,0,-10,.55,1.25,.55,'concrete',{c:[.84,.80,.30],solid:false});
+ w.box(0,-.1,-5.8,176,.1,8.5,'dirt',{solid:false,c:[.62,.60,.50]});for(const[a,b]of gaps)w.box((a+b)/2,-.02,-5.8,b-a,.03,8.5,'asphalt',{solid:false});
+ w.col(0,0,-10,176,3.2,.3,{see:true});
+ juma(w,-57,-11.9,10.8,0,{t:'軍事管制 禁止進入',f:-1});juma(w,-57,-8.6,10.8,.05,{col:0});juma(w,2,-11.9,12.4,0,{t:'前方海灘 禁止進入',f:-1});juma(w,2,-8.6,12.4,-.05,{col:0});for(const x of[-61,-53,-2.6,6.6])P.jersey(x,-6.4,0);
+ // 木麻黃防風林：細高、略往內陸傾斜
+ {const tm=new T.MeshStandardMaterial({color:0x4a3d31,roughness:.95}),fm=new T.MeshStandardMaterial({color:0x33463a,roughness:.95}),A=[];for(let x=-87;x<=87;x+=LO?4.6:3.1)for(const z of[-7.2,-3.6]){const X=x+(r()-.5)*2,Z=z+(r()-.5)*1.6;if(gaps.some(g=>X>g[0]-.6&&X<g[1]+.6))continue;A.push([X,Z,6.5+r()*4.5,r()*6])}
+  const c=new T.SphereGeometry(1,LO?9:13,LO?7:10),p=c.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.20*Math.sin(v.x*7+v.y*5)+.16*Math.sin(v.z*9-v.y*4)+.10*Math.sin(v.x*15+v.z*13);v.multiplyScalar(k);p.setXYZ(i,v.x,v.y,v.z)}c.computeVertexNormals();{const n=c.attributes.normal,W=c.parameters.widthSegments+1;for(let j=0;j<n.count;j+=W){const a=j,b=j+W-1;for(const q of['x','y','z']){const g='get'+q.toUpperCase(),t='set'+q.toUpperCase(),m=(n[g](a)+n[g](b))/2;n[t](a,m);n[t](b,m)}}}const N=LO?3:5,a=new T.InstancedMesh(new T.CylinderGeometry(.07,.16,1,6),tm,A.length),b=new T.InstancedMesh(c,fm,A.length*N),d=new T.Object3D();
+  A.forEach(([x,z,h,q],i)=>{d.position.set(x,h*.42,z-.2);d.rotation.set(-.07,q,0,'YXZ');d.rotation.set(0,0,0);d.scale.set(1,h*.86,1);d.updateMatrix();a.setMatrixAt(i,d.matrix);for(let k=0;k<N;k++){const u=k/(N-1),R=(1.15-u*.72)*(.85+.3*Math.sin(q+k*2));d.position.set(x+Math.sin(q+k*2.4)*.45*(1-u*.6),h*(.34+u*.60),z+Math.cos(q*2+k*1.9)*.45*(1-u*.6));d.scale.set(R,h*.17,R);d.rotation.set(Math.sin(q+k)*.2,q+k,Math.cos(q+k)*.2);d.updateMatrix();b.setMatrixAt(i*N+k,d.matrix)}});for(const m of[a,b]){m.castShadow=!LO;m.frustumCulled=false;w.add(m)}}
+ // 其他路口
+ juma(w,-86.6,-47,14,PI/2,{t:'道路封閉',f:1});juma(w,-83.4,-18,8,PI/2,{f:1});juma(w,51.2,-18,8,PI/2,{f:-1});juma(w,85.4,-46,18,PI/2,{t:'道路封閉',f:-1});
+ for(const z of[-73,-93,-111,-129])for(const s of[-1,1])juma(w,s*79,z,6,PI/2,z==-73?{t:'禁止通行',f:-s}:{});
+ juma(w,2,-145.6,12,0,{t:'前方封閉 請改道',f:1});juma(w,-32,-143.4,8,0,{f:1});juma(w,38,-143.4,8,0,{f:1});
+ for(const[x,z,q]of[[-84.6,-51.5,1.5],[-84.8,-43,1.6],[83.2,-50,1.5],[83.4,-41,1.6],[-.6,-142.8,.1],[5,-143,-.1]])P.jersey(x,z,q)})}

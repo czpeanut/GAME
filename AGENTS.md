@@ -39,6 +39,9 @@
 | `js/levels.js` | 七章關卡建構、敵人與物品配置、劇情對話與 3D 過場腳本 | `LEVELS`, `FRAGS` | `sr.js`, `models.js`, `world.js`, `ship.js`, `scan.js`, `textures.js` | 高 |
 | `js/ships.js` | 船艦幾何（`Mesher`、客貨滾裝船 `ropax`），序幕與終章港口共用 | `Mesher`, `ropax` | `util.js` | 低 |
 | `js/beach.js` | 序幕枋寮海岸：海浪、船團、低面數部隊、照明彈、砲擊、無人機蜂群（只在第一章 stage 0 建立，`S.beach.end()` 釋放） | `beach`, `slope` | `models.js`, `motion.js`, `util.js` | 中 |
+| `js/blast.js` | 爆炸火球、濃煙、蕈狀煙柱、碎塊拖尾、震波。`fx.boom()` 內部使用；`erase()` 在墨線之後呼叫，擦掉煙霧後方的輪廓線 | `Blast` | `three` | 中 |
+| `js/ride.js` | 機車操控（壓車、甩尾、追車／第一人稱鏡頭、上下車、揮擊、撞擊）與速可達模型。`player.ride` 有值時 `Player.update` 交給它 | `Bike`, `scooterMesh` | `models.js`, `player.js` | 中 |
+| `js/road.js` | 騎車關卡「第一章後段　台17線」。放在 `LEVELS[7]`，`side:1, at:0, next:1`；第一章用 `next:7` 接過來，章節選單依 `at` 排序 | `makeRide` | `ride.js`, `sr.js`, `ch1.js` | 中 |
 | `js/ch1.js` | 第一章加細：玄靈宮 `temple`、廠房 `factory`、撤退車陣／檢查哨／魚塭等 `dressCh1`（自帶亂數，不影響關卡 `w.rnd` 順序） | `temple`, `factory`, `dressCh1` | `sr.js` | 低 |
 | `js/face.js` | 臉部表情：眨眼、嘴型、怒、懼。數值放在骨架第 18 根骨頭（`mesh.userData.face`），著色器用 `getBoneMatrix(17.)[0]` 取用；`G.say` 會依名字找說話者 | `Face`, `faceBone`, `speaker` | three | 低 |
 | `js/world.js` | 關卡網格、碰撞盒、視線/射線查詢、尋路 Flow Field、燈光 | `World`, `sky`, `skyTex`, `coneMat`, `mergeStatic` | `dress.js`, `scan.js`, `gi.js` | 高 |
@@ -142,6 +145,8 @@
 | 序關重編（更黑、共軍先打照明彈、六六火箭、滑翔炸彈、清掃小隊） | Claude | 完成 | `js/beach.js` 可見度全由 `B.flare` 控制（天空、霧、船、海面），新增船燈或光源請跟著它；`B.star(x,z,1)`＝共軍照明彈；蜂群與後撤已移除；`G.save.pw=6` 為轟炸後續打點；六六火箭是新武器 `law`，紅隼仍是 `rocket` |  |  |
 | 佑任遇到暴民的憤怒 | Claude | `DONE` | `js/main.js` 的 `G.rage(e,倒地?)`：前三章打中／打倒暴民時佑任吼台詞，有冷卻、不重複、字幕出現時不插話；第一章攔路段佑任會邊說邊走近；第一、二章暴民相關台詞改寫；致晴相遇那段改成與新序關一致 |  |  |
 | 暴民重傷爬行、逃跑、哀嚎 | Claude | `DONE` | `js/actors.js`（`canWound`/`wound`/`suffer`/`cry`、狀態 `crawl`）、`js/motion.js` 的 `crawlPose`、`js/audio.js` 的 `howl`/`moan`；`e.crit=1` 代表已失去戰力，算清場、算在場敵人數時要排除；有 `brave`、`script` 或是頭目的不會進入重傷 |  |  |
+| 爆炸重作、砲擊彈道、船隻下場、拒馬邊界、掩體加高、墨線修正 | Claude | `DONE` | `js/blast.js`（新增）、`js/fx.js`、`js/beach.js`（`B.shell` 曳光彈道、`B.fates`／`B.strike` 每波後沉船或燒毀；地形凹坑已移除，不要再加）、`js/ch1.js` 的 `juma`／`edgeCh1`、`js/models.js` 的 `sandbags` 一律 1.19 公尺；第一章已重烘 |  |  |
+| 超商騷動、機車鑰匙、台17線騎車段 | Claude | `DONE` | `js/ride.js`、`js/road.js`（新增）、`js/levels.js`（`mobCh1`、第一章結尾改為 `next:7`）、`js/main.js` 過關流程讀 `L.next`；騎車續打點用 `G.save.pw`（0–3）；該關沒有烘焙檔，載入時的 404 屬正常 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

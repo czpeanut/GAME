@@ -44,7 +44,7 @@ export class Sound{
   case'cloth':case'rustle':return false}
   return false}
  // 錄音循環
- rloop(id,n,v,o={}){if(!this.S||!this.S[n]||v<=0)return false;let L=this.loops[id];const c=this.ctx;if(!L){const g=c.createGain(),s=c.createBufferSource(),f=c.createBiquadFilter();g.gain.value=0;s.buffer=this.S[n];s.loop=true;s.playbackRate.value=o.rate||1;f.type='lowpass';f.frequency.value=o.lp||20000;s.connect(f);f.connect(g);g.connect(this.bus);s.start(0,Math.random()*2);L=this.loops[id]={s,g,f}}L.g.gain.setTargetAtTime(v,c.currentTime,.8);return true}
+ rloop(id,n,v,o={}){if(!this.S||!this.S[n])return false;let L=this.loops[id];if(v<=0){if(L)L.g.gain.setTargetAtTime(0,this.ctx.currentTime,.5);return false}if(L&&o.lp)L.f.frequency.setTargetAtTime(o.lp,this.ctx.currentTime,.3);const c=this.ctx;if(!L){const g=c.createGain(),s=c.createBufferSource(),f=c.createBiquadFilter();g.gain.value=0;s.buffer=this.S[n];s.loop=true;s.playbackRate.value=o.rate||1;f.type='lowpass';f.frequency.value=o.lp||20000;s.connect(f);f.connect(g);g.connect(this.bus);s.start(0,Math.random()*2);L=this.loops[id]={s,g,f}}L.g.gain.setTargetAtTime(v,c.currentTime,.8);return true}
  space(t){if(!this.ctx)return;const c=this.ctx,n=c.sampleRate*t|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.8)}this.rev.buffer=b}
  setVol(v){this.vol=v;if(this.master)this.master.gain.value=v}
  // 輸出節點：依位置做聲像與遠近
