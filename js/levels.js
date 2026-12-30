@@ -201,13 +201,16 @@ export const LEVELS=[
    await G.card('序幕','枋寮海岸防線','Day 00','beach');G.fadeT=0;G.fadeS=.7;
    G.obj('在沙包後待命，注意海面',[0,21.2]);G.ui.hint(G.key('use')=='E'?'滑鼠轉動視角，W A S D 移動，{crouch} 蹲下躲沙包':'左搖桿移動，滑動畫面轉動視角。蹲下、手電筒在右上角「更多」');
    await calls([[BR,'欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],[BR,'天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],[SG,'閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
-   await G.wait(1.2);G.audio.play('horn',{});await G.say([[CM,'班長……雷達站斷線了。剛剛還在報數字，現在整個頻道都是雜訊。'],[SG,'……打照明彈。']]);
-   // 照明彈升空，整片海都是船
-   B.star(-16,54);await G.wait(.7);B.star(18,60);B.star(5,150);B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:V(0,7,120),fov:62,hold:1};await G.wait(3.6);
-   await G.say([[BR,'……幹。'],[SG,'全員就射擊位置！等我口令！']],{cine:{look:V(0,7,120),fov:54}});
-  }else{G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.star(0,54)}
-  men('combat');G.audio.setMood('combat',{chapter:0});B.war=1;B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
-  const stars=async()=>{let n=0;while(B.on&&B.war){await G.ev(()=>!B.on||!B.war||B.flare<.16);if(!B.on||!B.war)break;await G.wait(2.6);if(!B.on||!B.war)break;if(n++%2==0&&!sgt.dead)G.ui.bark(SG,n<2?'照明彈熄了！再打一發！':'照明彈！');B.star(rand(-24,24),rand(46,66));if(Math.random()<.5){await G.wait(1);B.star(rand(-30,30),rand(56,76))}}};stars();
+   await G.wait(1.2);await G.say([[CM,'班長……雷達站斷線了。剛剛還在報數字，現在整個頻道都是雜訊。'],[SG,'通通不要出聲。……聽。']]);
+   G.audio.play('horn',{});await G.wait(2);await G.say([[BR,'引擎聲……好多。在哪裡？我什麼都看不到……']]);
+   // 第一發照明彈是共軍打的：黑海上一點火光升空，陣地跟整片海一起亮起來
+   B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:B.star(3,64,1),fov:58,hold:1};G.ui.bark(BR,'海上有光！有東西升上來了！');await G.wait(4.3);G.cine={look:V(0,8,120),fov:62,hold:1};B.star(-34,58,1);await G.wait(2.6);
+   await G.say([[BR,'……幹。整片都是船。'],[SG,'那是他們打的照明彈！頭壓低，他們看得到我們了！']],{cine:{look:V(0,7,120),fov:54}});
+   G.ui.bark(SG,'換我們打！照明彈！全員就射擊位置，等我口令！');B.star(-16,62);await G.wait(.8);B.star(20,104);await G.wait(1.4);
+  }else if(pw<6){G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.star(0,54)}else{B.launch([...B.fish,...B.lcm,...B.lcm2,...B.roro]);for(const s of[...B.fish,...B.lcm,...B.lcm2,...B.roro])s.z=s.tz+(s.sink?18:.2);B.reveal();B.litter(40)}
+  if(pw<6){men('combat');G.audio.setMood('combat',{chapter:0});B.war=1}B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
+  // 照明彈輪流打：共軍、我方交替，熄掉之後會黑一小段
+  const stars=async()=>{let n=0;while(B.on&&B.war){await G.ev(()=>!B.on||!B.war||B.flare<.16);if(!B.on||!B.war)break;await G.wait(rand(2.4,4));if(!B.on||!B.war)break;if(n++%2==0){B.star(rand(-22,22),rand(36,54),1);if(!sgt.dead&&n<3)G.ui.bark(SG,'他們又打照明彈了！頭低一點！')}else{if(!sgt.dead)G.ui.bark(SG,n<3?'看不到了！再打一發！':'照明彈！');B.star(rand(-24,24),rand(56,74));if(Math.random()<.5){await G.wait(1);B.star(rand(-30,30),rand(80,110))}}}};stars();
   if(pw<1){
    G.ui.bark(SG,'民船擋不住就讓它靠！人一下船就打！自由射擊！');G.ui.hint(G.key('alt')+' 瞄準。舉槍很慢，先抓一個目標再開槍');
    G.obj('擋住搶灘的船（第 1/5 波）');await G.ev(()=>B.lcm[1].z<=B.lcm[1].tz+1);
@@ -217,9 +220,9 @@ export const LEVELS=[
   // 2. 滾裝船放下兩棲車：六六火箭彈
   if(pw<2){B.launch(B.roro);B.launch(B.lcm2);B.max=44;B.art=1.1;G.ui.bark(SG,'大的來了！滾裝船！兩艘……不對，三艘！');G.audio.play('horn',{});B.star(-14,56);
    await G.ev(()=>B.roro[0].z<=B.roro[0].tz+12);const v=G.ifv(-3,49,0);v.name='兩棲突擊車';v.st='hold';v.drive(-3,43,1.5);setTimeout(()=>{},0);G.boss=v;G.wait(4).then(()=>{if(!v.dead)v.st='fight'});
-   G.item('rocket',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(SG,'兩棲車上岸了！步槍打不穿！後面彈藥箱有六六火箭，快去拿！');
-   let on=true,rt=0;w.tick.push(dt=>{if(!on)return;const has=p.gun('rocket'),q=has&&(has.cur>0||has.mags?.some(x=>x>0));if(v.dead||p.dead){on=false;G.mark=null;return}
-    if(!q&&!G.items.some(i=>i.k=='rocket')&&!G.proj.length){if((rt+=dt)>2.5){rt=0;G.item('rocket',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(BR,'又找到一發火箭！在彈藥箱上！')}}else rt=0;
+   G.item('law',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(SG,'兩棲車上岸了！步槍打不穿！後面彈藥箱有六六火箭，快去拿！');
+   let on=true,rt=0;w.tick.push(dt=>{if(!on)return;const has=p.gun('law'),q=has&&(has.cur>0||has.mags?.some(x=>x>0));if(v.dead||p.dead){on=false;G.mark=null;return}
+    if(!q&&!G.items.some(i=>i.k=='law')&&!G.proj.length){if((rt+=dt)>2.5){rt=0;G.item('law',-3.2,16.5,{n:1,ry:.4,y:.55});G.ui.bark(BR,'又找到一發火箭！在彈藥箱上！')}}else rt=0;
     G.mark=q?{x:v.pos.x,z:v.pos.z,y:2.4}:{x:-3.2,z:16.5,y:.9}});
    await wave(2,2.5,[['pla',-13,48.6],['pla',-9,48.8],['pla',9,48.8],['pla',14,48.6]],{t:'用六六火箭擊毀兩棲車',m:[-3.2,16.5],also:()=>v.dead});G.boss=null;on=false;G.mark=null;G.hitstop(.12);
    if(comm&&!comm.dead)G.ui.bark(CM,'打中了！打中了！');hold(2);
@@ -229,23 +232,55 @@ export const LEVELS=[
   if(pw<4){B.art=3.2;G.ui.bark(SG,'砲擊——！趴下！！');for(const[x,z]of[[-15,27],[12,26.4],[-7,28],[17,24.8]]){B.impact(x,z,1.2);await G.wait(.55)}{const a=live().filter(a=>a!==sgt&&a!==comm).pop();if(a){B.impact(a.pos.x,a.pos.z+3.4,1);a.hit({dmg:999,dir:V(0,0,-1)});G.ui.bark(BR,'醫護兵！！有人中彈！！')}}B.art=1.8;
    await wave(4,2.6,[['plaH',0,48.8],['pla',-10,48.6],['pla',10,48.6],['pla',-15,48.4],['pla',15,48.4],['pla',5,48.8]],{t:'壓制重裝步兵'});hold(4)}
   if(pw<5){B.art=2.2;G.ui.bark(SG,'彈藥剩這些了！刺刀都給我裝上！一個都不准過！');await wave(5,1.9,[['pla',-6,48.8],['pla',6,48.8],['plaH',-12,48.6],['pla',12,48.6],['pla',-18,48.4],['pla',18,48.4],['plaH',2,48.8],['pla',-3,48.6]],{t:'守到最後'});hold(5)}
-  // 3. 突然安靜
-  B.max=0;B.art=0;B.war=0;men('idle');for(const a of allies)a.lookP=V(a.pos.x*1.2,.9,60);G.audio.setMood('tension',{chapter:0});G.obj('');await G.wait(2.6);
-  for(const s of[...B.roro,...B.lcm,...B.lcm2])if(!s.hit)s.back=1;B.retreat();B.star(0,100);await G.say([[BR,'……停了？船在往後退……他們撤了？'],[CM,'班長！其它單位剛剛就沒有再回報了……我們是否繼續等？'],[SG,'繼續呼叫！不管哪個頻道，都給我叫！']]);
-  // 4. 特殊艦、雷射、無人機
-  await G.wait(1.5);B.launch(B.spec);B.star(-14,84);B.star(18,92);await G.wait(8.5);for(const s of B.spec)s.laser.visible=true;G.audio.play('alarm',{});await G.say([[CM,'海上那是什麼船？！有雷射在掃我們！！']],{cine:{look:V(-6,9,150),fov:50}});men('combat');G.audio.setMood('boss',{chapter:0});
-  for(let d=1;d<=3;d++){G.obj(`擊落無人機（第 ${d}/3 批）`,null);const L=live();for(let i=0;i<d+1;i++){const t=L.length?L[(i+d)%L.length]:null;G.spawn('drone',-12+i*8,46,{y:7,dive:1,sp:4.4,tgt:i%2?t:null,route:[[t?t.pos.x:p.pos.x,t?t.pos.z+2:p.pos.z+2]]})}
-   if(d==1)G.ui.hint('無人機鎖定後會俯衝自爆。在它變成紅光急叫之前打下來，或 {dodge} 躲開');await G.ev(()=>!G.enemies.some(e=>e.kind=='drone'&&!e.dead&&!e.gone));await G.wait(.9)}
-  G.obj('');B.swarm();G.audio.play('alarm',{});await G.wait(1.1);await G.say([[SG,'天上……'],[SG,'全部都是！！臥倒——！！']],{cine:{look:V(0,16,90),fov:64}});
-  for(let i=0;i<7;i++){const a=allies[i%allies.length];G.fx.boom(V(a.pos.x+rand(-2,2),.6,a.pos.z+rand(-1,2)),1.3);G.audio.play('boom',{p:a.pos,v:.8});p.shake(.6);await G.wait(.17)}
-  p.hp=Math.max(p.hp,40);G.fx.boom(p.pos.clone().add(V(0,1,1.8)),1.6);G.white=1.8;p.daze=1.6;G.audio.deaf(1);p.shake(1.6);await G.wait(.35);await G.fade(1,.5);
+  const DN=()=>G.enemies.filter(e=>e.kind=='drone'&&!e.dead&&!e.gone).length;
+  if(pw<6){
+  // 3. 沙灘上的人打光了，突然安靜
+  B.art=0;B.wipe();G.obj('清掉沙灘上剩下的人');{let t0=0;await G.ev(d=>(t0+=d)>9||!B.alive())}B.war=0;men('idle');for(const a of allies)a.lookP=V(a.pos.x*1.2,.9,60);G.audio.setMood('tension',{chapter:0});G.obj('');await G.wait(2.6);
+  B.star(0,84);await G.say([[SG,'停火！停火！'],[BR,'……沒有人上來了。沙灘上……全部都沒有在動了。'],[BR,'我們守住了？欸，我們守住了欸！'],[CM,'班長，其他單位剛剛就沒有再回報了……整條海岸線，好像只剩我們有聲音。'],[SG,'繼續呼叫！不管哪個頻道，都給我叫！其他人清點彈藥！']]);
+  // 4. 偵察無人機標定，接著滑翔炸彈
+  await G.wait(1.4);const rt=(x,z,r)=>[0,1,2,3,4,5].map(i=>[x+Math.cos(i*1.047)*r,z+Math.sin(i*1.047)*r]);
+  G.spawn('drone',-14,50,{y:13,recon:1,sp:6.5,route:rt(-3,23,9)});G.spawn('drone',20,54,{y:15,recon:1,sp:6,route:rt(7,24,8).reverse()});for(const a of allies)a.lookP=V(a.pos.x*.5,14,30);
+  await G.wait(2.4);G.ui.bark(BR,'什麼聲音？……上面，上面有無人機！');await G.wait(1.8);G.obj('擊落頭上的偵察無人機');men('combat');{let t0=0;await G.ev(d=>(t0+=d)>15||(t0>5&&!DN()))}
+  G.obj('');await G.say([[BR,DN()?'它就一直在上面繞……為什麼不炸我們？':'打下來了！……它剛剛怎麼不炸我們？'],[SG,'……那是在標我們的位置。'],[SG,'離開沙包！全部散開——！！']]);
+  G.audio.setMood('boss',{chapter:0});B.star(0,40,1);G.obj('臥倒');G.ui.hint('{crouch} 蹲下，離開沙包線');
+  // 從兩側往中間收，間隔越來越短；最後一發落在身邊
+  const hitA=(x,z)=>{for(const a of allies)if(!a.dead&&Math.hypot(a.pos.x-x,a.pos.z-z)<6.5){a.hit({dmg:999,dir:V(a.pos.x-x,0,-.7).normalize(),stag:3,boom:1})}};
+  const drop=(x,z,T0,k)=>B.glide(x,z,T0,k).then(()=>hitA(x,z));
+  await drop(17,36,3.1,1.15);G.ui.bark(SG,'趴下！！是滑翔炸彈！！');await G.wait(.35);
+  const LS=[[-19,33,1.1],[33,21,1.05],[-34,22,1.05],[5,37,1.15],[-22,20,1.1],[19,24,1.1],[-9,31,1.15],[12,19,1.1],[-10.5,24.5,1.15]];await Promise.all(LS.map(async([x,z,k],i)=>{await G.wait([0,.85,1.55,2.2,2.75,3.2,3.6,3.95,4.25][i]);await drop(x,z,2.1,k)}));
+  G.ui.bark(BR,'班長——！！');await B.glide(clamp(p.pos.x,-6,6)*.5-2.2,Math.min(24.5,p.pos.z+4.2),1.25,1.25);
+  p.hp=Math.max(p.hp,40);for(const a of allies)if(!a.dead)a.hit({dmg:999,dir:V(rand(-.5,.5),0,-1).normalize(),stag:3,boom:1});G.white=2.2;p.daze=2;p.shake(1.8);await G.wait(.45);await G.fade(1,.4);G.save.pw=6;G.keep()}
   // 5. 醒來，只剩自己
-  G.audio.setMood('emotion',{chapter:0});B.sw.o.visible=B.sw.e.visible=false;B.sw.t=-1;for(const s of B.spec){s.on=false;s.g.visible=false}for(const s of[...B.fish,...B.lcm,...B.lcm2])if(s.seed>5)s.on||(s.g.visible=false);
+  else for(const[x,z]of[[17,36],[-19,33],[33,21],[-34,22],[5,37],[-22,20],[19,24],[-9,31],[12,19],[-10.5,24.5],[-2.2,22.8]])B.crater(x,z,2.2);
+  G.obj('');G.audio.setMood('emotion',{chapter:0});B.war=0;B.art=0;for(const s of[...B.fish,...B.lcm,...B.lcm2])if(s.seed>5&&!s.hit)s.on=false;
   for(const e of G.enemies){e.dead=true;e.gone=true;if(e.root)e.root.visible=false}for(const a of allies){if(!a.dead){a.allyCombat=true;a.hit({dmg:999,dir:V(rand(-.4,.4),0,-1).normalize(),stag:2.2,boom:1})}a.allyCombat=false}B.fallen();
-  w.fire(-1.6,0,26,1);w.fire(-8,0,23.4,.9);w.fire(10.5,0,24.4,1.1);G.items.slice().forEach(i=>{if(i.k!='x')G.scene.remove(i.m)});G.items.length=0;
-  p.inv.ammo['556']=2;const g=p.gun('t65');if(g){g.cur=2;g.mags=[0]}p.inv.guns=p.inv.guns.filter(q=>q.k!='rocket');p.hp=18;p.equip('bayonet');p.inv.lamp=true;p.light=false;p.pos.set(0,0,17);p.yaw=PI;p.pitch=-.12;
-  await G.wait(1.8);await G.fade(0,2.4);await G.wait(1);
-  await G.say([[Y,'班長……？ 喂……']],{cine:{look:V(sgt.pos.x,.2,sgt.pos.z-.6),fov:60}});await G.say([[Y,'……都死了。建制全沒了……我要找誰回報？還有長官嗎？'],[Y,'……我的家人還好嗎？'],[Y,'先回去吧。']],{cine:{look:V(6,1.2,60),fov:58}});
+  w.fire(-1.6,0,26,1);w.fire(-8,0,24.4,.9);w.fire(10.5,0,24.4,1.1);w.fire(-14.6,0,18,1);G.items.slice().forEach(i=>{if(i.k!='x')G.scene.remove(i.m)});G.items.length=0;
+  p.inv.ammo['556']=0;let g5=p.gun('t65');if(!g5){p.giveGun('t65',0,1);g5=p.gun('t65')}g5.cur=9;g5.mags=[0];g5.jam=false;p.inv.guns=p.inv.guns.filter(q=>q.k!='law');p.hp=34;p.equip('t65',true);p.inv.lamp=true;p.light=false;p.pos.set(0,0,17);p.yaw=PI;p.pitch=-.5;p.limp=.55;p.sta=20;
+  // 每具遺體現在的位置（被震飛過，重新量）
+  await G.wait(2.4);const at=a=>{const q=a.rd?.p?.neck;return q?V(q.x,.45,q.z):V(a.pos.x,.45,a.pos.z)};const[,,kai,min]=allies;
+  G.cine={pos:V(.2,.34,17.2),look:V(-4.4,.22,20.2),fov:66};G.audio.deaf(1);G.audio.play('heart',{});p.daze=2;await G.fade(0,3);G.audio.play('heart',{d:.3});await G.wait(1.6);await G.say([[Y,'……咳、咳……']]);p.daze=1.4;G.cine={pos:V(0,1.05,17),look:V(-3.2,.4,21.5),fov:64};await G.wait(1.5);G.cine=null;
+  await G.say([[Y,'……班長？班長——！']]);
+  // 6. 找人：班長、兩個鄰兵，順序不拘；喊到最後只剩自己的聲音
+  const call=async(a,lb,L)=>{const q=at(a);await G.use(q.x,q.y,q.z,lb,{hold:.9,r:2.7,snd:'cloth'});p.daze=Math.max(p.daze,.5);await G.say(L,{cine:{look:q.clone().setY(.25),fov:52}})};
+  let left=3;const mk=[[sgt,1],[kai,1],[min,1]],mt=dt=>{if(!mk)return;const L=mk.filter(m=>m[1]);if(!L.length)return;let b=null,bd=1e9;for(const m of L){const q=at(m[0]),d=Math.hypot(q.x-p.pos.x,q.z-p.pos.z);if(d<bd){bd=d;b=q}}G.mark={x:b.x,z:b.z,y:.9}};let find=1;w.tick.push(dt=>{if(find&&!p.dead)mt(dt)});
+  G.obj('找還活著的人',null,'班長、阿凱、小閔');G.ui.hint('靠近倒地的弟兄，按住 {use} 叫他。{light} 開手電筒');
+  await Promise.all([[0,'搖醒班長',[[Y,'班長！班長，醒醒！……你說句話啊！'],[Y,'……你不是說，不准退的嗎。']]],[1,'叫阿凱',[[Y,'阿凱！阿凱，聽得到就應我一聲！'],[Y,'不要開玩笑了……起來啊。']]],[2,'叫小閔',[[Y,'小閔！撐住，我幫你止血，我——'],[Y,'……對不起。']]]].map(async([i,lb,L])=>{await call(mk[i][0],lb,L);mk[i][1]=0;if(--left==1)G.ui.bark(Y,'有沒有人！二班！三班！有沒有人啊——！')}));
+  find=0;G.mark=null;await G.wait(.8);await G.say([[Y,'還有人嗎——！'],[Y,'……誰都好……回我一聲……']],{cine:{look:V(-24,1.2,30),fov:62}});
+  // 7. 無線電：只有雜訊
+  const R=B.radio;G.obj('用無線電回報',[R.x,R.z,.6]);await G.use(R.x,.55,R.z,'拿起無線電話筒',{hold:.7,r:2.3,snd:'click'});G.obj('');
+  const hiss=v=>G.audio.loop('hiss',v,{f:2100,t:'bandpass',q:.8,lfo:.7});hiss(.16);G.audio.play('radio',{l:2});
+  const rc={pos:V(R.x+.62,.86,R.z-.80),look:V(R.x+.03,.36,R.z),fov:52};B.handset(rc.pos,rc.look);
+  await G.say([[Y,'這裡是枋寮海岸……三排……有沒有人收到？'],['無線電','（沙沙——沙————）'],[Y,'連部？營部？……任何單位，聽到請回答！']],{cine:rc});G.audio.play('radio',{l:2.4});await G.say([['無線電','（沙————）'],[Y,'拜託……誰都好……']],{cine:rc});hiss(0);G.audio.play('click',{});B.handset();await G.wait(1);
+  // 8. 共軍清掃小隊：先看到手電筒，再被照明彈照出人影
+  G.audio.setMood('tension',{chapter:0});G.sight=17;const n=[3,4,5][G.save.diff??1]||4,MP=[[-7,49],[5,49.2],[-1,49.4],[11,49],[-13,49]].slice(0,n).map(([x,z],i)=>{const e=G.spawn('pla',x,z,{g:'mop',yaw:PI,route:[[x*.8,38],[x*.55+(i%2?5.5:-5.5)*.6,28.5],[i%2?5.6:-5.6,19.5],[x*.4,15]]});B.torch(e);return e});
+  B.star(0,56,1);await G.wait(1.6);await G.say([['共軍清掃組','二組上去看看，還有沒有喘氣的。'],['共軍清掃組','有的話，補一槍。動作快。'],[Y,'（……還有人上來。）']],{cine:{look:V(-1,1.2,44),fov:32}});
+  G.item('ammo',1.6,20.3,{cal:'556',n:15});G.item('ammo',-6.2,19.6,{cal:'556',n:12});G.item('heal',4.9,17.4);p.limp=.25;G.obj('解決清掃小隊',null,'彈藥只剩身上這些，地上可以撿');G.ui.hint('手電筒的光就是他們的位置。蹲低、等他們走近再打');
+  G.wait(42).then(()=>{for(const e of MP)if(!e.dead&&!e.gone&&!e.aware)e.alert?.()});
+  await G.clear('mop');G.obj('');G.sight=0;G.audio.setMood('emotion',{chapter:0});await G.wait(1.8);
+  // 9. 待不下去，也不知道該去哪
+  await G.say([[Y,'後面一定還有……這裡不能待了。'],[Y,'集合點……集合點在哪？班長有講過嗎？']]);G.audio.play('boom',{p:V(90,0,70)});B.star(24,86,1);await G.say([[Y,'……沒有人跟我說過，打輸了要去哪裡。']],{cine:{look:V(6,1.6,70),fov:56}});
+  await G.wait(.5);await G.say([[Y,'雅涵……念念……'],[Y,'……回家。先往家的方向走。']]);p.limp=.3;
+  await G.reach(0,11.4,2.6,'離開海岸，往家的方向走');G.obj('');p.limp=0;
   await G.fade(1,1.4);S.beach.end();G.save.pw=0;for(const a of allies){a.dispose?.();G.scene.remove(a.root)}G.npcs.length=0;
   await G.slides('march');
   p.hp=74;p.pos.set(-78,0,-47);p.yaw=-PI/2;p.pitch=0;p.light=true;G.audio.setMood('explore',{chapter:0});await G.fade(0,1.0)},
