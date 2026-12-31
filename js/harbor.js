@@ -1,7 +1,7 @@
 // 第二章後段　旗津港區：沉船、林警員父子留守、暴民營地、失去理智
 import * as T from 'three';
 import {own} from './sr.js';
-import {shock,startFury,breakLimb,bloody} from './fury.js';
+import {shock,startFury,autoWalk,breakLimb,bloody} from './fury.js';
 import {team} from './bridge.js';
 import {rand,clamp,damp,pick,angDiff} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,LIN='林警員',YU='小宇';
@@ -81,10 +81,10 @@ export function harborStages(LEV,Y,Q){
   const quiet=await shock(G,L,()=>{});
   // 強光退去：剩下的只有紅色
   const F=startFury(G,{spl:.2});S.fury=F;p.equip(p.inv.melee[0]);p.daze=1;await G.wait(.7);quiet();F.mute=1;G.audio.play('heart',{});
-  z.lookP=null;z.lookT=p;low(G,S,LOW,z);G.obj('走過去',[1.5,-80]);p.hp=Math.max(p.hp,70);await G.wait(1.2);G.audio.play('pant',{v:.7});await G.reach(1.6,-74,5.4)},
+  z.lookP=null;z.lookT=p;low(G,S,LOW,z);G.obj('');for(const e of G.enemies)if(!e.dead&&e.group!='m'){e.gone=true;e.root.visible=false}p.hp=Math.max(p.hp,70);const go=autoWalk(G,1.6,-73,{r:1.6});G.wait(1.2).then(()=>G.audio.play('pant',{v:.7}));await go},
  // ---- 3：營地 ----
  async(G,S)=>{const p=G.player,w=G.world,D=G.save.diff;LEV(G,p.pos.x+1,p.pos.z+3);const z=G.ally;z.noFight=true;z.fo=[5,1.6];z.mode='follow';S.quiet=1;const F=G.fury||startFury(G,{spl:.25});p.equip(p.inv.melee[0]);if(!S.low)low(G,S,LOW,z);const E=camp(G);
-  G.obj('殺光他們',[0,-88]);await G.ev(()=>p.pos.z<-79.5||E.some(e=>e.aware||e.dead));F.mute=0;G.audio.setMood('combat',{chapter:1});G.audio.bgm?.hit('fury');G.ui.bark('暴民','喂！你誰啊——');for(const e of E)if(!e.dead)e.alert(true);await G.wait(.5);F.roar('剛剛是誰去港務辦公室！！是誰！！');S.lowOff=1;G.obj('殺光他們');
+  F.mute=1;G.obj('');autoWalk(G,.6,-82,{r:.6,v0:.95,v1:1});await G.ev(()=>p.pos.z<-79.8||!G.auto);F.mute=0;G.audio.setMood('combat',{chapter:1});G.audio.bgm?.hit('fury');G.ui.bark('暴民','喂！你誰啊——');for(const e of E)if(!e.dead)e.alert(true);await G.wait(.5);F.roar('剛剛是誰去港務辦公室！！是誰！！');S.lowOff=1;G.auto?.stop();G.obj('殺光他們');G.ui.hint('{attack} 攻擊。倒在地上的人也打得到',6);
   const alive=()=>G.enemies.filter(e=>!e.dead&&!e.gone),stand=()=>alive().filter(e=>!e.crit).length;let wv=0;
   const add=n=>{for(let i=0;i<n;i++){const s=i&1?1:-1,e=G.spawn('thug',s*rand(18,21),rand(-97,-82),{g:'m',aware:true,w:pick(['bat','pipe','machete','cleaver'])});E.push(e)}};
   await G.ev(()=>stand()<=6);add(5+D);G.ui.bark('暴民','這個當兵的瘋了！全部過來！');await G.ev(()=>stand()<=4);add(4+D);const br=G.spawn('brute',0,-98,{w:'axe',g:'m',aware:true});E.push(br);

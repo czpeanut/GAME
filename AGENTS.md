@@ -159,6 +159,7 @@
 | 第二章改寫：雙園大橋、旗津沉船、林警員父子、失控段 | Claude | `DONE` | `js/bridge.js`、`js/harbor.js`、`js/fury.js`（新增）、`js/levels.js`（`LEVELS[1]` 整章換掉，黑龍幫與鐵橋收費站已移除）、`js/road.js` 結尾、`data/h/fk.json`（小宇）與 `fq.json`（林警員）、第二章已重烘；新物品 `armor3`、`tnt`；NPC 新欄位 `noFight`、`fo`（隊形）、`sit` |  |  |
 | 高屏溪河面重作、招牌字超出板面自動縮小 | Claude | `DONE` | `js/river.js`（新增）、`js/bridge.js`、`js/world.js`（`fitText`）、`js/levels.js` 兩塊牆面字位置 |  |  |
 | 四首配樂、第三章重構、父子段改小通道、暴民槍法變差、血汙減量 | Claude | `DONE` | `js/bgm.js`、`js/kport.js`、`js/sof.js`（新增）、`js/harbor.js`、`js/fury.js`、`js/actors.js`、`js/guns.js`；毒氣關與雷射封鎖線已移除，碎片 M-02 刪除、T-01 移到貨櫃場西側；GI 1、2 已重烘 |  |  |
+| 失去理智段改成自動走到營地 | Claude | `DONE` | `js/fury.js`（`autoWalk`，執行中為 `G.auto`）、`js/player.js`、`js/harbor.js`、`js/main.js` |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

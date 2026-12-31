@@ -1,6 +1,6 @@
 // 失去理智（第二章後段）：精神衝擊的眩光雜音、腎上腺素狀態、追擊倒地的人、肢體變形與血汙
 import * as T from 'three';
-import {clamp,damp,rand,pick,angDiff} from './util.js';
+import {clamp,damp,rand,pick,angDiff,lerp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const ROAR=['你們沒有上戰場！！','你們竟然連小孩都打！！','你們這群底層！！','你們這群垃圾！！','他才幾歲！！他才幾歲！！','站起來！！給我站起來！！','他們做錯了什麼！！','他只是想過去！！','啊啊啊啊——！！','看我！！看著我！！','誰開的槍！！說！！','躲啊！！你再躲啊！！','敲門啊！！你們怎麼不敲門！！'];
 const LIMB=['elL','elR','knL','knR'],BN={elL:['faL',0,-1],elR:['faR',0,1],knL:['shL',1,1],knR:['shR',1,-1]};
@@ -26,3 +26,12 @@ export function startFury(G,o={}){const p=G.player,w=G.world,F={on:1,spl:o.spl||
   // 只剩手上的東西：不用槍
   if(!F.free&&p.st=='idle'&&!p.busy()&&p.isGunCur?.())p.equip(p.inv.melee[0])});
  return F}
+// 失去理智後自己走過去：沿路徑前進，視線跟著腳步，玩家不用操作。到點或 stop() 才交還控制
+export function autoWalk(G,x,z,o={}){const p=G.player,W=G.world;let pa=null,i=1,t=0,rt=0,sx=p.pos.x,sz=p.pos.z,st=0,end;const pr=new Promise(r=>end=r);p.want=false;p.sprint=false;G.sight=1;
+ const A=G.auto={mz:0,pr,stop(){if(G.auto===A){G.auto=null;G.sight=0;G.input.pressed.clear();G.input.dx=G.input.dy=0}end()},
+  step(dt){t+=dt;if((rt-=dt)<0||!pa){rt=1.5;pa=W.path(p.pos,{x,z});i=1}
+   // 卡住就重新找路；真的過不去便直接推進一小段
+   if(Math.hypot(p.pos.x-sx,p.pos.z-sz)>.35){sx=p.pos.x;sz=p.pos.z;st=0}else if((st+=dt)>1.6){st=0;const n=pa?.[Math.min(i+1,pa.length-1)];if(n){p.pos.x=n.x;p.pos.z=n.z}rt=0}
+   if(Math.hypot(x-p.pos.x,z-p.pos.z)<(o.r||1)){A.mz=0;A.stop();return}
+   while(pa&&i<pa.length-1&&Math.hypot(pa[i].x-p.pos.x,pa[i].z-p.pos.z)<.7)i++;const n=pa?.[i]||{x,z},f=pa?.[Math.min(i+3,pa.length-1)]||n,ty=Math.atan2(-(n.x-p.pos.x),-(n.z-p.pos.z)),d=angDiff(p.yaw,ty);
+   p.yaw+=d*(1-Math.exp(-3.4*dt))+Math.sin(t*1.3)*.0016;p.pitch=damp(p.pitch,-.07+Math.sin(t*.9)*.025,2.2,dt);A.mz=lerp(o.v0||.62,o.v1||1,smooth(0,9,t))*clamp(1.25-Math.abs(d)*1.1,.12,1)}};return pr}
