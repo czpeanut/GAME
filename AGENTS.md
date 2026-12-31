@@ -41,6 +41,7 @@
 | `js/beach.js` | 序幕枋寮海岸：海浪、船團、低面數部隊、照明彈、砲擊、無人機蜂群（只在第一章 stage 0 建立，`S.beach.end()` 釋放） | `beach`, `slope` | `models.js`, `motion.js`, `util.js` | 中 |
 | `js/blast.js` | 爆炸火球、濃煙、蕈狀煙柱、碎塊拖尾、震波。`fx.boom()` 內部使用；`erase()` 在墨線之後呼叫，擦掉煙霧後方的輪廓線 | `Blast` | `three` | 中 |
 | `js/ride.js` | 機車操控（壓車、甩尾、追車／第一人稱鏡頭、上下車、揮擊、撞擊）與速可達模型。`player.ride` 有值時 `Player.update` 交給它 | `Bike`, `scooterMesh` | `models.js`, `player.js` | 中 |
+| `js/rides.js` | 全章節通用的可騎機車：`pickRides(w)` 在街車合批前挑出有鑰匙的車（`EXTRA` 可指定位置），`setupRides(G)` 建模型與互動點，`clearRides(G)` 換關時清理；致晴在 `follow` 時靠近會上後座（`mode='ride'`） | `pickRides`, `setupRides`, `clearRides` | `ride.js`, `fleet.js` | 中 |
 | `js/road.js` | 騎車關卡「第一章後段　台17線」。放在 `LEVELS[7]`，`side:1, at:0, next:1`；第一章用 `next:7` 接過來，章節選單依 `at` 排序 | `makeRide` | `ride.js`, `sr.js`, `ch1.js` | 中 |
 | `js/ch1.js` | 第一章加細：玄靈宮 `temple`、廠房 `factory`、撤退車陣／檢查哨／魚塭等 `dressCh1`（自帶亂數，不影響關卡 `w.rnd` 順序） | `temple`, `factory`, `dressCh1` | `sr.js` | 低 |
 | `js/face.js` | 臉部表情：眨眼、嘴型、怒、懼。數值放在骨架第 18 根骨頭（`mesh.userData.face`），著色器用 `getBoneMatrix(17.)[0]` 取用；`G.say` 會依名字找說話者 | `Face`, `faceBone`, `speaker` | three | 低 |
@@ -147,6 +148,7 @@
 | 暴民重傷爬行、逃跑、哀嚎 | Claude | `DONE` | `js/actors.js`（`canWound`/`wound`/`suffer`/`cry`、狀態 `crawl`）、`js/motion.js` 的 `crawlPose`、`js/audio.js` 的 `howl`/`moan`；`e.crit=1` 代表已失去戰力，算清場、算在場敵人數時要排除；有 `brave`、`script` 或是頭目的不會進入重傷 |  |  |
 | 爆炸重作、砲擊彈道、船隻下場、拒馬邊界、掩體加高、墨線修正 | Claude | `DONE` | `js/blast.js`（新增）、`js/fx.js`、`js/beach.js`（`B.shell` 曳光彈道、`B.fates`／`B.strike` 每波後沉船或燒毀；地形凹坑已移除，不要再加）、`js/ch1.js` 的 `juma`／`edgeCh1`、`js/models.js` 的 `sandbags` 一律 1.19 公尺；第一章已重烘 |  |  |
 | 超商騷動、機車鑰匙、台17線騎車段 | Claude | `DONE` | `js/ride.js`、`js/road.js`（新增）、`js/levels.js`（`mobCh1`、第一章結尾改為 `next:7`）、`js/main.js` 過關流程讀 `L.next`；騎車續打點用 `G.save.pw`（0–3）；該關沒有烘焙檔，載入時的 404 屬正常 |  |  |
+| 各章路邊機車可騎、極速 105、撞人分級 | Claude | `DONE` | `js/rides.js`（新增）、`js/ride.js`、`js/fleet.js`、`js/main.js`、`js/actors.js`（`h.fly`＝撞飛）；劇情用 `p.pos.set` 移動玩家時會自動下車；`G.ride`＝目前騎的車、`G.rode`＝本關騎過車 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

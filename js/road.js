@@ -96,7 +96,7 @@ export function makeRide({water,NIGHT,kit,gun,props,Y,Q,corpse}){
   const sAt=()=>-bk.pos.z,pt=(s,o)=>[cx(-s)+o,-s],mk={x:cx(-END),z:-END,y:2};G.obj('沿台17線往北，趕到雙園大橋',null,'撞開、閃過，或停下來打，都可以');
   // 走遠就清掉後面的人
   let cl=0;w.tick.push(dt=>{if((cl-=dt)>0)return;cl=.8;const z=bk.on?bk.pos.z:p.pos.z;for(const L of[G.enemies,G.npcs])for(let i=L.length-1;i>=0;i--){const e=L[i];if(e===q||e.pos.z<z+62)continue;e.gone=true;e.dispose?.();L.splice(i,1)}});
-  const ev=[],on=(s,f)=>{if(s>=s0-20)ev.push({s,f})};w.tick.push(()=>{if(p.dead)return;const s=sAt();for(let i=ev.length-1;i>=0;i--)if(s>ev[i].s){const e=ev.splice(i,1)[0];e.f()}});
+  const ev=[],on=(s,f)=>{if(s>=s0-20)ev.push({s,f})};w.tick.push(()=>{if(p.dead)return;const s=sAt()+Math.max(0,bk.on?bk.v-17:0)*2.4;for(let i=ev.length-1;i>=0;i--)if(s>ev[i].s){const e=ev.splice(i,1)[0];e.f()}});
   // 對話排隊，一句一句來；已經騎過頭的就跳過
   let sq=Promise.resolve(),st=0;const say=(L,t)=>{const k=++st;sq=sq.then(async()=>{await G.wait(t||0);for(const l of L){if(p.dead||k!==st)return;await G.say([l])}})},SF='共軍士兵',MB='攔路的暴民';
   // 站在路上揮手攔車的人：靠近、停下或被打才會動手
