@@ -15,7 +15,7 @@ export class FX{
   const hole=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,1,32,32,26);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.25,'rgba(10,9,8,.95)');r.addColorStop(.4,'rgba(120,112,100,.5)');r.addColorStop(1,'rgba(120,112,100,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),sc=canvasTex(128,128,g=>{const r=g.createRadialGradient(64,64,5,64,64,62);r.addColorStop(0,'rgba(5,4,3,.95)');r.addColorStop(.5,'rgba(12,9,7,.7)');r.addColorStop(1,'rgba(12,9,7,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
   const dm=(t,ro)=>{t._keep=true;return Object.assign(new T.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,roughness:ro}),{_shared:true})};this.dm={blood:[dm(spl(0),.18),dm(spl(1),.18),dm(spl(2),.18)],pool:[dm(spl(3),.1),dm(spl(4),.1)],hole:[dm(hole,1)],scorch:[dm(sc,1)]};
   this.beams=[];this.lights=[];for(let i=0;i<2;i++){const l=new T.PointLight(0xffb060,0,16,2);this.group.add(l);this.lights.push({l,t:0,d:1,I:0})}this.li=0;this.blast=new Blast(G,this.group);this.ambient=null;this.dustOn=true}
- part(o){if(this.P.length>=(this.G.eco?this.max*.6:this.max))this.P.shift();this.P.push(o);o.t=0}
+ part(o){if(this.P.length>=this.max)this.P.shift();this.P.push(o);o.t=0}
  blood(p,dir,n=16,k=1){const q=this.G.q.low?.6:1;for(let i=0;i<n*q;i++){const v=V(dir.x+rand(-.55,.55),dir.y+rand(-.2,.7),dir.z+rand(-.55,.55)).multiplyScalar(rand(1,5.5)*k);this.part({p:p.clone(),v,g:9,l:rand(.35,.8),s:rand(.018,.05),c:[.3,.012,.01],a:.95,ty:0,dec:Math.random()<.22})}for(let i=0;i<4;i++)this.part({p:p.clone(),v:V(dir.x*rand(1.4)+rand(-.4,.4),rand(.1,.7),dir.z*rand(1.4)+rand(-.4,.4)),g:.6,l:rand(.25,.5),s:rand(.14,.32),gr:1.2,c:[.13,.007,.006],a:.55,ty:1})}
  sparks(p,n,N=12,k=1,c=[6,3.2,1.1]){for(let i=0;i<N;i++)this.part({p:p.clone(),v:V(n.x+rand(-.8,.8),n.y+rand(-.4,.9),n.z+rand(-.8,.8)).multiplyScalar(rand(1.5,6)*k),g:8,l:rand(.12,.45),s:rand(.012,.026),c,a:1,ty:0,em:1})}
  dust(p,n,N=7,c=[.32,.3,.27],s=.35){for(let i=0;i<N;i++)this.part({p:p.clone(),v:V(n.x*rand(1.7)+rand(-.3,.3),n.y*rand(1.7)+rand(-.1,.4),n.z*rand(1.7)+rand(-.3,.3)),g:-.05,l:rand(.5,1.4),s:rand(.12,s),gr:.7,c,a:.32,ty:1,dr:2})}
@@ -90,7 +90,7 @@ export class Post{
  occlude(cam){this.am.uniforms.ip.value.copy(cam.projectionMatrixInverse);this.am.uniforms.pj.value=cam.projectionMatrix.elements[5]*.5;this.pass(this.am,this.aoT);if(this.wet){const U=this.ss.uniforms;U.pm.value.copy(cam.projectionMatrix);U.up.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);this.pass(this.ss,this.ssT)}this.pass(this.ac,this.rt);if(this.wet)this.pass(this.sa,this.rt)}
  // 墨線：由景深求輪廓與折線；世界與第一人稱手部分兩次畫
  initInk(){if(!this.rt.depthTexture)this.rt.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);this.ikT=new T.WebGLRenderTarget(4,4,{depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
-  this.im=new T.ShaderMaterial({uniforms:{z:{value:this.rt.depthTexture},ip:{value:new T.Matrix4()},iv:{value:new T.Matrix4()},px:{value:new T.Vector2()},hand:{value:0},tk:{value:0},eco:{value:0}},vertexShader:VS,fragmentShader:`precision highp float;uniform highp sampler2D z;uniform mat4 ip,iv;uniform vec2 px;uniform float hand,tk,eco;varying vec2 u;
+  this.im=new T.ShaderMaterial({uniforms:{z:{value:this.rt.depthTexture},ip:{value:new T.Matrix4()},iv:{value:new T.Matrix4()},px:{value:new T.Vector2()},hand:{value:0},tk:{value:0}},vertexShader:VS,fragmentShader:`precision highp float;uniform highp sampler2D z;uniform mat4 ip,iv;uniform vec2 px;uniform float hand,tk;varying vec2 u;
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
    // 1/深度 在平面上是線性的，二階差分只在輪廓與折角出現
    float W(vec2 q){float d=texture2D(z,q).r;return d>=1.?0.:-(ip[2][3]*(d*2.-1.)+ip[3][3]);}
@@ -99,7 +99,7 @@ export class Post{
    void main(){float c=abs(W(u));float sc=1./(px.y*900.);bool sky=c<=0.;float m=0.;
     if(hand>.5&&sky){float a=0.;for(int i=0;i<4;i++){vec2 o=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1);if(abs(W(u+o*px*sc*1.3))>0.)a=1.;}if(a<.5)discard;gl_FragColor=vec4(.95,0.,0.,.95);return;}
     float w0=c,z0=sky?200.:1./max(c,1e-5);float g=max(c,.006);
-    vec2 o=px*sc*1.35;float s1=0.,s2=0.;for(int k=0;k<4;k++){if(k>1&&eco>.5)break;vec2 q=k==0?vec2(1,0):k==1?vec2(0,1):k==2?vec2(.71,.71):vec2(.71,-.71);float a=abs(W(u+q*o)),b=abs(W(u-q*o));s1=max(s1,abs(a+b-2.*c)/g);if(z0<9.){a=abs(W(u+q*o*2.));b=abs(W(u-q*o*2.));s2=max(s2,abs(a+b-2.*c)/g);}}
+    vec2 o=px*sc*1.35;float s1=0.,s2=0.;for(int k=0;k<4;k++){vec2 q=k==0?vec2(1,0):k==1?vec2(0,1):k==2?vec2(.71,.71):vec2(.71,-.71);float a=abs(W(u+q*o)),b=abs(W(u-q*o));s1=max(s1,abs(a+b-2.*c)/g);if(z0<9.){a=abs(W(u+q*o*2.));b=abs(W(u-q*o*2.));s2=max(s2,abs(a+b-2.*c)/g);}}
     float pa=px.y*sc*1.69;float ds=smoothstep(110.,45.,z0);
     float sil=smoothstep(.04,.10,s1)*mix(.70,1.,smoothstep(45.,8.,z0))*mix(.45,1.,ds);
     sil=max(sil,smoothstep(.09,.18,s2)*smoothstep(9.,2.5,z0)*.9*tk);
@@ -108,9 +108,9 @@ export class Post{
     m=max(sil,cr);float ha=0.,ol=max(smoothstep(.20,.42,s1),sky?sil:0.)*mix(.75,1.,ds);
     vec4 v=ip*vec4(vec3(u,texture2D(z,u).r)*2.-1.,1.);vec3 p=(iv*vec4(v.xyz/v.w,1.)).xyz;
     m*=.80+.28*n(p.xy*7.+p.z*5.);
-    if(!sky&&hand<.5&&z0<26.&&eco<.5){vec3 nn=abs(normalize(cross(dFdx(p),dFdy(p))));float l=log2(max(z0,1.2)/1.2),f=floor(l),s=.030*exp2(f);ha=mix(H(p,nn,s),H(p,nn,s*2.),smoothstep(.3,.7,l-f))*smoothstep(16.,6.,z0);}
+    if(!sky&&hand<.5&&z0<26.){vec3 nn=abs(normalize(cross(dFdx(p),dFdy(p))));float l=log2(max(z0,1.2)/1.2),f=floor(l),s=.030*exp2(f);ha=mix(H(p,nn,s),H(p,nn,s*2.),smoothstep(.3,.7,l-f))*smoothstep(16.,6.,z0);}
     gl_FragColor=vec4(min(m,1.),ha,sky?1.:0.,min(ol,1.));}`,depthTest:false,depthWrite:false})}
- inkPass(cam,hand){if(!this.fin.uniforms.ink.value)return;const U=this.im.uniforms;U.ip.value.copy(cam.projectionMatrixInverse);U.iv.value.copy(cam.matrixWorld);U.hand.value=hand;U.eco.value=this.G.q.lite||this.G.eco?1:0;U.tk.value=Math.min(1,Math.max(0,(this.fin.uniforms.ink.value-.6)/.8));const a=this.r.autoClear;this.r.autoClear=false;this.pass(this.im,this.ikT);this.r.autoClear=a;this.fin.uniforms.ik.value=this.ikT.texture}
+ inkPass(cam,hand){if(!this.fin.uniforms.ink.value)return;const U=this.im.uniforms;U.ip.value.copy(cam.projectionMatrixInverse);U.iv.value.copy(cam.matrixWorld);U.hand.value=hand;U.tk.value=Math.min(1,Math.max(0,(this.fin.uniforms.ink.value-.6)/.8));const a=this.r.autoClear;this.r.autoClear=false;this.pass(this.im,this.ikT);this.r.autoClear=a;this.fin.uniforms.ik.value=this.ikT.texture}
  size(w,h){this.rt.setSize(w,h);this.ikT.setSize(w,h);this.im.uniforms.px.value.set(1/w,1/h);if(this.aoT){this.aoT.setSize(w>>1,h>>1);this.ssT.setSize(w>>1,h>>1);this.am.uniforms.px.value.set(2/w,2/h)}this.b.forEach((p,i)=>p.forEach(x=>x.setSize(Math.max(2,w>>(i+2)),Math.max(2,h>>(i+2)))));this.w=w;this.h=h;this.fin.uniforms.asp.value=w/h}
  pass(m,rt){this.q.material=m;this.r.setRenderTarget(rt);this.r.render(this.sc,this.cam)}
  render(){let src=this.rt.texture,w=this.w,h=this.h;for(let i=0;i<3;i++){this.br.uniforms.t.value=src;this.br.uniforms.p.value.set(1/w,1/h);this.br.uniforms.th.value=i?0:1.15;this.pass(this.br,this.b[i][0]);w=Math.max(2,this.w>>(i+2));h=Math.max(2,this.h>>(i+2));this.bl.uniforms.t.value=this.b[i][0].texture;this.bl.uniforms.d.value.set(1/w,0);this.pass(this.bl,this.b[i][1]);this.bl.uniforms.t.value=this.b[i][1].texture;this.bl.uniforms.d.value.set(0,1/h);this.pass(this.bl,this.b[i][0]);src=this.b[i][0].texture}

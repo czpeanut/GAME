@@ -45,7 +45,6 @@
 | `js/bridge.js` | 第二章「雙園大橋」（`LEVELS[8]`，`side:1, at:0, next:9`，由省道 `next:8` 接過來）：林警員父子、檢查哨放火、投降、炸藥與 III 級背心；`heap`（雜物路障）、`policeCar`、`team`（四人隊形） | `makeBridge`, `heap`, `policeCar`, `team`, `meet` | `sr.js`, `ch1.js` | 中 |
 | `js/river.js` | 高屏溪河面：濁水順流繞過沙洲、橋墩尾流、芒草、漂流木、流水聲 | `river(w,{z0,z1,y,piers,sd})` | `three`, `textures.js` | 水往 -x 流；低畫質自動減面 |
 | `js/bgm.js` | 五首作者配樂（`data/mu_calm／iron／battle／fury／pursuit.json`）；`G.music(曲名, 鎖定)` 指定，`null` 回到預設，`none` 靜音；沒指定時平常放 calm、戰鬥交給 `music.js` | `Bgm` | `util.js` | 每個 stage 開始會清掉指定 |
-| `js/lite.js` | 「流暢」畫質（`G.set.q=-1`、`G.q.lite`）的光照簡化，以及進關前的暖機 `warm()` | `setLite`, `warm` | three | 新增會在戰鬥中才出現的模型或材質時，加進 `main.js` 的 `warmX()`，否則第一次出現會頓一下 |
 | `js/linyuan.js` | 第二章「林園工業區」（`LEVELS[9]`，`next:10`）：消防分隊、石化廠、控制大樓、兩台機車追逐 | `makeLin`, `trio` | `haz.js`, `mad.js`, `ride.js` | 追逐續打點用 `G.save.pw=1`；烘焙只涵蓋步行區（`giBounds`）；改步行區幾何要重烘 9 |
 | `js/airport.js` | 第二章「小港機場」（`LEVELS[10]`，`next:1`）：六處破壞目標、兩棲突擊車、離開結算 | `makeAir` | `tank.js`, `haz.js` | 破壞數寫入 `G.save.air`，最終章 `airWave` 依此增加裝甲車；無此值時最終章維持原樣；沒有烘焙檔 |
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
@@ -167,7 +166,6 @@
 | 四首配樂、第三章重構、父子段改小通道、暴民槍法變差、血汙減量 | Claude | `DONE` | `js/bgm.js`、`js/kport.js`、`js/sof.js`（新增）、`js/harbor.js`、`js/fury.js`、`js/actors.js`、`js/guns.js`；毒氣關與雷射封鎖線已移除，碎片 M-02 刪除、T-01 移到貨櫃場西側；GI 1、2 已重烘 |  |  |
 | 失去理智段改成自動走到營地 | Claude | `DONE` | `js/fury.js`（`autoWalk`，執行中為 `G.auto`）、`js/player.js`、`js/harbor.js`、`js/main.js` |  |  |
 | 插入林園工業區、小港機場兩關，最終章載具連動 | Claude | `DONE` | `js/linyuan.js`、`js/airport.js`、`js/tank.js`、`js/haz.js`、`js/mad.js`（新增）、`js/levels.js`（`airWave`）、`js/bridge.js`、`js/harbor.js`、`js/bgm.js`、`js/rides.js`；順序：雙園大橋 8 → 9 → 10 → 旗津 1 |  |  |
-| 效能優化：靜態幾何切塊剔除、流暢模式、暖機、致晴低面數索引 | Claude | `DONE` | `js/lite.js`、`js/world.js`（`split`）、`js/main.js`（幀率調整 `G.eco`）、`js/fx.js`、`js/real.js`、`js/zhi.js`、`data/z/zhi_lo.json`、`zhi_lb.json` |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。
