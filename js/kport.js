@@ -161,9 +161,9 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   await bound(G,L,[[-6.6,-184.4,N,{sp:3.2}],[-10.4,-184.8,N,{sp:3.2}],[-4.4,-183.4,E,{d:.4}],[-12.4,-183.4,W1,{d:.7}]],{spawn(){sp(-2.6,-190,0,{dl:.8})},near:6});
   // ---- 道別 ----
   G.music('calm');G.obj('');z.mode='idle';z.goto(p.pos.x+1.3,p.pos.z+.9,2);for(const o of L)o.free=false;A.lowG=1;await A.order(p.pos.x-Math.sin(p.yaw)*2.0,p.pos.z-Math.cos(p.yaw)*2.0,null,{sp:1.8});A.lookT=p;B.kn=1;D.kn=1;const K={look:H(A),fov:44};
-  await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。'],[SF,'剛剛那批人就是沿著台 1 線下來的。'],[Y,'……謝謝。'],[SF,'祝好運。']],{cine:K});
+  await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。'],[SF,'剛剛那批人就是沿著台 1 線下來的。他們在路上抓人，查到有工程背景的，全部往南科送。'],[Y,'抓工程師？'],[SF,'要人去開那些機台。'],[Q,'……小嵐是電機系的。她在設備商上班。'],[Y,'南科我熟。我以前就在那裡面。'],[SF,'那就更不該去。……祝好運。']],{cine:K});
   A.lookT=null;A.lowG=0;A.sign(.8,1);A.say('走。');A.order(20,-196.4,E,{sp:3.4});B.order(24,-195.2,E,{sp:3.4,d:.2});C.order(28,-197,E,{sp:3.4});D.order(18,-194.4,E,{sp:3.2});B.kn=D.kn=0;
-  await G.wait(2.0);z.mode='follow';z.fo=null;z.noFight=false;G.say([[Q,'他們……只有四個人。'],[Y,'四個就夠了。'],[Q,'他們會回來嗎？'],[Y,'……走吧。']]);G.obj('離開高雄港，往南科',[-8,-200]);await G.reach(-8,-201,2.6,null);await G.ev(()=>!document.getElementById('sub').textContent)}]}}
+  await G.wait(2.0);z.mode='follow';z.fo=null;z.noFight=false;G.say([[Q,'他們……只有四個人。'],[Y,'四個就夠了。'],[Q,'他們會回來嗎？'],[Y,'……走吧。去南科。']]);G.obj('離開高雄港，往南科',[-8,-200]);await G.reach(-8,-201,2.6,null);await G.ev(()=>!document.getElementById('sub').textContent)}]}}
 // 推開門：與共軍面對面，特戰從後面開槍
 async function door(G,S){const p=G.player,w=G.world,z=G.ally;G.obj('');G.music('none');for(const e of G.enemies)if(!e.dead&&!e.o.script){e.gone=true;e.root.visible=false}
  const Y='陳佑任',Q='李致晴',m=G.spawn('pla',-20.1,-106.5,{g:'dr',yaw:0});m.o.hold=1;m.o.cineKill=1;m.o.brave=1;let ph=0,mt=0;m.o.script=(a,dt)=>{mt+=dt;a.face(p.pos.x,p.pos.z,dt,9);const S1={grip:true};if(ph){gunAim(S1,a.wk,0);a.M.gw=Math.min(a.M.gw??1,clamp(mt*2.6))}a.step(0,0,dt,0);a.anim(dt,S1)};

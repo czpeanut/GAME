@@ -48,6 +48,7 @@
 | `js/linyuan.js` | 第二章「林園工業區」（`LEVELS[9]`，`next:10`）：消防分隊、石化廠、控制大樓、兩台機車追逐 | `makeLin`, `trio` | `haz.js`, `mad.js`, `ride.js` | 追逐續打點用 `G.save.pw=1`；烘焙只涵蓋步行區（`giBounds`）；改步行區幾何要重烘 9 |
 | `js/airport.js` | 第二章「小港機場」（`LEVELS[10]`，`next:1`）：六處破壞目標、兩棲突擊車、離開結算 | `makeAir` | `tank.js`, `haz.js` | 破壞數寫入 `G.save.air`，最終章 `airWave` 依此增加裝甲車；無此值時最終章維持原樣；沒有烘焙檔 |
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
+| `js/fab.js` | 第四章「南科」整章（`LEVELS[3]`）：聯外道路、廠內、中央辦公室、集中營；可調閱文件 `DOC` | `makeFab` | `sr.js` 等 | 文件介面用 `G.doc(標題,內文)`；已讀清單存 `G.save.fab` |
 | `js/haz.js` | 場景傷害：火焰／蒸氣噴口、火海、漏電、墜落管線、毒煙粒子、防毒面具、同行機車 `Escort` | `Haz`, `flames`, `wearMask`, `Escort` | `ride.js` | `p.inv.suit` 為防火衣，火焰傷害剩 18% |
 | `js/mad.js` | 毒煙致瘋的敵人 `mad`：發呆、尖叫、衝刺、撲擊；不逃、不試探 | `initMad`, `madStep` | `actors.js` | 外觀 `w1`（戴安全帽）`w2 w3 w4 w5`；安全帽位置與大小在 `HEAD` |
 | `js/kport.js` | 第三章「高雄港」（`LEVELS[2]`）：貨櫃場、哨點外圍、小門遇特戰、跟隊穿過哨點 | `makePort` | `sof.js` | 貨櫃一律用 `stack()` 由地面往上疊，不可懸空 |
@@ -166,6 +167,7 @@
 | 四首配樂、第三章重構、父子段改小通道、暴民槍法變差、血汙減量 | Claude | `DONE` | `js/bgm.js`、`js/kport.js`、`js/sof.js`（新增）、`js/harbor.js`、`js/fury.js`、`js/actors.js`、`js/guns.js`；毒氣關與雷射封鎖線已移除，碎片 M-02 刪除、T-01 移到貨櫃場西側；GI 1、2 已重烘 |  |  |
 | 失去理智段改成自動走到營地 | Claude | `DONE` | `js/fury.js`（`autoWalk`，執行中為 `G.auto`）、`js/player.js`、`js/harbor.js`、`js/main.js` |  |  |
 | 插入林園工業區、小港機場兩關，最終章載具連動 | Claude | `DONE` | `js/linyuan.js`、`js/airport.js`、`js/tank.js`、`js/haz.js`、`js/mad.js`（新增）、`js/levels.js`（`airWave`）、`js/bridge.js`、`js/harbor.js`、`js/bgm.js`、`js/rides.js`；順序：雙園大橋 8 → 9 → 10 → 旗津 1 |  |  |
+| 第四章南科重構、機場讀檔修正、移除風聲、取消效能優化 | Claude | `DONE` | `js/fab.js`（新增）、`js/kport.js`、`js/levels.js`、`js/main.js`、`js/airport.js`、`js/tank.js`、`js/audio.js`、`data/h/{e1,e2,c3,c4}.json`、`data/gi/3*.png`；爆炸判定改用 `world.onBoom(p,r,dmg)`，不要再包裝 `G.explode`（換關後會殘留）；**人物不可用固定包圍球做視錐剔除**：布娃娃會離開原點，遺體與受擊者會消失 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。
