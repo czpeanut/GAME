@@ -86,8 +86,8 @@ export function makeAir({water,NIGHT,kit,gun,props,Y,Q,dyn}){
   // ---- 炸藥補給 ----
   for(const[x,z0]of[[20.6,-296],[-40,-70],[56,-116],[-52,-256]])G.item('tnt',x,z0,{y:.82,n:2});for(const[x,z0]of[[-23.4,-131],[-23.4,-125.6]])G.item('ammo',x,z0,{y:.9,cal:'58',n:20});G.item('heal',-60,2.4,{y:.78});G.item('heal',74,-110);G.item('heal',-50,-250);G.item('tnt',-59.4,2.4,{y:.78,n:2});
   // ---- 破壞判定 ----
-  let n=0,al=0;const N=S.T.length,left=()=>S.T.filter(t=>!t.dead);const boom0=G.explode,un=()=>{G.explode=boom0};
-  G.explode=(q,r,d,s)=>{boom0(q,r,d,s);if(G.world!==w){un();return}if(d>=140)for(const t of S.T)if(!t.dead&&Math.hypot(q.x-t.x,q.z-t.z)<t.r+Math.min(3.4,r*.5)){kill(t);break}};
+  let n=0,al=0;const N=S.T.length,left=()=>S.T.filter(t=>!t.dead);const un=()=>{w.onBoom=null};
+  w.onBoom=(q,r,d)=>{if(d>=140)for(const t of S.T)if(!t.dead&&Math.hypot(q.x-t.x,q.z-t.z)<t.r+Math.min(5.5,r*.5))kill(t)};
   const kill=t=>{t.dead=true;n++;G.save.air=n;G.keep();if(t.m){t.m.traverse(o=>{if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0x14110f,roughness:.95})}});t.m.rotation.set(rand(-.06,.06),rand(-.15,.15),rand(-.10,.10));t.m.scale.y=.72}t.set=0;S.lt[S.T.indexOf(t)].on=false;
    (async()=>{for(let i=0;i<4;i++){if(G.world!==w)return;G.fx.boom(V(t.x+rand(-3,3),rand(.6,2),t.z+rand(-3,3)),i?rand(1.8,3):4.6);G.audio.play('boom',{p:t.p,v:1.6});await G.wait(rand(.25,.6))}if(G.world!==w)return;flames(w,[[t.x-t.r*.8,t.z-t.r*.8,t.x+t.r*.8,t.z+t.r*.8,2.6]],{step:1.8});w.lamp(t.x,2.4,t.z,0xff7a30,50,28,{br:0,bulb:0,f:2});S.hz.fire(t.x-t.r*.7,t.z-t.r*.7,t.x+t.r*.7,t.z+t.r*.7)})();
    G.ui.flash(`破壞 ${n}／${N}：${t.n}`);G.wait(1.6).then(()=>G.say([[Y,t.say],...(n==1?[[LIN,'（無線電）我這邊看到火了。整個機場的人都在找你們！']]:n==3?[[LIN,'（無線電）三處了。夠他們忙好幾個禮拜。']]:n==N?[[LIN,'（無線電）……全部。你們把整個機場拆了。'],[Q,'這樣他們的大傢伙就飛不進來了吧？'],[Y,'至少不會那麼多。走！']]:[])]));alarm(t);goal()};
