@@ -221,13 +221,13 @@ export const LEVELS=[
    G.obj('在沙包後待命，注意海面',[0,21.2]);G.ui.hint(G.key('use')=='E'?'滑鼠轉動視角，W A S D 移動，{crouch} 蹲下躲沙包':'左搖桿移動，滑動畫面轉動視角。蹲下、手電筒在右上角「更多」');
    await calls([[BR,'欸，你覺得對岸這次是真的會打過來，還是又像之前那樣繞一繞而已？'],[BR,'天然氣船都在公海掉頭了啦，怎麼可能只是演習……'],[SG,'閉嘴！通通專心注意前面海面狀況！誰再聊天給我出列！']]);
    await G.wait(1.2);await G.say([[CM,'班長……雷達站斷線了。剛剛還在報數字，現在整個頻道都是雜訊。'],[SG,'通通不要出聲。……聽。']]);
-   G.audio.play('horn',{});await G.wait(2);await G.say([[BR,'引擎聲……好多。在哪裡？我什麼都看不到……']]);
+   G.audio.play('horn',{});G.audio.bgm?.get('battle').catch(()=>{});await G.wait(2);await G.say([[BR,'引擎聲……好多。在哪裡？我什麼都看不到……']]);
    // 第一發照明彈是共軍打的：黑海上一點火光升空，陣地跟整片海一起亮起來
    B.launch([...B.fish,...B.lcm]);B.reveal();G.cine={look:B.star(3,64,1),fov:58,hold:1};G.ui.bark(BR,'海上有光！有東西升上來了！');await G.wait(4.3);G.cine={look:V(0,8,120),fov:62,hold:1};B.star(-34,58,1);await G.wait(2.6);
    await G.say([[BR,'……幹。整片都是船。'],[SG,'那是他們打的照明彈！頭壓低，他們看得到我們了！']],{cine:{look:V(0,7,120),fov:54}});
    G.ui.bark(SG,'換我們打！照明彈！全員就射擊位置，等我口令！');B.star(-16,62);await G.wait(.8);B.star(20,104);await G.wait(1.4);
   }else if(pw<6){G.fadeT=0;G.fadeS=1;B.launch([...B.fish,...B.lcm]);for(const s of[...B.fish,...B.lcm]){s.z=s.tz+(s.sink?14:.2)}B.reveal();B.litter(pw*7);B.past(1);B.star(0,54)}else{B.launch([...B.fish,...B.lcm,...B.lcm2,...B.roro]);for(const s of[...B.fish,...B.lcm,...B.lcm2,...B.roro])s.z=s.tz+(s.sink?18:.2);B.reveal();B.past(5);B.litter(40)}
-  if(pw<6){men('combat');G.audio.setMood('combat',{chapter:0});G.music('battle',1);B.war=1}B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
+  if(pw<6){men('combat');G.audio.setMood('combat',{chapter:0});G.music('battle',1);G.audio.bgm?.hit('battle',{force:1,fade:.3});B.war=1}B.art=pw>=2?1.4:.7;B.max=pw>=2?44:24;
   // 照明彈輪流打：共軍、我方交替，熄掉之後會黑一小段
   const stars=async()=>{let n=0;while(B.on&&B.war){await G.ev(()=>!B.on||!B.war||B.flare<.16);if(!B.on||!B.war)break;await G.wait(rand(2.4,4));if(!B.on||!B.war)break;if(n++%2==0){B.star(rand(-22,22),rand(36,54),1);if(!sgt.dead&&n<3)G.ui.bark(SG,'他們又打照明彈了！頭低一點！')}else{if(!sgt.dead)G.ui.bark(SG,n<3?'看不到了！再打一發！':'照明彈！');B.star(rand(-24,24),rand(56,74));if(Math.random()<.5){await G.wait(1);B.star(rand(-30,30),rand(80,110))}}}};stars();
   if(pw<1){
