@@ -376,7 +376,7 @@ const n1=e.pos.distanceTo(p.pos)<e2.pos.distanceTo(p.pos)?e:e2,lk=()=>n1.headP(V
 // ============================== 第二章 ==============================
 {name:'第二章後段　旗津港區',bounds:[-46,-152,40,10],env:{sk:'night',wet:.12,lit:.7,sky:{top:'#0d141c',hor:'#39424a',glow:'#6b3414',gd:[1,0,-.5],moon:1,cloud:.85,md:[-.35,.42,-.8]},fog:['#2a333a',.0088],amb:['#9fb4c6','#3c3a34',.95],moon:['#b7cbe0',1.7,[-.5,.7,-.65]],ex:1.15,vm:.24,al:.13,fxa:.3,env:.2,vmc:0xc4d4e6,weather:{k:'ash',o:.25,c:0x9aa0a4,a:.6},snd:{wind:.6,sea:1,space:1.2}},
  kit:kit(['machete'],[gun('t65',{cur:9},3)],{ammo:{'556':4},heal:3}),
- cp:[[0,5.5,0],[5,-29.6,.3],[21,-34.6,-1.57],[1.6,-73,0]],
+ cp:[[0,5.5,0],[5,-29.6,.3],[1.6,-49.4,0],[21,-34.6,-1.57],[1.6,-73,0]],
  build(w,G){const P=props(w),S={};
   w.plat(-46,-8,40,10,0,'asphalt');w.plat(-46,-28,-13,-8,0,'dirt');w.plat(13,-28,40,-8,0,'dirt');w.plat(-13,-28,13,-8,0,'grass');w.plat(-30,-78,40,-28,0,'sand');w.plat(-46,-78,-30,-28,-3,'sand');water(w,-420,-420,-29.4,60,-1.7);
   // 招待所
@@ -407,7 +407,7 @@ makePort({water,NIGHT,dyn,corpse,kit,gun,Y,Q}),
 makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}),
 // ============================== 第五章 ==============================
 {name:'第五章　嘉義民雄',bounds:[-36,-118,36,10],env:{sk:'dusk',wet:0,lit:1.7,grime:.3,sky:{top:'#2d5f8e',hor:'#b9c0bd',glow:'#c98a4e',gd:[1,0,-.35],moon:0,cloud:.62},fog:['#a7aca8',.0062],amb:['#cdd2d2','#807664',2.05],moon:['#ffe2b8',5.2,[-.50,1.0,.34]],ex:.80,vm:.62,al:.42,fxa:.6,env:.3,vmc:0xfff0da,tint:[1.05,1,.94],sat:1.06,weather:{k:'ash',o:.25,c:0xd8d0c2,a:.5},snd:{wind:.6,night:.35,space:.9}},
- kit:kit(['axe'],[gun('mp5',{cur:30},3),gun('qbz',{cur:30},3)],{ammo:{'556':14,'9mm':30,'58':40},heal:3,molo:1,bang:2,nv:true,mask:true}),
+ kit:kit(['axe'],[gun('t112',{cur:30},3),gun('qbz',{cur:30},3)],{ammo:{'556':34,'58':40},heal:3,molo:1,bang:2,nv:true,mask:true}),
  cp:[[0,6,0],[-9,-36,-.4],[0,-92,0]],
  build(w,G){const P=props(w),S={};w.plat(-36,-34,36,10,0,'asphalt');street(w,P,-7,7,9,-33,{skip:[[-1,-14.2,-25]],lit:0,plain:1,dense:1,lan:1,clear:[[-1,5.4,.6],[-1,-3.2,-8.2],[1,6,1],[1,-7.6,-13.4],[1,-22.6,-27]],mkt:[['u',-5.1,3.4,.05,0],['s',-5.3,3.4,PI/2,1],['b',-4.35,1.9,0,0],['b',-4.4,4.9,0,1],['u',-5.2,-5.4,0,2],['s',-5.4,-5.6,PI/2,2],['f',-4.9,-7.6,0,1],['u',5.1,3.8,.06,1],['s',5.3,3.9,-PI/2,3],['f',4.7,1.7,PI,3],['u',5.2,-9,.04,0],['s',5.4,-9.2,-PI/2,4],['u',5.2,-12,0,3],['s',5.4,-12.1,-PI/2,5],['b',4.4,-10.6,0,2],['f',4.8,-13.6,PI,6],['u',5.3,-24.8,.09,1],['s',5.5,-24.8,-PI/2,7]]});for(const s of[-1,1])w.wall(s*7,10,s*36,10,4,'brick');w.wall(-7,10,7,10,3,'iron');w.fc;
   P.car(3.45,-4,.16,'#1a4aa6',{type:'truck'});P.car(-3.6,-12,2.9,'#5b2f28');P.scooter(-5.6,-1,.2,'#d8d3c6');P.scooter(5.6,-15,1,'#2f5d8a',1);P.rubble(4.6,-21,1.8);P.sandbags(-1,-27,3.6,-27,1);P.crate(-5,-24.6,.9);w.fire(5,.72,-28.6,.8);P.barrel(5,-28.6,'#332');
@@ -445,7 +445,7 @@ makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}),
   await G.say([['雅涵','佑任……你真的回來了……'],['念念','爸爸——'],[Y,'我在。爸爸在。不會再分開了。']],{cine:L});const z=G.ally;z.mode='idle';z.goto(p.pos.x+1.9,p.pos.z-1.5,2);await G.wait(1);n.pose=y.pose=null;await n.goto(z.pos.x-.75,z.pos.z+.2,1.3);n.lookT=z;n.pose=t=>{t.uaR=[-1.5,.1,0];t.faR=[-.2,0,0]};z.sit=1;z.noGrip=true;z.lookT=n;z.pose=t=>{t.spine=[.18,0,0];t.head=[.12,0,0];t.uaL=[-.85,-.22,.1];t.faL=[-.75,0,0];t.uaR=[-.95,.22,-.1];t.faR=[-.65,0,0]};L.look=V((z.pos.x+n.pos.x)/2,.95,(z.pos.z+n.pos.z)/2);await G.say([['念念','短頭髮姊姊……給妳吃，不要哭。'],['','一顆壓扁的草莓糖。致晴接過來，想起了小嵐的笑容。',4.5],[Q,'……謝謝妳，念念。']],{cine:L});z.pose=null;z.noGrip=false;await G.fade(1,1.4)}]},
 // ============================== 第六章 ==============================
 {name:'第六章　濁水溪',bounds:[-32,-168,32,8],env:{sk:'mist',wet:0,lit:.8,sky:{top:'#5a4a34',hor:'#8a7048',glow:'#a07a40',gd:[-1,0,-.2],moon:0,cloud:.4},fog:['#77603f',.026],amb:['#d6bf94','#5f4c32',1.0],moon:['#ffdca0',.9,[-.6,.6,.2]],ex:.92,vm:.5,al:.3,fxa:.65,env:.25,vmc:0xf6dcae,tint:[1.06,.99,.84],weather:{k:'sand',o:.42,c:0xd9bd8a},snd:{wind:1.6,dark:.4,space:.7}},
- kit:kit(['axe'],[gun('mp5',{cur:30},3),gun('qbz',{cur:30},4)],{ammo:{'556':20,'9mm':30,'58':50},heal:4,molo:2,bang:2,nv:true,mask:true}),
+ kit:kit(['axe'],[gun('t112',{cur:30},3),gun('qbz',{cur:30},4)],{ammo:{'556':40,'58':50},heal:4,molo:2,bang:2,nv:true,mask:true}),
  cp:[[0,4,0],[0,-73,0],[0,-138,0]],
  build(w,G){const P=props(w),S={};w.plat(-32,-20,32,8,0,'dirt');w.wall(-32,8,32,8,4,'brick');for(const s of[-1,1])w.wall(s*32,-168,s*32,8,5,'concrete');for(const p of[[-10,3],[12,2],[-20,-4],[21,-6]])P.tree(p[0],p[1],7);
   P.car(-6.5,-3.5,.5,'#7b4a34',{burn:1});P.car(8.5,-6.5,2.4,'#6b6f72',{type:'van'});P.jersey(-3.6,-9.6);P.jersey(4.2,-9.2,.2);for(const q of[[-10.5,-8,1.8,.7],[13.5,-2.5,1.5,.5],[-4.8,1.5,1,.25]])P.rubble(...q);P.sandbags(5.2,-1.2,8.6,-1.2,1.05);P.crate(9.6,-1.9,.9);P.crate(9.4,-3,.6);P.barrel(-8.2,-1.2);P.barrel(-8.8,-.6,'#4d5a3a');P.pole(-13,-10.5);P.pole(14.5,-10.5);for(const y of[7.2,7.9])w.bar([-13,y,-10.5],[14.5,y,-10.5],.02,'metal',{c:[.05,.05,.05]});w.fire(-6.2,.55,-3.6,.9);
@@ -472,7 +472,7 @@ makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}),
  late(w,P){}},
 // ============================== 最終章 ==============================
 {name:'最終章　台中港',bounds:[-40,-156,40,10],env:{sk:'sun',wet:.3,lit:1,sky:{top:'#0b0c12',hor:'#54301c',glow:'#e0641e',gd:[.2,0,-1],moon:.25,cloud:1},fog:['#33211a',.0125],amb:['#bba79e','#5a4234',1.75],moon:['#ffa468',2.0,[.25,.55,-.8]],ex:1.12,vm:.28,al:.2,fxa:.32,env:.2,vmc:0xffc8a0,weather:{k:'ash',o:.55,c:0xff9a50,a:1.3},snd:{wind:.5,sea:.6,crowd:.7,fire:.4,space:1.8}},
- kit:kit(['axe'],[gun('mp5',{cur:30},4),gun('qbz',{cur:30},5)],{ammo:{'556':20,'9mm':40,'58':70},heal:4,molo:2,bang:2,nv:true,mask:true}),
+ kit:kit(['axe'],[gun('t112',{cur:30},4),gun('qbz',{cur:30},5)],{ammo:{'556':50,'58':70},heal:4,molo:2,bang:2,nv:true,mask:true}),
  cp:[[0,5,0],[0,-52,PI],[0,-84,0]],
  build(w,G){const P=props(w),S={};w.plat(-40,-156,40,10,0,'asphalt');w.wall(-40,10,40,10,4,'iron');for(const s of[-1,1])w.wall(s*40,-156,s*40,10,5,'iron');
   // 野戰醫院

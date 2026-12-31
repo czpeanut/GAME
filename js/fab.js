@@ -20,7 +20,7 @@ export function makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}){
  // 廠房停電／復電
  const out=(G,v)=>{for(const l of G.world.lamps){if(l.o.fire||l.dead||l.o.camp)continue;l.on=v;if(l.bulb)l.bulb.material.color.copy(l.c).multiplyScalar(v?3.5:.03);if(l.cone)l.cone.visible=v}};
  return{name:'第四章　南科',bounds:[-38,-240,38,24],env:{sk:'over',wet:.6,lit:.55,grime:.45,sky:{top:'#070a0f',hor:'#1b242c',glow:'#1d4a5a',gd:[0,0,-1],moon:.15,cloud:1},fog:['#0e151a',.0165],amb:['#8fa9bd','#363c42',1.5],moon:['#9fb8d0',1.0,[.3,.9,.2]],ex:1.22,vm:.15,al:.05,fxa:.18,env:.16,vmc:0xb4cce0,weather:{k:'rain',o:.3,c:0x9db4c4},snd:{rain:1,hum:.7,wind:.3,drip:.3,dark:.4,space:2.4}},
- kit:kit(['axe'],[gun('t65',{cur:15},3),gun('mp5',{cur:24},3)],{ammo:{'556':8,'9mm':24},heal:3,molo:1,bang:2}),
+ kit:kit(['axe'],[gun('t112',{cur:30},3),gun('pistol',{cur:5},2)],{ammo:{'556':24,'9mm':6},heal:3,molo:1,bang:2}),
  cp:[[2.4,16,0],[-14,-61,0],[-21,-103,0],[16,-142,0]],restore:[(G,S)=>{S.door.open(-2,0,0,.1)},(G,S)=>{},(G,S)=>{S.od.open(-1.5,0,0,.1);S.ex.open(1.8,0,0,.1)}],
  build(w,G){const P=props(w),S={},LO=!!G.q.low,Bx=(x,y,z,W,h,D,m,c,o={})=>w.box(x,y,z,W,h,D,m,{solid:false,c,...o}),gy=[.55,.57,.58],lt=(x,z,I=9,d=9,o={})=>w.lamp(x,2.75,z,o.c??0xdcecff,I,d,{tube:'z',...o});
   // ==================== A. 聯外道路 ====================

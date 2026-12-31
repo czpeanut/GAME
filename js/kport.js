@@ -4,7 +4,7 @@ import {props,ifv} from './models.js';
 import {own} from './sr.js';
 import {op,bound,clean} from './sof.js';
 import {gunAim} from './motion.js';
-import {rand,clamp,pick,damp,rng} from './util.js';
+import {rand,clamp,pick,damp,rng,angDiff} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,H=n=>n.headP(V());
 const SF='特戰隊員',PL='中蘇士兵';
 const CC=[[.50,.20,.14],[.17,.30,.40],[.36,.42,.26],[.60,.36,.14],[.44,.46,.48],[.23,.20,.33],[.62,.58,.48],[.12,.24,.22],[.55,.13,.13]];
@@ -69,8 +69,10 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   // ---- 共軍哨點外圍 ----
   const F=-104;w.wall(-42,F,42,F,5.2,'concrete',{t:.34,c:[.80,.80,.76],op:[{at:22,w:1.3,h:2.2},{at:50,w:8,h:4.4}]});w.box(8,0,F-.1,8,4.4,.16,'iron',{c:[.34,.38,.36]});for(let i=0;i<9;i++)w.box(4.4+i*.9,.1,F+.02,.07,4.2,.08,'metal',{solid:false,c:[.25,.28,.27]});
   for(const[x,W]of[[-31,18],[-3,10],[24,18]]){w.box(x,5.2,F-6,W,4.2,12,'plaster',{solid:false,c:[.74,.74,.70]});w.box(x,9.4,F-6,W+.5,.4,12.5,'concrete',{solid:false,c:[.6,.6,.56]});for(let i=0;i<W/3-1;i++){const X=x-W/2+2+i*3;w.box(X,6.4,F+.03,1.9,1.5,.06,'glassd',{solid:false,c:[.04,.05,.06]});w.box(X,6.3,F+.07,2.1,.08,.16,'concrete',{solid:false,c:[.7,.7,.66]})}}
-  for(let x=-41;x<41;x+=.62){const g=w._rz||(w._rz=new T.TorusGeometry(.26,.011,4,12));if(!LO||(x*10|0)%2)w.geo(g,'metal',{x,y:5.45,z:F+.02,ry:PI/2+(r()-.5)*.6,c:[.55,.56,.56]})}
+  for(let x=-41;x<41;x+=.62){if(x>-9.4&&x<14.4)continue;const g=w._rz||(w._rz=new T.TorusGeometry(.26,.011,4,12));if(!LO||(x*10|0)%2)w.geo(g,'metal',{x,y:5.45,z:F+.02,ry:PI/2+(r()-.5)*.6,c:[.55,.56,.56]})}
   w.text(8,4.85,F+.20,7,.62,0,'中蘇軍管　第 09 號檢查站',{bg:'#7d1d17',fg:'#efe2bd'});w.text(-24.4,1.55,F+.19,1.5,.7,0,'人員通道',{bg:'#24435c',fg:'#e9ecec'});
+  // 牆頂的射擊走道：守軍都在上面
+  w.plat(-9,F+.1,14,F+1.75,5.2,'metal');w.box(2.5,5.02,F+.92,23,.18,1.7,'metal',{solid:false,c:[.40,.42,.40]});for(let x=-9;x<=14.01;x+=2.3){w.box(x,5.2,F+1.72,.05,1.05,.05,'metal',{solid:false,c:[.46,.48,.44]});w.bar([x,5.0,F+1.6],[x,4.0,F+.18],.05,'metal',{c:[.40,.42,.40]})}for(const y of[5.72,6.22])w.box(2.5,y,F+1.72,23,.05,.05,'metal',{solid:false,c:[.46,.48,.44]});for(const[x,W]of[[-6.4,2.2],[-1.4,2.2],[6.0,2.2],[11,2.2]])w.box(x,5.2,F+1.62,W,.82,.10,'iron',{solid:false,c:[.30,.34,.28]});for(const x of[-7.6,3.4,13])w.lamp(x,7.2,F+.5,0xffd9a0,8,8,{br:0});
   S.sd=dyn(w,-20,0,F,1.24,2.16,.08,'metal',[.42,.46,.46]);w.box(-20.75,0,F+.1,.16,2.35,.34,'metal',{solid:false,c:[.3,.32,.32]});w.box(-19.25,0,F+.1,.16,2.35,.34,'metal',{solid:false,c:[.3,.32,.32]});w.box(-20,2.18,F+.1,1.66,.16,.34,'metal',{solid:false,c:[.3,.32,.32]});w.lamp(-20,2.9,F+.7,0xff9a50,7,6,{br:0});
   P.sandbags(3.4,-97.4,8.6,-97.4);P.sandbags(10.4,-97.4,13.4,-97.4);for(const x of[-1.6,.6,15.6,17.8])P.jersey(x,-92.6,0);for(const[x,z,a]of[[-12,-90.4,PI/2],[-14,-97.8,0],[-16,-97.8,0],[-27.4,-92,PI/2],[-25,-97,.3],[-31,-87,0]])P.jersey(x,z,a);
   {const v=ifv();v.position.set(18.6,0,-99.6);v.rotation.y=PI-.35;v.turret.rotation.y=.2;w.add(v);w.col(18.6,0,-99.6,4.4,2.5,7.4,{surf:'metal'})}
@@ -114,28 +116,27 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   // 追來的人
   for(const e of G.enemies)if(e.group=='p'&&!e.dead&&!e.aware){e.gone=true;e.root.visible=false}
   G.audio.play('shout',{p:V(10,1.5,-46)});G.ui.bark('暴民','在前面！往起重機那邊跑了！');const in0=Math.abs(p.pos.x-.55)<1.5&&p.pos.z<-75.6,HX=[],hs=[[11.2,-40,'pistol'],[12.6,-41.6,'t65'],[10.4,-43,'bat'],[13.0,-44.4,'revolver'],[-9.4,-41,'pistol'],[-8.2,-43.4,'machete'],[-10.2,-44.6,'t65']];
-  const run=(e,pts,sp)=>{e.o.script=(m,dt)=>{const u=m._r||(m._r={i:0});const g9=pts[u.i];if(g9&&u.pi9!==u.i){u.pi9=u.i;const k9=w.free(g9[0],g9[1],3);u.pa=w.path(m.pos,k9>=0?w.pos(k9):{x:g9[0],z:g9[1]});u.k=1;u.t=0}u.t=(u.t||0)+dt;const n=g9&&(u.pa?.[u.k]?[u.pa[u.k].x,u.pa[u.k].z]:null);if(g9&&!n||u.t>12){u.i++}let mx=0,mz=0,s=0;if(n){const dx=n[0]-m.pos.x,dz=n[1]-m.pos.z,d=Math.hypot(dx,dz);if(d<.4)u.k++;else{mx=dx/d;mz=dz/d;s=sp;m.face(n[0],n[1],dt,8)}}const S1={grip:false};if(!g9){m.face(m._lk?.[0]??m.pos.x,m._lk?.[1]??m.pos.z-9,dt,8);m.isGun?gunAim(S1,m.wk,0):S1.st='fight'}m.step(mx,mz,dt,s);m.anim(dt,S1)}};
+  const run=(e,pts,sp)=>{e.o.script=(m,dt)=>{const u=m._r||(m._r={i:0});const g9=pts[u.i];if(g9&&u.pi9!==u.i){u.pi9=u.i;const k9=w.free(g9[0],g9[1],3);u.pa=w.path(m.pos,k9>=0?w.pos(k9):{x:g9[0],z:g9[1]});u.k=1;u.t=0}u.t=(u.t||0)+dt;const n=g9&&(u.pa?.[u.k]?[u.pa[u.k].x,u.pa[u.k].z]:null);if(g9&&!n||u.t>12){u.i++}let mx=0,mz=0,s=0;if(n){const dx=n[0]-m.pos.x,dz=n[1]-m.pos.z,d=Math.hypot(dx,dz);if(d<.4)u.k++;else{mx=dx/d;mz=dz/d;s=sp;m.face(n[0],n[1],dt,8)}}const S1={grip:false};if(!g9){m.face(m._lk?.[0]??m.pos.x,m._lk?.[1]??m.pos.z-9,dt,8);m.isGun?gunAim(S1,m.wk,m._lk?.35:0):S1.st='fight'}m.step(mx,mz,dt,s);m.anim(dt,S1)}};
   hs.forEach(([x,q,k],i)=>{const gn=!/bat|mach/.test(k),e=G.spawn(gn?'gunner':'thug',x,in0?q-24:q,{g:'h',w:k,yaw:PI,aware:false});e.o.noblood=0;e.o.hold=1;const L=x>0;run(e,L?[[11.4,-60],[11.0+i*.6,-80],[1.4+i*2.1,-87.4-i%2*1.2]]:[[-9,-60],[-8.6,-78],[-5.4+(i-4)*2.2,-87.6+i%2]],rand(4.1,4.7));HX.push(e)});
   const hid=()=>Math.abs(p.pos.x-.55)<1.5&&p.pos.z<-75.6&&p.pos.z>-82.4;
   if(!hid()){z.mode='idle';z.goto(.1,-78.2,4.6);G.say([[Q,'後面！他們追上來了！'],[Y,'空貨櫃，躲進去！']]);G.obj('躲進空貨櫃',[.6,-79.6]);let t=0;await G.ev(d=>(t+=d)>16||hid())}
   G.obj('不要出聲',null);G.ui.hint('{crouch} 蹲下');z.mode='idle';z.goto(-.2,-80.0,2).then(()=>z.lookP=V(2,1,-92));
   {let t=0;await G.ev(d=>(t+=d)>20||HX.filter(e=>e.dead||e.pos.z<-84).length>=5)}
   G.ui.bark('暴民','有燈！前面有人！');await G.wait(.9);G.audio.play('radio',{l:1.2});G.ui.sub('擴音器','站住！這裡是軍管區！放下武器，否則開火！');await G.wait(2.0);G.ui.sub();
-  // 巡邏隊
-  const PA=S.pa=[[6,-99],[9.6,-100],[-1,-99.6],[12.6,-99.4],[-3.2,-101]].map(([x,q],i)=>{const e=G.spawn('pla',x,q,{g:'pl',yaw:0});e.o.hold=1;const to=[[2.8,-94.6],[6.4,-95],[-1.4,-94.4],[9.8,-95.4],[-4.4,-95.6]][i];e.tg=null;e.o.script=(m,dt)=>{const S1={grip:true},tt=(m._t=(m._t||0)+dt),dx=to[0]-m.pos.x,dz=to[1]-m.pos.z,d=Math.hypot(dx,dz);let sp=0,mx=0,mz=0;const tg=m.tg&&!m.tg.dead?m.tg:null,L=tg?tg.pos:V(m.pos.x*.7+3,0,-80);m.face(L.x,L.z,dt,8);if(d>.4){mx=dx/d;mz=dz/d;sp=2.7}gunAim(S1,m.wk,0);S1.crouch=d<.5&&i%2?.7:0;m.step(mx,mz,dt,sp);m.anim(dt,S1)};return e});
+  // 守軍在牆頂走道上，由上往下打
+  const PA=S.pa=[[-6.4,.2],[-1.4,.1],[3.2,0],[6.4,-.1],[11,-.2]].map(([x,a],i)=>{const e=G.spawn('pla',x,-103.0,{g:'pl',yaw:a});e.pos.y=5.2;e.o.hold=1;e.tg=null;e.o.script=(m,dt)=>{const S1={grip:true},tg=m.tg&&!m.tg.dead?m.tg:null,L=tg?tg.pos:V(m.pos.x*.7+2,0,-84);m.pos.y=5.2;m.face(L.x,L.z,dt,8);gunAim(S1,m.wk,-Math.atan2(5.4,Math.max(4,Math.hypot(L.x-m.pos.x,L.z-m.pos.z))));m.anim(dt,S1);m.root.position.copy(m.pos)};return e});
   const shot=(e,t,miss)=>{const m=e.wm?e.wm.localToWorld(V(0,.06,-.6)):e.chest(V()),q=t.chest?t.chest(V()):t.clone();if(miss)q.add(V(rand(-1,1),rand(-.2,.8),rand(-.5,.5)));const d=q.clone().sub(m).normalize();G.fx.muzzle(m,d,.8);G.fx.tracer(m,q,[4,2.4,.9]);G.audio.play('gun',{g:e.wk,p:e.pos});return d};
-  await G.wait(.7);for(const e of HX)if(!e.dead&&e.isGun){const t=pick(PA);e._lk=[t.pos.x,t.pos.z];e._r.i=9;G.wait(rand(.1,.7)).then(()=>{if(!e.dead)for(let i=0;i<2;i++)G.wait(i*.4).then(()=>!e.dead&&shot(e,t,1))})}G.ui.bark('暴民','幹！是共軍！開槍！快開槍！');await G.wait(1.0);G.ui.bark(PL,'開火。');
+  await G.wait(.7);for(const e of HX)if(!e.dead&&e.isGun){const t=pick(PA);e._lk=[t.pos.x,t.pos.z];e._r.i=9;G.wait(rand(.1,.7)).then(()=>{if(!e.dead)for(let i=0;i<2;i++)G.wait(i*.4).then(()=>!e.dead&&shot(e,t,1))})}G.ui.bark('暴民','幹！上面！是共軍！開槍！快開槍！');await G.wait(1.0);G.ui.bark(PL,'開火。');
   let live=HX.filter(e=>!e.dead);const flee=live.slice(-2);live=live.filter(e=>!flee.includes(e));for(let i=0;i<live.length;i++){const e=live[i],a=PA[i%PA.length],b=PA[(i+2)%PA.length];a.tg=e;b.tg=e;if(i==1)for(const f of flee){f._r={i:0};run(f,f.pos.x>0?[[11.6,-80],[11.4,-50]]:[[-9,-80],[-9,-50]],4.9)}for(let k=0;k<4;k++){const d=shot(k%2?b:a,e,k<1);if(k==2&&!e.dead){delete e.o.script;e.o.brave=1;e.hit({dmg:9999,stag:1.6,dir:V(d.x,0,d.z).normalize(),p:e.chest(V()),kind:'bullet',head:true})}await G.wait(.11)}await G.wait(rand(.12,.3))}
   for(let k=0;k<7;k++){const f=flee[0];if(f&&!f.dead){const d=shot(PA[1],f,k<5);if(k==5){delete f.o.script;f.o.brave=1;f.hit({dmg:9999,stag:1.6,dir:V(d.x,0,d.z).normalize(),p:f.chest(V()),kind:'bullet',head:true})}}await G.wait(.12)}
-  await G.wait(1.2);G.ui.bark(PL,'清除。跑了一個，不用追。');await G.wait(2.4);G.ui.bark(PL,'兩人一組，往外圍搜。');await G.wait(1);for(const f of flee)if(!f.dead){f.gone=true;f.root.visible=false}
-  const RT=[[[4,-90],[10,-84.6]],[[11.4,-95],[11.4,-72]],[[-3,-91],[-14.6,-86.4]],[[15,-88],[30,-88]],[[-9.6,-94],[-26.4,-88.6]]];PA.forEach((e,i)=>{delete e.o.script;e.o.hold=0;e.aware=false;e.aw=0;e.lost=0;e.o.route=RT[i];e.ri=0;e.pa=null;e.pt=-1;e.set('patrol')});
-  G.spawn('pla',-15.2,-101.6,{g:'pl',yaw:-.4}).o.act='smoke';S.spot.hot=1;
-  await G.say([[Q,'（小聲）……全死了。連話都沒有講完。'],[Y,'（小聲）他們跟剛剛那些人不一樣。被看到，我們也是這樣。'],[Y,'（小聲）左邊牆上有一扇人員通道。貼著貨櫃繞過去。']]);
-  z.lookP=null;z.mode='follow';p.want=true;G.obj('避開巡邏與探照燈，從側邊的小門穿過哨點',[-20,-102.6]);G.ui.hint('探照燈會照出你的位置。等光掃過去再動，沿著西側的貨櫃與發電機走',9);
+  await G.wait(1.2);G.ui.bark(PL,'清除。跑了一個，不用追。');await G.wait(2.4);G.ui.bark(PL,'不用下去。燈繼續掃，有動的就打。');await G.wait(1);for(const f of flee)if(!f.dead){f.gone=true;f.root.visible=false}
+  PA.forEach((e,i)=>{e.tg=null;e.aware=false;e.aw=0;e.lost=0;e.o.script=post(G,S,i)});S.spot.hot=1;
+  await G.say([[Q,'（小聲）……全死了。連話都沒有講完。'],[Y,'（小聲）都在牆上。下面一個人都沒有。'],[Y,'（小聲）左邊牆角有一扇人員通道。貼著牆的地方，上面看不到。']],{cine:{look:V(2,5.6,-103),fov:44}});
+  z.lookP=null;z.mode='follow';p.want=true;G.obj('避開牆頂的守軍與探照燈，從側邊的小門穿過哨點',[-20,-103.7]);G.ui.hint('牆頂的人會往下看，探照燈會照出你的位置。等光掃過去再動，沿著西側的貨櫃與發電機走',9);
   await G.use(-20,1.1,-103.6,'輕輕推開門',{hold:.9,r:2.1});p.want=false;S.spot.hot=0;await door(G,S)},
  // ---- 2：跟著特戰穿過哨點 ----
  async(G,S)=>{const p=G.player,w=G.world;LEV(G,-21.4,-106.4);const z=G.ally;z.noFight=true;z.fo=[1.6,.7];G.sight=0;for(const e of G.enemies)if(!e.dead){e.gone=true;e.root.visible=false}
-  if(!S.L){S.sd.open(0,0,0,.1);S.sd.b&&(S.sd.b.on=true);S.L=[op(G,'sofL',-14.6,-108.4,PI/2),op(G,'sof',-14.4,-111,PI/2),op(G,'sof',-16.6,-106.4,PI/2),op(G,'sof',-19.6,-111.6,0)];if(!p.gun('mp5'))p.giveGun?.('mp5',24,3)}
+  if(!S.L){S.sd.open(0,0,0,.1);S.sd.b&&(S.sd.b.on=true);S.L=[op(G,'sofL',-14.6,-108.4,PI/2),op(G,'sof',-14.4,-111,PI/2),op(G,'sof',-16.6,-106.4,PI/2),op(G,'sof',-19.6,-111.6,0)];if(!p.gun('t112')){if(p.gun('t65'))p.cur='t65';p.giveGun?.('t112',30,4);p.equip('t112',true)}}
   const L=S.L,[A,B,C,D]=L;for(const o of L){o.lookT=null;o.free=true;o.lowG=0}G.music('iron',1);const sp=(x,q,yaw,o={})=>{const e=G.spawn('pla',x,q,{g:'in',yaw,...o});e.at=9;G.wait(o.dl||0).then(()=>{if(!e.dead)e.alert(true)});return e};
   G.obj('跟著特戰隊穿過哨點',null);A.say('四個人的距離，跟在最後面。手離開扳機。');await G.wait(2.2);const E=PI/2,N=PI,W1=-PI/2;
   // 門邊疊隊 → 走廊
@@ -161,11 +162,26 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   await bound(G,L,[[-6.6,-184.4,N,{sp:3.2}],[-10.4,-184.8,N,{sp:3.2}],[-4.4,-183.4,E,{d:.4}],[-12.4,-183.4,W1,{d:.7}]],{spawn(){sp(-2.6,-190,0,{dl:.8})},near:6});
   // ---- 道別 ----
   G.music('calm');G.obj('');z.mode='idle';z.goto(p.pos.x+1.3,p.pos.z+.9,2);for(const o of L)o.free=false;A.lowG=1;await A.order(p.pos.x-Math.sin(p.yaw)*2.0,p.pos.z-Math.cos(p.yaw)*2.0,null,{sp:1.8});A.lookT=p;B.kn=1;D.kn=1;const K={look:H(A),fov:44};
-  await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。'],[SF,'剛剛那批人就是沿著台 1 線下來的。他們在路上抓人，查到有工程背景的，全部往南科送。'],[Y,'抓工程師？'],[SF,'要人去開那些機台。'],[Q,'……小嵐是電機系的。她在設備商上班。'],[Y,'南科我熟。我以前就在那裡面。'],[SF,'那就更不該去。……祝好運。']],{cine:K});
+  z.lookT=A;const Z2=()=>({look:H(z),fov:44});
+  await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。']],{cine:K});
+  await G.say([[Y,'你們需不需要一些物資？'],[Y,'往南端還很遠，會不會撐不到？'],[SF,'不用。野地裡自己抓東西吃，都能吃飽。'],[SF,'共軍身上也一堆彈藥。我們什麼都不缺。']],{cine:K});
+  await G.say([[Q,'你們這麼強，怎麼不去幫忙守海岸？'],[Q,'他們枋寮那邊，整個排打到只剩他一個耶。']],{cine:Z2()});
+  await G.say([[SF,'……我們擅長的是敵後，跟 CQC 作戰。'],[SF,'灘頭是陣地戰，靠的是火力跟縱深。四個人放上去，跟四十個人放上去——'],[Q,'敵後是什麼東西？']],{cine:K});
+  await G.say([[Q,'他們登陸的時候，你們不能從敵後把他們打回去嗎？']],{cine:Z2()});
+  await G.say([[SF,'……'],[SF,'平民閉嘴。'],[Q,'我又沒有說錯……'],[Y,'致晴。']],{cine:K});
+  await G.say([[SF,'還有一件事。共軍最近在台 1 線設卡抓人。'],[SF,'查到有工程背景的，全部往南科送。'],[Y,'抓工程師？'],[SF,'要人去開那些機台。']],{cine:K});
+  await G.say([[Q,'……小嵐是電機系的。'],[Q,'她在設備商上班。']],{cine:Z2()});
+  await G.say([[Y,'南科我熟。我以前就在那裡面。'],[SF,'那就更不該去。'],[Y,'……'],[SF,'祝好運。'],[Y,'你們也是。祝好運。']],{cine:K});z.lookT=null;
   A.lookT=null;A.lowG=0;A.sign(.8,1);A.say('走。');A.order(20,-196.4,E,{sp:3.4});B.order(24,-195.2,E,{sp:3.4,d:.2});C.order(28,-197,E,{sp:3.4});D.order(18,-194.4,E,{sp:3.2});B.kn=D.kn=0;
   await G.wait(2.0);z.mode='follow';z.fo=null;z.noFight=false;G.say([[Q,'他們……只有四個人。'],[Y,'四個就夠了。'],[Q,'他們會回來嗎？'],[Y,'……走吧。去南科。']]);G.obj('離開高雄港，往南科',[-8,-200]);await G.reach(-8,-201,2.6,null);await G.ev(()=>!document.getElementById('sub').textContent)}]}}
 // 推開門：與共軍面對面，特戰從後面開槍
-async function door(G,S){const p=G.player,w=G.world,z=G.ally;G.obj('');G.music('none');for(const e of G.enemies)if(!e.dead&&!e.o.script){e.gone=true;e.root.visible=false}
+// 牆頂守軍：左右張望，看到人就由上往下短點射
+function post(G,S,i){let t=i*1.7,th=0,cd=1.2,bn=0,bf=0;return(m,dt)=>{const p=G.player,S1={grip:true};t+=dt;m.pos.y=5.2;const dx=p.pos.x-m.pos.x,dz=p.pos.z-m.pos.z,d=Math.hypot(dx,dz);
+ if(S.over||p.dead){m.aware=false;m.see=false}else if((th-=dt)<0){th=.18;m.sense(d);if(!m.aware&&!G.cine&&d<(p.crouch>.5?9:19)&&Math.abs(angDiff(m.yaw,Math.atan2(dx,dz)))<1.3&&G.world.los(m.b.head.getWorldPosition(V()),p.eye(V()))){m.aw+=(d<10?.17:.09)*(G.diff.see||1);if(m.aw>=1)m.alert()}if(m.aware&&m.lost>7){m.aware=false;m.aw=0}}
+ if(m.aware&&!G.cine){m.face(p.pos.x,p.pos.z,dt,7);S1.look={x:p.pos.x,y:1.4,z:p.pos.z};gunAim(S1,m.wk,-Math.atan2(5.2,Math.max(3,d)));cd-=dt;if(m.see&&cd<.8&&!bn)G.threat(m,clamp(1-cd/.8));if(m.see&&cd<0){bn=4;cd=rand(1.7,2.7)}if(bn>0&&(bf-=dt)<0){bf=.12;bn--;if(m.see)m.shoot(d)}}
+ else{bn=0;const a=Math.sin(t*.4)*.75;m.face(m.pos.x+Math.sin(a)*6,m.pos.z+Math.cos(a)*6,dt,2);gunAim(S1,m.wk,-.32)}
+ m.anim(dt,S1);m.root.position.copy(m.pos)}}
+async function door(G,S){S.over=1;const p=G.player,w=G.world,z=G.ally;G.obj('');G.music('none');for(const e of G.enemies)if(!e.dead&&!e.o.script){e.gone=true;e.root.visible=false}
  const Y='陳佑任',Q='李致晴',m=G.spawn('pla',-20.1,-106.5,{g:'dr',yaw:0});m.o.hold=1;m.o.cineKill=1;m.o.brave=1;let ph=0,mt=0;m.o.script=(a,dt)=>{mt+=dt;a.face(p.pos.x,p.pos.z,dt,9);const S1={grip:true};if(ph){gunAim(S1,a.wk,0);a.M.gw=Math.min(a.M.gw??1,clamp(mt*2.6))}a.step(0,0,dt,0);a.anim(dt,S1)};
  p.pos.x=-20;p.pos.z=-102.7;p.vel.set(0,0,0);z.mode='idle';z.goto(-18.7,-102.4,2);const C={look:V(-20.1,1.5,-106.5),fov:58};G.cine=C;S.sd.open(-1.24,0,0,.7);S.sd.b&&(S.sd.b.on=false);G.audio.play('door',{p:V(-20,1,-104)});await G.wait(.75);ph=1;mt=0;G.audio.play('cloth',{});p.shake(.25);p.punch(-2,0,0);G.ui.bark(PL,'——有人！不許動！');G.audio.play('heart',{});await G.wait(.75);
  const L=S.L=[op(G,'sofL',-16.4,-111.6,PI),op(G,'sof',-22.4,-112.6,0),op(G,'sof',-14,-112.4,-PI/2),op(G,'sof',-13.4,-110.2,-PI/2)],[A,B,CC1,D]=L;for(const o of L)o.free=false;A.yaw=Math.atan2(m.pos.x-A.pos.x,m.pos.z-A.pos.z);A.T=m;A.nx=9;A.rk=0;C.fov=46;G.audio.play('heart',{d:.1});await G.wait(.55);
@@ -176,15 +192,18 @@ async function door(G,S){const p=G.player,w=G.world,z=G.ally;G.obj('');G.music('
  await G.wait(1.7);C.look=H(A);C.fov=48;await G.ev(()=>!A.path);A.lookT=p;await G.wait(.5);G.ui.bark('無線電','二組，東側清空。三組，後門清空。');G.audio.play('radio',{l:.8});await G.wait(1.6);A.lowG=1;A.lookT=p;p.pos.set(-20,0,-105.4);z.pos.set(-18.9,0,-104.9);z.lookT=A;z.mode='idle';A.order(-19.4,-108.1,0,{sp:1.4});await G.wait(.8);A.lookT=p;G.music('calm');
  const K=()=>({look:H(A),fov:46,mood:'tension'}),Z=()=>({look:H(z),fov:46,mood:'tension'});
  await G.say([[SF,'這邊應該弄好了。'],[SF,'你們兩個。為什麼出現在這裡？'],[SF,'什麼單位的？是不是還有建制在活動？']],{cine:K()});
- await G.say([[Y,'八軍團，枋寮海岸守備。義務役。'],[Y,'灘頭守了一晚，整個排只剩我一個。之後就失去指揮，聯絡不上任何人。'],[SF,'……枋寮。難怪。']],{cine:K()});
- await G.say([[SF,'跟你講現況。島內的政府高層已經跑光了。'],[SF,'現在還有戰力的，剩台中港的十軍團，跟蘇澳那邊的六軍團。']],{cine:K()});
- z.lookT=A;await G.say([[Q,'怎麼可能！'],[Q,'你們是職業軍人耶！連這種認知作戰都信？！']],{cine:Z()});
- await G.say([[SF,'封鎖的時候人就已經走了，新聞都有講。維安特勤也全部都在吉隆坡。'],[SF,'叫那個平民閉嘴。'],[Q,'……']],{cine:K()});
+ z.lookT=A;await G.say([[Q,'你們是國軍？真的是國軍？'],[Q,'我們還以為都沒有人了！你們有幾個人？外面還有嗎？']],{cine:Z()});
+ await G.say([[SF,'我在問他。'],[Y,'八軍團，枋寮海岸守備。義務役。'],[Y,'灘頭守了一晚，整個排只剩我一個。之後就失去指揮，聯絡不上任何人。'],[SF,'……枋寮。難怪。']],{cine:K()});
+ await G.say([[SF,'跟你講現況。島內的政府高層已經跑光了——'],[Q,'跑光了？跑去哪裡？'],[SF,'吉隆坡。封鎖的時候人就已經走了，新聞都有講。']],{cine:K()});
+ await G.say([[Q,'怎麼可能！'],[Q,'你們是職業軍人耶！連這種認知作戰都信？！']],{cine:Z()});
+ await G.say([[SF,'……維安特勤也全部都在那邊。'],[SF,'現在還有戰力的，剩台中港的十軍團，跟蘇澳那邊的——'],[Q,'那總統府呢？總有人留下來吧？'],[SF,'……蘇澳那邊的六軍團。']],{cine:K()});
+ await G.say([[Q,'那你們怎麼不去跟他們會合？你們在這裡幹嘛？'],[Q,'是誰派你們來的？總要有人下命令吧？']],{cine:Z()});
+ A.lowG=0;await G.say([[SF,'……'],[SF,'叫那個平民閉嘴。'],[Q,'……'],[Y,'致晴。先聽他講完。'],[Q,'（小聲）……什麼態度。']],{cine:K()});A.lowG=1;
  await G.say([[SF,'各軍團現在沒有統一指揮。開戰初期就各打各的了。自己顧好自己吧。'],[Y,'難怪……那時候海軍、空軍，都沒有照之前排演的走。'],[Y,'其他軍團也沒有人來支援。我們一直以為是無線電壞了。']],{cine:K()});
  await G.say([[SF,'中部那邊聚集了一大批平民，現在靠中橫，慢慢往東部運。'],[SF,'日本人還願意收難民。前提是要跑得出來。'],[SF,'共軍說不炸民船。可是每天都有民船被「意外」炸沉。']],{cine:K()});
  await G.say([[SF,'十軍團自己都快守不住，急著把平民送走。'],[SF,'六軍團現在聚了一堆人，但一直沒聽說要發船。你們要找人，就去那邊找吧。']],{cine:K()});
  await G.say([[SF,'要去就快。聽說六軍團現在也準備要南撤了。'],[Y,'南撤？那北部呢？'],[SF,'整個北部，在封鎖的時候就已經亂了。現在什麼資源都沒有，到處在暴動，每天都有人餓死。'],[SF,'中央的人都跑光了。只剩那個什麼台民黨的主席，說要出來管。'],[SF,'結果問他接下來該怎麼辦，他也說不出來。']],{cine:K()});
  await G.say([[Q,'……台北也變成那樣了？'],[Q,'（小聲）……台中。小嵐說不定也在那裡。']],{cine:K()});
  await G.say([[Y,'你們呢？能不能一起走？'],[SF,'我們可以帶你們穿過這個哨點，把剩下的殘軍處理掉。'],[SF,'但我們有任務。南端現在有大人物，聽說是軍委自己來了。'],[SF,'我們要去碰碰運氣，看能不能打死他。'],[Y,'……四個人？'],[SF,'四個人比較安靜。']],{cine:K()});
- await G.say([[SF,'桌上那把拿去，港警留下來的。你那把槍該丟了。'],[SF,'跟好。']],{cine:K()});
- A.lookT=null;z.lookT=null;z.mode='follow';const it=G.item('mp5',-15.6,-112.7,{y:.80,n:30,mags:4,ry:.5});G.item('ammo',-15.0,-112.9,{y:.79,cal:'9mm',n:30});G.item('bang',-16.2,-112.9,{y:.79});G.item('heal',-16.4,-112.5,{y:.79});let got=false;if(it?.o)it.o.cb=()=>got=true;S.sd.open(0,0,0,.4);S.sd.b&&(S.sd.b.on=true);w.rebuild();for(const o of L){o.lowG=0}A.order(-14.6,-108.4,PI/2,{sp:2});B.order(-14.4,-110.4,PI/2,{sp:2});CC1.order(-16.4,-106.2,PI/2,{sp:2});G.obj('拿桌上的衝鋒槍',[-15.6,-112.7,.8]);let t=0;await G.ev(d=>(t+=d)>14||got)}
+ await G.say([[SF,'桌上那把拿去。T112，紅點已經歸零。'],[SF,'你那把 T65 都是鹽鏽，該丟了。'],[Y,'這是你們的槍。'],[SF,'我們本來是五個人。'],[Y,'……'],[SF,'跟好。']],{cine:K()});
+ A.lookT=null;z.lookT=null;z.mode='follow';if(p.gun('t65'))p.equip('t65',true);const it=G.item('t112',-15.6,-112.7,{y:.80,n:30,mags:4,ry:.5});G.item('ammo',-15.0,-112.9,{y:.79,cal:'556',n:30});G.item('bang',-16.2,-112.9,{y:.79});G.item('heal',-16.4,-112.5,{y:.79});let got=false;if(it?.o)it.o.cb=()=>got=true;S.sd.open(0,0,0,.4);S.sd.b&&(S.sd.b.on=true);w.rebuild();for(const o of L){o.lowG=0}A.order(-14.6,-108.4,PI/2,{sp:2});B.order(-14.4,-110.4,PI/2,{sp:2});CC1.order(-16.4,-106.2,PI/2,{sp:2});G.obj('拿桌上的 T112 步槍',[-15.6,-112.7,.8]);let t=0;await G.ev(d=>(t+=d)>14||got)}

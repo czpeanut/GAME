@@ -28,7 +28,7 @@ export function startFury(G,o={}){const p=G.player,w=G.world,F={on:1,spl:o.spl||
  return F}
 // 失去理智後自己走過去：沿路徑前進，視線跟著腳步，玩家不用操作。到點或 stop() 才交還控制
 export function autoWalk(G,x,z,o={}){const p=G.player,W=G.world;let pa=null,i=1,t=0,rt=0,sx=p.pos.x,sz=p.pos.z,st=0,end;const pr=new Promise(r=>end=r);p.want=false;p.sprint=false;G.sight=1;
- const A=G.auto={mz:0,pr,stop(){if(G.auto===A){G.auto=null;G.sight=0;G.input.pressed.clear();G.input.dx=G.input.dy=0}end()},
+ const A=G.auto={mz:0,pr,replan(){rt=0;pa=null;st=0;sx=p.pos.x;sz=p.pos.z},stop(){if(G.auto===A){G.auto=null;G.sight=0;G.input.pressed.clear();G.input.dx=G.input.dy=0}end()},
   step(dt){t+=dt;if((rt-=dt)<0||!pa){rt=1.5;pa=W.path(p.pos,{x,z});i=1}
    // 卡住就重新找路；真的過不去便直接推進一小段
    if(Math.hypot(p.pos.x-sx,p.pos.z-sz)>.35){sx=p.pos.x;sz=p.pos.z;st=0}else if((st+=dt)>1.6){st=0;const n=pa?.[Math.min(i+1,pa.length-1)];if(n){p.pos.x=n.x;p.pos.z=n.z}rt=0}
