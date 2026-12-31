@@ -40,4 +40,4 @@ function take(G,r){const w=G.world,p=G.player;if(p.ride||p.dead)return;r.box.on=
   b.pull={t:0,x0:r.x,z0:r.z,x1:r.out[0],z1:r.out[1],y0:r.ry,dy:angDiff(r.ry,Y)}}
  const b=r.bike;b.off=()=>{G.ride=null;if(r.pas)unseat(G,r);r.x=b.pos.x;r.z=b.pos.z;fit(r,r.x,r.z,b.yaw);offer(G,r)};G.ride=r;G.rode=1;b.mount();G.audio.play('crank',{v:.6});
  if(!G.rideT){G.rideT=1;G.ui.hint(p.touch?'左搖桿：往前推加速、往後拉煞車、左右轉向。停下來按「互動」下車':'W 油門、S 煞車、A D 壓車轉彎，空白鍵甩尾，Shift 趴低衝到 105。{attack} 揮擊旁邊的人，V 換視角，停下來按 {use} 下車')}}
-export function clearRides(G){const w=G.world;for(const r of w?.rides||[]){if(r.bike){r.bike.on=false;r.bike.off=null;r.bike.dispose()}if(r.mesh)G.scene.remove(r.mesh)}G.ride=null;for(const k of['eng','engn','ewind','skid'])G.audio.loop(k,0)}
+export function clearRides(G){const w=G.world;for(const r of w?.rides||[]){if(r.bike){r.bike.on=false;r.bike.off=null;r.bike.dispose()}if(r.mesh)G.scene.remove(r.mesh)}G.ride=null;for(const k of['river','eng','engn','ewind','skid'])G.audio.loop(k,0)}

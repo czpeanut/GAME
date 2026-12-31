@@ -1,6 +1,7 @@
 // 第二章　雙園大橋：下車步行過橋，遇到帶著兒子的林警員，潛入檢查哨放火，一起過高屏溪
 import * as T from 'three';
 import {own} from './sr.js';
+import {river} from './river.js';
 import {juma} from './ch1.js';
 import {rand,clamp,damp,pick} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,H=n=>n.headP(V());
@@ -12,7 +13,7 @@ export function policeCar(w,P,x,z,ry,o={}){P.car(x,z,ry,'#dfe2e0',{type:'sedan'}
 export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
  const LIN='林警員',YU='小宇';
  return{name:'第二章　雙園大橋',side:1,at:0,next:1,bounds:[-14,-268,14,20],
- env:{...NIGHT,lit:0,wet:.18,junk:{},fog:['#141a1f',.0085],moon:['#b9cce0',2.1,[.5,.75,.3]],weather:{k:'ash',o:.3,c:0x8d857a},snd:{wind:.9,sea:.5,night:.3,space:2},
+ env:{...NIGHT,lit:0,wet:.18,junk:{},fog:['#141a1f',.0085],moon:['#b9cce0',2.1,[.5,.75,.3]],weather:{k:'ash',o:.3,c:0x8d857a},snd:{wind:.9,sea:.0,night:.3,space:2},
   far:{seed:37,vis:420,lit:.02,ruin:.16,sea:(dx,dz,X,Z)=>Z<40&&Z>-262,town:{R:760,R2:330,step:22,den:.42,apt:.06,shed:.22,tree:.32,palm:.35,ad:40,fl:r=>2+(r()*4|0)},make(o){const{B}=o;for(let i=0;i<7;i++)B.stack(-60+i*34,-560-i%3*40,92+i%2*16,{smoke:.5});for(let i=0;i<4;i++)B.line([o.cx+150,o.cz+300-i*220],[o.cx+190,o.cz+90-i*220],4,46);o.smoke(-90,-520,40,150,.8);o.smoke(70,-640,46,170,.8);B.hill(.1,1.6,1000,110,[.10,.13,.14],3);B.flare(110,-600,80)}}},
  kit:kit(['bat'],[gun('t65',{cur:14},3)],{ammo:{'556':24},heal:3,lamp:true,cur:'t65'}),
  cp:[[2.5,4,0],[-2,-99,0],[1.5,-196,0]],
@@ -30,8 +31,7 @@ export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
   for(const d of[-.2,.08])Bx(d+.06,.012,-124,.12,.006,288,'paint',[.70,.47,.08]);for(const e of[-1,1]){Bx(e*6.1,.012,-124,.1,.006,288,'paint',[.74,.73,.68]);for(let z=16;z>-266;z-=9)Bx(e*3.1,.012,z,.1,.006,3.8,'paint',[.74,.73,.68]);for(let z=0,i=0;z>-262;z-=32,i++){w.cyl(e*8.9,0,z-(e>0?16:0),.09,8.4,'tank',{c:[.6,.62,.62]});w.bar([e*8.9,8.3,z-(e>0?16:0)],[e*7.0,8.7,z-(e>0?16:0)],.05,'tank',{c:[.6,.62,.62]});Bx(e*6.8,8.6,z-(e>0?16:0),.7,.12,.28,'tank',[.5,.52,.52])}}
   for(let z=-8;z>-262;z-=36){Bx(0,.008,z,18.4,.012,.22,'metal',[.24,.24,.24]);for(const e of[-1,1])w.cyl(e*5,-9,z,1.1,7.4,'concrete',{solid:false,c:[.44,.44,.42]});Bx(0,-3,z,15,1.3,2.4,'concrete',[.46,.46,.44])}
   for(const[z,I]of[[-38,15],[-74,11]])w.lamp(7,8.4,z,0xffc890,30*I/12,20,{f:1,br:0});
-  water(w,-420,-262,420,60,-7.4,0x0b1418);for(const[x,z,W,D]of[[-60,-70,46,60],[52,-150,60,40],[-46,-196,34,50],[90,-40,50,70]])Bx(x,-7.6,z,W,.45,D,'sand',[.42,.42,.40]);
-  Bx(0,-7.6,-300,300,7.5,64,'dirt',[.42,.44,.36]);
+  river(w,{z0:-264,z1:62,y:-7.4,sd:1.7,piers:{x:[5,-5],z0:-8,dz:36,n:8,r:1.1}});Bx(0,-7.6,-296,300,7.45,60,'dirt',[.42,.44,.36]);
   w.text(-9.0,1.7,14,.9,2.6,PI/2,'雙園大橋',{bg:'#cfcabb',fg:'#2a2a26'});
   // 橋頭的雜物牆（從另一側看）
   heap(w,P,15.5,1);

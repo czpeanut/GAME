@@ -43,6 +43,7 @@
 | `js/ride.js` | 機車操控（壓車、甩尾、追車／第一人稱鏡頭、上下車、揮擊、撞擊）與速可達模型。`player.ride` 有值時 `Player.update` 交給它 | `Bike`, `scooterMesh` | `models.js`, `player.js` | 中 |
 | `js/rides.js` | 全章節通用的可騎機車：`pickRides(w)` 在街車合批前挑出有鑰匙的車（`EXTRA` 可指定位置），`setupRides(G)` 建模型與互動點，`clearRides(G)` 換關時清理；致晴在 `follow` 時靠近會上後座（`mode='ride'`） | `pickRides`, `setupRides`, `clearRides` | `ride.js`, `fleet.js` | 中 |
 | `js/bridge.js` | 第二章「雙園大橋」（`LEVELS[8]`，`side:1, at:0, next:1`，由省道 `next:8` 接過來）：林警員父子、檢查哨放火、投降、炸藥與 III 級背心；`heap`（雜物路障）、`policeCar`、`team`（四人隊形） | `makeBridge`, `heap`, `policeCar`, `team`, `meet` | `sr.js`, `ch1.js` | 中 |
+| `js/river.js` | 高屏溪河面：濁水順流繞過沙洲、橋墩尾流、芒草、漂流木、流水聲 | `river(w,{z0,z1,y,piers,sd})` | `three`, `textures.js` | 水往 -x 流；低畫質自動減面 |
 | `js/harbor.js` | 第二章後段「旗津港區」（仍是 `LEVELS[1]`）：沉船、港務辦公室、暴民營地、失控段的關卡腳本 | `harborBuild`, `harborStages` | `fury.js`, `bridge.js` | 中 |
 | `js/fury.js` | 失去理智狀態 `G.fury`：眩光雜音 `shock`、近戰加倍與減傷（在 `player.js`）、追擊屍體 `body`、肢體變形 `breakLimb`（`e.brk`，由 `ragdoll.js` 套用）、血汙 `e.bl`（經臉部骨頭矩陣第二欄送進 `real.js` 著色器）、畫面 `fury`／`spl`（`fx.js`） | `startFury`, `shock`, `breakLimb`, `bloody` | `three` | 中–高 |
 | `js/road.js` | 騎車關卡「第一章後段　台17線」。放在 `LEVELS[7]`，`side:1, at:0, next:1`；第一章用 `next:7` 接過來，章節選單依 `at` 排序 | `makeRide` | `ride.js`, `sr.js`, `ch1.js` | 中 |
@@ -153,6 +154,7 @@
 | 超商騷動、機車鑰匙、台17線騎車段 | Claude | `DONE` | `js/ride.js`、`js/road.js`（新增）、`js/levels.js`（`mobCh1`、第一章結尾改為 `next:7`）、`js/main.js` 過關流程讀 `L.next`；騎車續打點用 `G.save.pw`（0–3）；該關沒有烘焙檔，載入時的 404 屬正常 |  |  |
 | 各章路邊機車可騎、極速 105、撞人分級 | Claude | `DONE` | `js/rides.js`（新增）、`js/ride.js`、`js/fleet.js`、`js/main.js`、`js/actors.js`（`h.fly`＝撞飛）；劇情用 `p.pos.set` 移動玩家時會自動下車；`G.ride`＝目前騎的車、`G.rode`＝本關騎過車 |  |  |
 | 第二章改寫：雙園大橋、旗津沉船、林警員父子、失控段 | Claude | `DONE` | `js/bridge.js`、`js/harbor.js`、`js/fury.js`（新增）、`js/levels.js`（`LEVELS[1]` 整章換掉，黑龍幫與鐵橋收費站已移除）、`js/road.js` 結尾、`data/h/fk.json`（小宇）與 `fq.json`（林警員）、第二章已重烘；新物品 `armor3`、`tnt`；NPC 新欄位 `noFight`、`fo`（隊形）、`sit` |  |  |
+| 高屏溪河面重作、招牌字超出板面自動縮小 | Claude | `DONE` | `js/river.js`（新增）、`js/bridge.js`、`js/world.js`（`fitText`）、`js/levels.js` 兩塊牆面字位置 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。
