@@ -1,11 +1,12 @@
 // 實錄取樣為主、WebAudio 合成為底層與後備
 import {clamp,rand,lerp,pick,getBin} from './util.js';
 import {CrysisScore} from './music.js';
+import {Bgm} from './bgm.js';
 export class Sound{
  constructor(){this.on=false;this.loops={};this.vol=.8;this.mvol=.75;this.combat=0;this._mood='menu';this._moodOpt={}}
  start(){if(this.ctx){this.ctx.resume?.();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.ctx=new A()}catch(e){return}const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.vol;const cp=c.createDynamicsCompressor();cp.threshold.value=-11;cp.ratio.value=7;cp.attack.value=.004;cp.release.value=.16;this.duck=c.createBiquadFilter();this.duck.type='lowpass';this.duck.frequency.value=20000;this.bus=c.createGain();this.bus.connect(this.duck);this.duck.connect(cp);cp.connect(this.master);this.master.connect(c.destination);
   const n=c.sampleRate*2;this.nb=c.createBuffer(1,n,c.sampleRate);const d=this.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.bb=c.createBuffer(1,n,c.sampleRate);const e=this.bb.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*d[i])/1.02;e[i]=l*3.5}
-  this.rev=c.createConvolver();this.rg=c.createGain();this.rg.gain.value=.5;this.rev.connect(this.rg);this.rg.connect(this.bus);this.space(1.6);this.on=true;this.score=new CrysisScore(this);if(this.pend){this.ambience(this.pend)}this.load()}
+  this.rev=c.createConvolver();this.rg=c.createGain();this.rg.gain.value=.5;this.rev.connect(this.rg);this.rg.connect(this.bus);this.space(1.6);this.on=true;this.score=new CrysisScore(this);this.bgm=new Bgm(this);if(this.pend){this.ambience(this.pend)}this.load()}
  // 錄音：一次抓整包，需要時才解碼
  async load(){if(this.S)return;try{const B=await getBin('sound.json'),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n)));const S={};let q=Object.keys(H).sort((a,b)=>(b[0]=='a')-(a[0]=='a'));const one=async k=>{const[o,l]=H[k];try{S[k]=await this.ctx.decodeAudioData(B.slice(4+n+o,4+n+o+l))}catch(e){}};this.S=S;const ps=[];for(let i=0;i<4;i++)ps.push((async()=>{while(q.length)await one(q.pop())})());await Promise.all(ps);if(this.pend)this.ambience(this.pend)}catch(e){console.warn('音效',e.message)}}
  // 放一段錄音；n 為名稱或名稱陣列（隨機挑、不連續重複）
@@ -22,6 +23,7 @@ export class Sound{
   case'gun':{const n=o.g=='mg'||!o.g?'qbz':o.g;if(o.g=='cannon')return false;const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0,dl=Math.min(.22,L/340),V={t65:1.5,qbz:1.35,mp5:1.05,pistol:1.2,shotgun:1.6}[n]||1.3;
    if(!p){if(!m(['g_'+n,'g_'+n+1,'g_'+n+2],{v:V,wet:.3,jit:.03}))return false;const g=this.out({v:1}),t=this.ctx.currentTime;this.tone(g,t,.3*V,1.15*V,'sine',78,25,.002);this.noise(g,t,.018,1.1,'highpass',2600,1200,.7,0,.0004);return true}
    const ok=L<16?m(['g_'+n,'g_'+n+1],{v:V*1.2,wet:.5,r:26,d:dl,jit:.04}):m('f_'+n,{v:V*1.5,wet:.6,r:34,d:dl,jit:.05});if(ok&&L<30){const g=this.out({v:.8,p,r:20});this.tone(g,this.ctx.currentTime+dl,.24,1,'sine',84,30,.002)}return ok}
+  case'sup':{const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0;m(['g_mp5','g_mp51'],{v:.42*(L>18?.6:1),wet:.35,r:14,lp:1500,rate:1.12,jit:.05});m('cock0',{v:.20,rate:1.9,wet:.1,r:8});const g=this.out({v:.7,p,r:12});this.noise(g,this.ctx.currentTime,.05,.7,'bandpass',900,300,.8,0,.0006);return true}
   case'boom':{const ok=m('boom0',{v:2.6,wet:.6,r:40,rate:.85});if(ok)m('boomfar0',{v:1.2,r:60,rate:.9,d:d+.05});return false}
   case'magout':return m('magout0',{v:.9});
   case'magin':return m('magin0',{v:1});
@@ -118,10 +120,10 @@ export class Sound{
  stopLoops(){for(const k in this.loops){const L=this.loops[k];try{L.s.stop();L.q?.stop()}catch(e){}delete this.loops[k]}}
  ambience(a){this.pend=a;if(!this.on)return;this.stopLoops();this.space(a.space||1.6);this.wetK=a.rain?Math.min(1,a.rain):0;if(a.rain&&!this.rloop('rain','a_rain',a.rain*.5*(a.in?.45:1),{lp:a.in?1400:16000})){this.loop('rain',a.rain*.16,{f:5200,t:'lowpass'});this.loop('rain2',a.rain*.1,{f:500,b:1})}if(a.wind&&!this.rloop('wind','a_wind',a.wind*.55,{rate:.9}))this.loop('wind',a.wind*.35,{f:420,t:'bandpass',q:1.5,lfo:.13});if(a.sea&&!this.rloop('sea','a_sea',a.sea*.7))this.loop('sea',a.sea*.4,{f:380,b:1,lfo:.11});if(a.night)this.rloop('night','a_night',a.night*.16);if(a.fire)this.rloop('fire','a_fire',a.fire*.3);if(a.drip)this.rloop('drip','a_drip',a.drip*.45);if(a.dark)this.rloop('dark','a_dark',a.dark*.3,{lp:2400});if(a.crowd)this.rloop('crowd','a_crowd',a.crowd*.2,{lp:1500,rate:.85});if(a.hum)this.loop('hum',a.hum*.07,{f:60,osc:'sawtooth'});this.loop('room',.05,{f:140,b:1})}
  // 動態配樂控制介面（Crysis 3 風格混合管弦＋電子引擎）
- setMusicVol(v){this.mvol=v;this.score?.setVol(v)}
+ setMusicVol(v){this.mvol=v;this.score?.setVol(v);this.bgm?.vol(v)}
  setMood(mood,opt={}){this._mood=mood;this._moodOpt=opt;this.score?.setMood(mood,opt)}
  setIntensity(combat,tension=0,boss=false){this.combat=combat;this.score?.setIntensity(combat,tension,boss)}
  cue(name){this.score?.cue(name)}
- duckMusic(k){this._dlgDuck=k;this.score?.duckMusic(k)}
- update(){if(!this.on)return;this.score?.update(this.G?.paused)}
+ duckMusic(k){this._dlgDuck=k;this.score?.duckMusic(k);this.bgm?.duck(k)}
+ update(){if(!this.on)return;this.score?.update(this.G?.paused);this.bgm?.update()}
 }

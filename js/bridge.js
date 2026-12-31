@@ -78,7 +78,7 @@ export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
   G.ev(()=>p.pos.z<-58).then(()=>G.say([[YU,'姊姊，妳是啦啦隊嗎？'],[Q,'……以前是。跳得還不錯喔。'],[YU,'我爸爸以前也會去看棒球。'],[LIN,'小宇，小聲一點。']]));
   G.ev(()=>p.pos.z<-80).then(()=>G.say([[Y,'你的子彈還有多少？'],[LIN,'十一發。你呢？'],[Y,'不夠。'],[LIN,'那就跟我一樣。']]));
   G.item('heal',4.6,-33.4);await G.reach(-1.5,-98,4.6)},
- async(G,S)=>{const p=G.player,w=G.world;if(!S.cop)meet(G,S,-2.4,-101,1);const c=S.cop,k=S.kid,z=G.ally;
+ async(G,S)=>{const p=G.player,w=G.world;G.music('iron');if(!S.cop)meet(G,S,-2.4,-101,1);const c=S.cop,k=S.kid,z=G.ally;
   for(const n of[c,k,z])n.mode='idle';c.goto(1.2,-104.4,2.4);k.goto(4.4,-96.4,2.2);z.goto(3.2,-97.4,2.4);
   const D=[G.spawn('deserter',-2.4,-163.4,{w:'t65',g:'cp',yaw:0,r:14}),G.spawn('deserter',5.2,-166,{w:'t65',g:'cp',route:[[5.2,-166],[-6,-165],[0,-172]],r:14}),G.spawn('deserter',-3.4,-179.6,{w:'t65',g:'cp',yaw:1.2,r:14})];D[0].o.act=null;D[2].o.act='smoke';
   const M=[[-6.4,-169.4,'bat','talk'],[-4.6,-172.8,'machete','talk'],[-1.8,-170.4,'pipe',null],[4.0,-177.6,'bat','loot'],[5.6,-174.4,'machete','talk'],[.6,-183.4,'pipe','talk'],[2.8,-182.6,'bat','smoke'],[-5.2,-185.4,'machete','loot']].map(([x,q,k2,a])=>{const e=G.spawn('thug',x,q,{w:k2,g:'cp',yaw:rand(6)});e.o.act=a;e.o.brave=1;return e});

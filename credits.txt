@@ -13,3 +13,5 @@ Changes: simplified, re-unwrapped, converted, recoloured and rescaled.
 寫實人物基底（人體、皮膚、衣物裁片）：MakeHuman 專案素材，CC0 1.0
 http://www.makehumancommunity.org
 造型、刺青、印花、髮型、配件與骨架轉換：本作自製
+
+配樂：序幕熱戰、失去理智、平常、Beneath The Iron Door（潛行）四首由作者提供

@@ -2,11 +2,11 @@
 import * as T from 'three';
 import {clamp,damp,rand,pick,angDiff} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-const ROAR=['你們沒有上戰場！！','你們竟然連小孩都打！！','你們這群底層！！','你們這群垃圾！！','他才幾歲！！他才幾歲！！','站起來！！給我站起來！！','為什麼死的不是你們！！','他只是想過去！！','啊啊啊啊——！！','看我！！看著我！！','誰開的槍！！說！！','躲啊！！你再躲啊！！','阿凱死了！！你們憑什麼活著！！'];
+const ROAR=['你們沒有上戰場！！','你們竟然連小孩都打！！','你們這群底層！！','你們這群垃圾！！','他才幾歲！！他才幾歲！！','站起來！！給我站起來！！','他們做錯了什麼！！','他只是想過去！！','啊啊啊啊——！！','看我！！看著我！！','誰開的槍！！說！！','躲啊！！你再躲啊！！','敲門啊！！你們怎麼不敲門！！'];
 const LIMB=['elL','elR','knL','knR'],BN={elL:['faL',0,-1],elR:['faR',0,1],knL:['shL',1,1],knR:['shR',1,-1]};
 // 斷掉的手腳：之後的姿勢都帶著不自然的角度
 export function breakLimb(e,n){n=n||pick(LIMB);const K=e.brk=e.brk||{};if(K[BN[n][0]]&&Object.keys(K).length>2)return;const s=BN[n][2]*(Math.random()<.3?-1:1);K[BN[n][0]]=new T.Quaternion().setFromEuler(new T.Euler(rand(-.35,.35)+(BN[n][1]?-.35:.35),rand(-.5,.5),s*rand(.7,1.25)));if(!K.chest&&Math.random()<.5)K.chest=new T.Quaternion().setFromEuler(new T.Euler(rand(-.12,.2),rand(-.3,.3),rand(-.22,.22)))}
-export function bloody(e,k){e.bl=Math.min(1,(e.bl||0)+k)}
+export function bloody(e,k){e.bl=Math.max(e.bl||0,Math.min(.66,(e.bl||0)+k*.38))}
 // 雜音與眩光；k 0～1
 function noise(G,k){const a=G.audio;a.loop('fr1',k*.055,{f:3350,osc:'sine'});a.loop('fr2',k*k*.035,{f:5230,osc:'sine'});a.loop('fr3',k*k*.55,{f:1500,t:'bandpass',q:.6});a.loop('fr4',k*.4,{f:90,b:1})}
 export async function shock(G,look,onPeak){const p=G.player;G.cine={look,fov:34};G.obj('');G.audio.play('heart',{});let t=0;
