@@ -36,5 +36,5 @@ export class Ragdoll{
    const px=V(1,0,0).applyQuaternion(Q[par]);px.addScaledVector(u1,-px.dot(u1));if(px.lengthSq()<1e-6){px.set(0,0,1).applyQuaternion(Q[par]);px.addScaledVector(u1,-px.dot(u1));if(px.lengthSq()<1e-6)px.set(1,0,0)}px.normalize();
    const bn=V().crossVectors(u2,u1).multiplyScalar(sg),sinB=bn.length();let ax=px;if(sinB>.02){bn.divideScalar(sinB);if(bn.dot(px)<0)bn.negate();ax=px.clone().lerp(bn,smooth(.03,.16,sinB)).normalize()}
    set(n1,par,this.basis(ax,v1,new T.Quaternion()));set(n2,n1,this.basis(ax,v2,new T.Quaternion()))};
-  for(const S of['L','R']){limbPair('ua'+S,'fa'+S,'chest','sh'+S,'el'+S,'ha'+S,-1);set('ha'+S,'fa'+S,Q['fa'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),-.22)));limbPair('th'+S,'sh'+S,'hips','hi'+S,'kn'+S,'ft'+S,1);set('ft'+S,'sh'+S,Q['sh'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),.62)))}}
+  const K=this.a.brk;for(const S of['L','R']){limbPair('ua'+S,'fa'+S,'chest','sh'+S,'el'+S,'ha'+S,-1);set('ha'+S,'fa'+S,Q['fa'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),-.22)));limbPair('th'+S,'sh'+S,'hips','hi'+S,'kn'+S,'ft'+S,1);set('ft'+S,'sh'+S,Q['sh'+S].clone().multiply(q1.setFromAxisAngle(V(1,0,0),.62)))}if(K)for(const n in K)b[n].quaternion.multiply(K[n])}
 }

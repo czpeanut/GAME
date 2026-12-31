@@ -4,6 +4,7 @@ import {Bike,scooterMesh} from './ride.js';
 import {own} from './sr.js';
 import {gunAim} from './motion.js';
 import {factory,juma} from './ch1.js';
+import {heap} from './bridge.js';
 import {rand,clamp,lerp,damp,angDiff,pick} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,END=1590;
 export const cx=z=>{const s=-z,e=clamp(s/90)*clamp((1640-s)/90);return e*(8.5*Math.sin(s*.0052)+3.6*Math.sin(s*.0137+1))};
@@ -20,7 +21,7 @@ function gantry(w,s,rows){const z=-s,x=cx(z);for(const e of[-1,1])w.cyl(x+e*10.2
 function tbar(w,s,off,t1,t2,bg,fg){const z=-s,x=cx(z)+off;w.cyl(x,0,z,.42,9,'tank',{c:[.46,.48,.48]});for(const e of[-1,1])w.bar([x,8.2,z],[x+e*4.2,9.6,z],.12,'tank',{c:[.44,.46,.46]});w.box(x,9.2,z,11,5,.4,'metal',{c:[.42,.44,.44],solid:false});for(const f of[1])w.sign(x,11.7,z+f*.23,10.7,4.8,0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);for(let i=0;i<90;i++){g.fillStyle=`rgba(40,28,18,${Math.random()*.22})`;g.fillRect(Math.random()*W,Math.random()*H,Math.random()*W*.09,Math.random()*H*.25)}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`900 ${H*.34}px "ST Serif","Noto Serif TC",serif`;g.fillText(t1,W/2,H*.38);g.font=`700 ${H*.15}px "ST Sans","Noto Sans TC",sans-serif`;g.fillText(t2,W/2,H*.75)},{px:64})}
 export function makeRide({water,NIGHT,kit,gun,props,Y,Q,corpse}){
  const RD=z=>head(z);
- return{name:'第一章後段　台17線',side:1,at:0,next:1,bounds:[-31,-1650,31,18],
+ return{name:'第一章後段　台17線',side:1,at:0,next:8,bounds:[-31,-1650,31,18],
  env:{...NIGHT,sk:'over',lit:.35,wet:.22,fog:['#12171b',.0105],moon:['#b4c8de',1.9,[.45,.8,.35]],weather:{k:'ash',o:.35,c:0x8d857a},snd:{wind:.6,night:.6,space:1.7},
   far:{seed:19,vis:360,lit:.03,ruin:.12,sea:(dx,dz,X,Z)=>X<-150,town:{R:900,R2:240,step:21,den:.34,apt:.02,shed:.14,tree:.40,palm:.5,ad:50,fl:r=>2+(r()*3|0)},make(o){const{B}=o;for(let i=0;i<5;i++)B.line([o.cx+70+i*8,o.cz+760-i*330],[o.cx+120,o.cz+470-i*330],4,42);for(let i=0;i<4;i++)B.stack(o.cx+170+i*26,-1650-i*30,96,{smoke:.4});for(const[x,z]of[[120,-420],[-90,-760],[140,-1080],[90,-1500]])o.smoke(x,z,34,120,.7);B.hill(.15,1.7,900,120,[.10,.13,.14],3);B.flare(150,-1700,70)}}},
  kit:kit(['bat'],[gun('t65',{cur:12},3)],{ammo:{'556':30},heal:2,lamp:true,cur:'t65'}),cp:[[1.8,2,0,0]],restore:[],
@@ -80,8 +81,9 @@ export function makeRide({water,NIGHT,kit,gun,props,Y,Q,corpse}){
   br(1112,[['juma',-6.2,4.6],['drum',-3.2,0],['crates',-2,0],['tire',-.8,1],['fridge',.6,.2],['boxes',1.9,.3],['tire',3.1,2],['cart',-4.6,.4,1.6],['drum',2.4,0,1.5]]);for(const o of[-1.6,2.4]){const[x,z]=at(1114,o);w.fire(x,.35,z,.9)}
   // 共軍臨檢哨
   br(1398,[['juma',5.2,7],['jersey',.6,0],['juma',-7.4,3.4],['jersey',-4.9,0,3]]);{const[x,z]=at(1404,-12);P.car(x,z,1.2,'#4d5640',{type:'pickup'});w.lamp(x+2,2.6,z+2,0xe8f1ff,40,20,{br:0})}P.sandbags(at(1401,2.0)[0],-1401,at(1401,5.8)[0],-1401);
-  // 終點：雙園大橋前回堵的車陣
-  own(w,8301,r=>{const cs=['#7d8287','#d8d8d4','#2b333d','#7a3a2e','#3c4a58','#b9b6a8','#23272c'];for(let k=0;k<7;k++)for(const[j,o]of[-6.7,-3.7,-.9,2.0,4.9,7.6].entries())car(1598+k*5.6+r()*.8,o+(r()-.5)*.3,(r()-.5)*.14,cs[(k*3+j)%7],{type:['sedan','van','pickup','sedan'][(k+j*3)%4],burn:r()<.12})});
+  // 終點：雙園大橋橋頭被雜物堆死，只剩右側一個人能過的縫
+  {const s0=1598,X=cx(-s0),rx=[.70,.69,.65];heap(w,P,-s0,1,-9,7.2,X);for(const e of[-1,1]){w.box(X+e*9.2,0,-1624,.34,1.12,50,'concrete',{c:rx});for(const y of[1.24,1.40])w.box(X+e*9.2,y,-1624,.07,.07,50,'metal',{solid:false,c:[.62,.66,.66]});w.box(X+e*9.6,0,-1598.4,1.1,3.0,1.1,'concrete',{c:[.74,.72,.66]});w.text(X+e*9.6,1.6,-1597.8,.8,2.3,0,'雙園大橋',{bg:'#cfcabb',fg:'#2a2a26'})}w.lamp(X+6.4,6.6,-1594,0xffc890,30,18,{br:0,f:1});
+   own(w,8301,r=>{const cs=['#7d8287','#d8d8d4','#2b333d','#7a3a2e','#3c4a58','#b9b6a8','#23272c'];for(const[s1,o]of[[1586,-6.6],[1580,-2.6],[1587.5,-1.2],[1574,-6.4],[1606,-6.4],[1610,-1.8],[1613,3.4],[1620,-5.8],[1624,1.2]])car(s1,o,(r()-.5)*.5,cs[r()*7|0],{type:['sedan','van','pickup','sedan'][r()*4|0],burn:r()<.15})})}
   for(const e of[-1,1])w.col(cx(0)+e*24,0,12,14,3,1,{see:true});w.col(0,0,13,62,3,.6,{see:true});juma(w,0,11,17,0);
   // 隱形邊界：兩側退縮線後不能騎進去
   for(let s=-10;s<1640;s+=20)for(const e of[-1,1]){const m=-(s+10);w.col(cx(m)+e*30.6,0,m,1,3,20.5,{see:true})}
@@ -125,8 +127,8 @@ export function makeRide({water,NIGHT,kit,gun,props,Y,Q,corpse}){
   on(1285,()=>{if(pw<3){G.save.pw=pw=3;G.keep();G.ui.toast('進度已儲存')}});
   on(1322,()=>{for(const[s,o]of[[1396,-2.2],[1402,3.6],[1407,-10.4]])G.spawn('pla',...pt(s,o),{g:'k1',yaw:0,aware:s>1400});block('pla',1392,-1.2,{g:'k1',r:26});G.wait(.8).then(()=>G.ui.bark(SF,'車輛靠近！鳴槍警告！'));say([[Q,'是檢查哨！這次人很多！'],[Y,'中間偏左有缺口。抓緊，不要放手！']],.9)});
   on(1428,()=>say([[Q,'……過了嗎？我們過了嗎？'],[Y,'過了。'],[Q,'你手在抖。'],[Y,'……油門震的。']],1.4));
-  on(1500,()=>say([[Q,'欸，油表……'],[Y,'看到了。前面就是雙園大橋，過去就是林園。'],[Y,'能騎多遠算多遠。']],.5));
-  await G.ev(()=>sAt()>END-26||!bk.on&&-p.pos.z>END-26);bk.lock=true;G.mark=null;G.obj('');G.save.pw=0;G.audio.play('clank',{v:.5});bk.out=true;await G.ev(()=>bk.v<1.2||!bk.on);
-  if(bk.on){bk.v=0;await G.say([[Y,'……沒油了。'],[Q,'車也過不去。整座橋都塞滿了。']],{cine:{look:V(cx(-END-20),1.4,-END-24),fov:56}});bk.lock=false;bk.off=()=>hideQ(false);bk.dismount()}
-  await G.wait(.5);await G.say([[Y,'剩下的用走的。天亮前要過高屏溪。'],[Q,'這台車……謝謝它的主人。']]);bk.off=null;await G.fade(1,1.4);bk.dispose();G.bike=null}]}}
+  on(1490,()=>say([[Q,'雙園大橋！過去就是高雄了！'],[Y,'……前面是什麼。'],[Q,'橋上……橋頭有東西擋著！']],.4));
+  await G.ev(()=>sAt()>END-14||!bk.on&&-p.pos.z>END-14);bk.lock=true;G.mark=null;G.obj('');G.save.pw=0;G.audio.play('clank',{v:.5});bk.out=true;await G.ev(()=>bk.v<1.2||!bk.on);
+  if(bk.on){bk.v=0;await G.say([[Q,'……整個堵死了。沙發、冰箱、鐵門，什麼都有。'],[Y,'不是要擋共軍。是要擋人。'],[Y,'車過不去。下來用走的。']],{cine:{look:V(cx(-1598),1.5,-1598),fov:54}});bk.lock=false;bk.off=()=>hideQ(false);bk.dismount()}
+  await G.wait(.4);G.say([[Q,'這台車……謝謝它的主人。'],[Y,'右邊有縫。側著身體過。']]);const X1=cx(-1598);G.obj('從右側的縫隙穿過路障',[X1+8.1,-1599]);await G.ev(()=>p.pos.z<-1600.6);await G.wait(.2);bk.off=null;await G.fade(1,1.4);bk.dispose();G.bike=null}]}}
 const LEVELQ=(G,p)=>{const q=G.ally=G.npc('zhi',p.pos.x,p.pos.z,0,'mp5');q.b.haR.remove(q.wm);q.wm=null;q.isGun=false;q.wk='x';return q};

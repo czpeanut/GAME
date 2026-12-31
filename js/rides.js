@@ -4,12 +4,12 @@ import {Bike,scooterMesh} from './ride.js';
 import {clamp,angDiff,rand} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,fr=v=>v-Math.floor(v),hash=(x,z)=>fr(Math.sin(x*91.7+z*213.3)*9631.77);
 // 沒有整排機車的章節，另外指定幾台：[x, z, 車頭方向]
-const EXTRA={1:[[3.2,1.5,.2],[8,-31,.6],[4.6,-84,.1]],3:[[3,1.5,.3]],5:[[2.6,1.5,.15],[4,-36,.2]],6:[[3,1.5,.2],[4,-55,.3],[3,-88,.2]]};
+const EXTRA={3:[[3,1.5,.3]],5:[[2.6,1.5,.15],[4,-36,.2]],6:[[3,1.5,.2],[4,-55,.3],[3,-88,.2]]};
 const COL=['#c9ccd0','#b9382c','#2f5d8a','#22262a','#d8d3c6','#3d6b57','#8a8f94','#c98a2e'];
 let KEY,GLOW,seen=false;
 const clear=(w,x,z,r=.85)=>{for(let a=-r;a<=r+.01;a+=r/2)for(let b=-r;b<=r+.01;b+=r/2){const k=w.idx(x+a,z+b);if(k<0||w.blk[k]||w.H[k]<-50)return false}return Math.abs(w.H[w.idx(x,z)])<.45};
 // 在街車合批之前呼叫：選中的車改成獨立模型
-export function pickRides(w){const G=w.G,n=G.level,LO=!!G.q.low;w.rides=[];if(n===7||n==null||!w.blk||!w.cp0)return;
+export function pickRides(w){const G=w.G,n=G.level,LO=!!G.q.low;w.rides=[];if(n===7||n===1||n===8||n==null||!w.blk||!w.cp0)return;
  const out=(x,z,ry)=>{if(clear(w,x,z,.7))return[x,z];for(let d=1;d<3.9;d+=.4)for(const e of[-1,1]){const X=x-Math.sin(ry)*d*e,Z=z-Math.cos(ry)*d*e;if(clear(w,X,Z))return[X,Z]}return null};
  const max=LO?3:n===4?8:6,gap=LO?34:19,ok=(x,z)=>w.rides.every(r=>Math.hypot(r.x-x,r.z-z)>gap),add=(x,z,ry,c,v,f)=>{const o=out(x,z,ry);if(!o||!w.path({x:w.cp0[0],z:w.cp0[1]},{x:o[0],z:o[1]}))return false;w.rides.push({x,z,ry,c,v,out:o,own:!f});return true};
  for(const[x,z,ry]of EXTRA[n]||[]){const k=w.free(x,z,14);if(k<0)continue;const q=w.pos(k);for(const[a,b]of[[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2.4,0],[-2.4,0]])if(clear(w,q.x+a,q.z+b,.7)&&add(q.x+a,q.z+b,ry,COL[hash(x,z)*8|0],0))break}

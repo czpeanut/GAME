@@ -103,7 +103,7 @@ export function makeChar(o){if(o.real&&real(o.real)){const bones=BONES.map(n=>{c
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
 let rk=0;
-const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c2'],suit:['fs'],cop:['fp']},ak={};
+const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c2'],suit:['fs'],cop:['fp'],police:['fq'],kid:['fk']},ak={};
 export function look(kind){if(ARMY[kind]){const R=ARMY[kind].filter(k=>real(k));if(R.length){const i=ak[kind]=(ak[kind]||0)+1;return{real:R[i%R.length],scale:real(R[i%R.length]).sc||(kind=='plaH'?1.07:.99+Math.random()*.04)}}}if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
  thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
   const A=[
@@ -134,6 +134,8 @@ export function look(kind){if(ARMY[kind]){const R=ARMY[kind].filter(k=>real(k));
  civ:()=>{const f=Math.random()<.5;return{body:f?pick(['fem','femtee']):pick(['tee_jeans','jacket']),head:f?pick(['f_long','f_bob']):pick(['m_short','m_fringe']),face:f?5:pick([0,6]),fem:f,skin:pick(SK),shirt:pick(['#7a94a4','#c2a47a','#a0655c']),acc:'#e6dfd0',hair:pick(['#26191c','#4a3022']),pants:'#454f62'}},
  oldman:()=>({body:'tee_jeans',head:'m_old',face:3,skin:'#d0a68a',shirt:'#a8a48e',acc:'#8d8a76',pants:'#55544e',hair:'#d8d4cc'}),
  suit:()=>({body:'jacket',head:'m_old',face:3,skin:'#cfa88e',shirt:'#28334a',acc:'#34425e',pants:'#242e42',hair:'#4a4644',shoes:'#141210'}),
+ police:()=>({body:'jacket',head:'m_short',face:0,skin:'#c08d6b',shirt:'#22365a',acc:'#c9d0d4',pants:'#1c2438',hair:'#1a1416',shoes:'#141210'}),
+ kid:()=>({body:'child',head:'m_short',face:0,skin:'#f0c8a8',shirt:'#3a78a8',pants:'#4c5460',hair:'#1a1416',shoes:'#e4e0d6',scale:.62,child:true}),
  cop:()=>({body:'soldier',head:'m_short',face:0,gear:['helmet'],skin:'#c08d6b',shirt:'#2c4266',pants:'#263550',vest:'#1c2536',pouch:'#182030',glove:'#1a1d22',hat:'#23324c',shoes:'#17171a'}),
  }[kind];const pool=cacheL[kind]||(cacheL[kind]=[]);const max={thug:LOWQ?7:11,deserter:4,pla:3,gunner:1,civ:4}[kind]||1;if(pool.length<max){const o=L();if(o.gear?.some(g=>g=='cap'||g=='helmet'||g=='half')&&/^m_(short|old|fringe|slick)/.test(o.head))o.head='m_buzz';o._geo=compose(o);pool.push(o);return o}return pick(pool)}
 // ---------- 大型道具（加到關卡靜態網格） ----------
