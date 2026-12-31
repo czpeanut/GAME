@@ -202,4 +202,4 @@ const rmN=(G,n)=>{n.gone=true;n.dispose?.();const i=G.npcs.indexOf(n);if(i>=0)G.
 // 關卡內的小存檔點只補血，不記位置
 function checkS(G){const p=G.player;p.hp=Math.min(100,Math.max(p.hp,72));for(const e of G.enemies)if(!e.dead&&!e.aware&&e.pos.z>p.pos.z+30){e.gone=true;e.dispose?.()}G.enemies=G.enemies.filter(e=>!e.gone);G.keep?.()}
 export function trio(G,S,P){const mk=(n,k,q,w)=>{if(!S[n]||S[n].gone)S[n]=G.npc(k,...q,0,w);else S[n].pos.set(q[0],0,q[1]);S[n].noFight=true;return S[n]};const c=mk('cop','police',P[1],'pistol'),k=mk('kid','kid',P[2]),z=mk('zhi','zhi',P[0]);G.ally=z;c.gunMode='carry';return{z,c,k}}
-function bodies(G,S,corpse){S.b=1;for(const[x,z,y]of S.dead)corpse&&corpse(G,pick(['mad','mad','thug']),x,z,y)}
+function bodies(G,S,corpse){S.b=1;for(const[x,z,y]of S.dead)corpse&&corpse(G,'mad',x,z,y)}

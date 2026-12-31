@@ -49,7 +49,7 @@
 | `js/airport.js` | 第二章「小港機場」（`LEVELS[10]`，`next:1`）：六處破壞目標、兩棲突擊車、離開結算 | `makeAir` | `tank.js`, `haz.js` | 破壞數寫入 `G.save.air`，最終章 `airWave` 依此增加裝甲車；無此值時最終章維持原樣；沒有烘焙檔 |
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
 | `js/haz.js` | 場景傷害：火焰／蒸氣噴口、火海、漏電、墜落管線、毒煙粒子、防毒面具、同行機車 `Escort` | `Haz`, `flames`, `wearMask`, `Escort` | `ride.js` | `p.inv.suit` 為防火衣，火焰傷害剩 18% |
-| `js/mad.js` | 毒煙致瘋的敵人 `mad`：發呆、尖叫、衝刺、撲擊；不逃、不試探 | `initMad`, `madStep` | `actors.js` | 外觀 `w1 w2 w3` |
+| `js/mad.js` | 毒煙致瘋的敵人 `mad`：發呆、尖叫、衝刺、撲擊；不逃、不試探 | `initMad`, `madStep` | `actors.js` | 外觀 `w1`（戴安全帽）`w2 w3 w4 w5`；安全帽位置與大小在 `HEAD` |
 | `js/kport.js` | 第三章「高雄港」（`LEVELS[2]`）：貨櫃場、哨點外圍、小門遇特戰、跟隊穿過哨點 | `makePort` | `sof.js` | 貨櫃一律用 `stack()` 由地面往上疊，不可懸空 |
 | `js/sof.js` | 陸軍特戰隊員：警戒區、兩發點放、換彈、手勢、整隊推進 | `op`, `bound`, `clean` | `actors.js` | 人物 `f1`、`f2`，武器 `t91` |
 | `js/harbor.js` | 第二章後段「旗津港區」（仍是 `LEVELS[1]`）：沉船、港務辦公室、暴民營地、失控段的關卡腳本 | `harborBuild`, `harborStages` | `fury.js`, `bridge.js` | 中 |
