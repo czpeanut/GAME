@@ -94,6 +94,10 @@ export class Sound{
   case'pick':g=this.out({v:.5});N(g,t,.09,.7,'bandpass',900,2000,1.5,0,.03);N(g,t+.1,.04,.8,'bandpass',2100,0,3);break;
   case'paper':g=this.out({v:.5});for(let i=0;i<5;i++)N(g,t+i*.05,.07,.45,'highpass',rand(2500,5200),0,1);break;
   case'cloth':g=this.out({v:.4});N(g,t,.32,.8,'bandpass',800,1500,1,0,.1);N(g,t+.4,.3,.7,'bandpass',1000,600,1,0,.1);break;
+  case'hiss9':g=this.out({v:o.v||.5,p:o.p,wet:.3,r:9});N(g,t,.75,.7,'highpass',2600,5200,.8,.05,.2);break;
+  case'steam9':g=this.out({v:o.v||.8,p:o.p,wet:.35,r:10});N(g,t,1.2,1.1,'bandpass',3400,2100,.7,.02,.5);break;
+  case'whoosh9':g=this.out({v:o.v||.9,p:o.p,wet:.35,r:12});N(g,t,1.25,1.3,'lowpass',900,420,.7,.03,.5);N(g,t,.35,.6,'bandpass',1700,500,.8,.01,.1);break;
+  case'creak9':g=this.out({v:.8,p:o.p,wet:.5,r:10});T(g,t,.6,.25,'sawtooth',150,95);T(g,t+.25,.45,.2,'sawtooth',210,120);N(g,t,.7,.4,'bandpass',900,500,5);break;
   case'crank':g=this.out({v:.35});T(g,t,.13,.35,'sawtooth',180,300);N(g,t,.12,.4,'bandpass',1500,2400,3);break;
   case'spark':g=this.out({v:.9,p:o.p,wet:.4});for(let i=0;i<12;i++)N(g,t+rand(.5),.03,1.1,'highpass',rand(1800,6000));T(g,t,.5,.5,'sawtooth',100,60);break;
   case'alarm':g=this.out({v:.4,p:o.p,wet:.6,r:30});for(let i=0;i<4;i++){T(g,t+i*.5,.25,.6,'square',740,740,.02);T(g,t+i*.5+.25,.24,.6,'square',560,560,.02)}break;

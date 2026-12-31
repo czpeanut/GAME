@@ -42,9 +42,14 @@
 | `js/blast.js` | 爆炸火球、濃煙、蕈狀煙柱、碎塊拖尾、震波。`fx.boom()` 內部使用；`erase()` 在墨線之後呼叫，擦掉煙霧後方的輪廓線 | `Blast` | `three` | 中 |
 | `js/ride.js` | 機車操控（壓車、甩尾、追車／第一人稱鏡頭、上下車、揮擊、撞擊）與速可達模型。`player.ride` 有值時 `Player.update` 交給它 | `Bike`, `scooterMesh` | `models.js`, `player.js` | 中 |
 | `js/rides.js` | 全章節通用的可騎機車：`pickRides(w)` 在街車合批前挑出有鑰匙的車（`EXTRA` 可指定位置），`setupRides(G)` 建模型與互動點，`clearRides(G)` 換關時清理；致晴在 `follow` 時靠近會上後座（`mode='ride'`） | `pickRides`, `setupRides`, `clearRides` | `ride.js`, `fleet.js` | 中 |
-| `js/bridge.js` | 第二章「雙園大橋」（`LEVELS[8]`，`side:1, at:0, next:1`，由省道 `next:8` 接過來）：林警員父子、檢查哨放火、投降、炸藥與 III 級背心；`heap`（雜物路障）、`policeCar`、`team`（四人隊形） | `makeBridge`, `heap`, `policeCar`, `team`, `meet` | `sr.js`, `ch1.js` | 中 |
+| `js/bridge.js` | 第二章「雙園大橋」（`LEVELS[8]`，`side:1, at:0, next:9`，由省道 `next:8` 接過來）：林警員父子、檢查哨放火、投降、炸藥與 III 級背心；`heap`（雜物路障）、`policeCar`、`team`（四人隊形） | `makeBridge`, `heap`, `policeCar`, `team`, `meet` | `sr.js`, `ch1.js` | 中 |
 | `js/river.js` | 高屏溪河面：濁水順流繞過沙洲、橋墩尾流、芒草、漂流木、流水聲 | `river(w,{z0,z1,y,piers,sd})` | `three`, `textures.js` | 水往 -x 流；低畫質自動減面 |
-| `js/bgm.js` | 四首作者配樂（`data/mu_calm／iron／battle／fury.json`）；`G.music(曲名, 鎖定)` 指定，`null` 回到預設，`none` 靜音；沒指定時平常放 calm、戰鬥交給 `music.js` | `Bgm` | `util.js` | 每個 stage 開始會清掉指定 |
+| `js/bgm.js` | 五首作者配樂（`data/mu_calm／iron／battle／fury／pursuit.json`）；`G.music(曲名, 鎖定)` 指定，`null` 回到預設，`none` 靜音；沒指定時平常放 calm、戰鬥交給 `music.js` | `Bgm` | `util.js` | 每個 stage 開始會清掉指定 |
+| `js/linyuan.js` | 第二章「林園工業區」（`LEVELS[9]`，`next:10`）：消防分隊、石化廠、控制大樓、兩台機車追逐 | `makeLin`, `trio` | `haz.js`, `mad.js`, `ride.js` | 追逐續打點用 `G.save.pw=1`；烘焙只涵蓋步行區（`giBounds`）；改步行區幾何要重烘 9 |
+| `js/airport.js` | 第二章「小港機場」（`LEVELS[10]`，`next:1`）：六處破壞目標、兩棲突擊車、離開結算 | `makeAir` | `tank.js`, `haz.js` | 破壞數寫入 `G.save.air`，最終章 `airWave` 依此增加裝甲車；無此值時最終章維持原樣；沒有烘焙檔 |
+| `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
+| `js/haz.js` | 場景傷害：火焰／蒸氣噴口、火海、漏電、墜落管線、毒煙粒子、防毒面具、同行機車 `Escort` | `Haz`, `flames`, `wearMask`, `Escort` | `ride.js` | `p.inv.suit` 為防火衣，火焰傷害剩 18% |
+| `js/mad.js` | 毒煙致瘋的敵人 `mad`：發呆、尖叫、衝刺、撲擊；不逃、不試探 | `initMad`, `madStep` | `actors.js` | 外觀 `w1 w2 w3` |
 | `js/kport.js` | 第三章「高雄港」（`LEVELS[2]`）：貨櫃場、哨點外圍、小門遇特戰、跟隊穿過哨點 | `makePort` | `sof.js` | 貨櫃一律用 `stack()` 由地面往上疊，不可懸空 |
 | `js/sof.js` | 陸軍特戰隊員：警戒區、兩發點放、換彈、手勢、整隊推進 | `op`, `bound`, `clean` | `actors.js` | 人物 `f1`、`f2`，武器 `t91` |
 | `js/harbor.js` | 第二章後段「旗津港區」（仍是 `LEVELS[1]`）：沉船、港務辦公室、暴民營地、失控段的關卡腳本 | `harborBuild`, `harborStages` | `fury.js`, `bridge.js` | 中 |
@@ -160,6 +165,7 @@
 | 高屏溪河面重作、招牌字超出板面自動縮小 | Claude | `DONE` | `js/river.js`（新增）、`js/bridge.js`、`js/world.js`（`fitText`）、`js/levels.js` 兩塊牆面字位置 |  |  |
 | 四首配樂、第三章重構、父子段改小通道、暴民槍法變差、血汙減量 | Claude | `DONE` | `js/bgm.js`、`js/kport.js`、`js/sof.js`（新增）、`js/harbor.js`、`js/fury.js`、`js/actors.js`、`js/guns.js`；毒氣關與雷射封鎖線已移除，碎片 M-02 刪除、T-01 移到貨櫃場西側；GI 1、2 已重烘 |  |  |
 | 失去理智段改成自動走到營地 | Claude | `DONE` | `js/fury.js`（`autoWalk`，執行中為 `G.auto`）、`js/player.js`、`js/harbor.js`、`js/main.js` |  |  |
+| 插入林園工業區、小港機場兩關，最終章載具連動 | Claude | `DONE` | `js/linyuan.js`、`js/airport.js`、`js/tank.js`、`js/haz.js`、`js/mad.js`（新增）、`js/levels.js`（`airWave`）、`js/bridge.js`、`js/harbor.js`、`js/bgm.js`、`js/rides.js`；順序：雙園大橋 8 → 9 → 10 → 旗津 1 |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。

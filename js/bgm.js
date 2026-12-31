@@ -1,7 +1,7 @@
-// 作者提供的四首配樂：序幕熱戰 battle、失去理智 fury、平常 calm、潛行 iron。
+// 作者提供的四首配樂：序幕熱戰 battle、失去理智 fury、平常 calm、潛行 iron；石化廠 pursuit。
 // 每次只留兩首在記憶體；循環時頭尾交疊；沒有指定曲目的戰鬥仍用 music.js 的動態配樂
 import {getBin,clamp} from './util.js';
-const DEF={calm:{v:.80,len:172},fury:{v:1.05,len:171,at:.9,hit:39.6},battle:{v:1,len:174,at:.6},iron:{v:.92,len:171}};
+const DEF={calm:{v:.80,len:172},fury:{v:1.05,len:171,at:.9,hit:39.6},battle:{v:1,len:174,at:.6},iron:{v:.92,len:171},pursuit:{v:1,len:166.5,hit:64.5}};
 export class Bgm{
  constructor(S){this.S=S;const c=this.c=S.ctx;this.G=S.G;this.buf={};this.out=c.createGain();this.out.gain.value=0;this.dk=c.createGain();this.out.connect(this.dk);this.dk.connect(S.master);this.gate=c.createGain();const o=S.score.out;o.disconnect();o.connect(this.gate);this.gate.connect(S.master);this.cur=null;this.want=undefined;this.hold=0;this.vol(S.mvol)}
  vol(v){this.out.gain.setTargetAtTime(v*.58,this.c.currentTime,.1)}
@@ -14,7 +14,7 @@ export class Bgm{
  // at 可指定從哪一段開始（秒）
  async play(k,o={}){this.want=k;const f=o.fade??2.2;this.gate.gain.setTargetAtTime(k?0:1,this.c.currentTime,k?.7:.5);if(!k||k=='none'){if(k=='none')this.gate.gain.setTargetAtTime(0,this.c.currentTime,.4);this.stop(f);return}if(this.cur?.k==k&&o.at==null)return;const b=await this.get(k).catch(()=>null);if(this.want!=k)return;if(!b){this.gate.gain.setTargetAtTime(1,this.c.currentTime,.5);return}this.stop(o.at!=null?.5:f);this.keep(k,o.next);this.start(k,b,o.at??DEF[k].at??0,f)}
  // 失控段從哀傷的前奏切進主段
- hit(k){if(this.cur?.k==k)this.play(k,{at:DEF[k].hit,fade:.25})}
+ hit(k,o={}){if(this.cur?.k==k||o.force)this.play(k,{at:DEF[k].hit,fade:o.fade??.25})}
  update(paused){const G=this.G=this.S.G;if(!G)return;const now=this.c.currentTime,m=this.S._mood;if(G.combat>.3)this.hold=now+6;
   let k;if(G.menuOn||!G.playing||m=='menu'||m=='intro'||G.slideOn)k=null;else if(G.fury)k='fury';else if(G.bgm?.lock)k=G.bgm.k;else if(now<this.hold)k=null;else k=G.bgm?.k||'calm';
   if(k!==this.want||k&&k!='none'&&!this.cur&&!this.buf[k])this.play(k)}

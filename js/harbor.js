@@ -40,7 +40,7 @@ export function harborStages(LEV,Y,Q){
  // ---- 0：穿過招待所到海邊 ----
  async(G,S)=>{const p=G.player;need(G,S,1.6,6.6);await G.card('第二章後段','旗津港區','一個貨櫃都沒有到');
   G.spawn('thug',1.6,-11.6,{w:'pipe',g:'v',route:[[2,-11],[-6,-12.6],[6,-14]]});G.spawn('thug',-4.4,-19.6,{w:'machete',g:'v',yaw:2}).o.act='loot';G.spawn('thug',4.6,-18,{w:'bat',g:'v',yaw:2.7}).o.act='loot';
-  G.say([[LIN,'港區的外圍。過了這棟招待所就是碼頭。'],[LIN,'裡面有手電筒的光。小宇，走我後面。']]);G.obj('穿過招待所，前往碼頭',[5,-27.4]);
+  G.say([[LIN,'港區的外圍。過了這棟招待所就是碼頭。'],[LIN,'裡面有手電筒的光。小宇，走我後面。'],[YU,'叔叔，那台戰車……下次可以讓我坐嗎？'],[Y,'……等到了安全的地方，我開給你坐。'],[YU,'打勾勾。']]);G.obj('穿過招待所，前往碼頭',[5,-27.4]);
   G.item('axe',8,-9.6,{y:1.12,ry:1});G.frag('K-01',-6.4,.47,-20.8);G.opt(6.4,.95,-20,'拿走威士忌',()=>{p.inv.molo+=2;G.audio.play('pick');G.ui.toast('汽油彈 ×2');G.say([[Y,'酒精濃度 40%，拿來清傷口比他們寫的廢話有用。'],[Q,'塞塊布就能燒人，也有用。']]);G.ui.hint('按 {throw} 投擲汽油彈')});G.item('ammo',9.4,-24,{y:.7,cal:'556',n:5});G.item('heal',-6.5,-10.4,{y:.78});await G.reach(5,-28.8,1.9,null)},
  // ---- 1：沉船 ----
  async(G,S)=>{const p=G.player,w=G.world;need(G,S,6.5,-28.6);const c=S.cop,k=S.kid,z=G.ally;w.tick.push(()=>{const n=S.quiet?0:clamp(1.1-Math.hypot(p.pos.x,p.pos.z+88)/64)*.42;G.audio.rloop?.('crowd','a_crowd',G.fury?0:n,{lp:900+n*3000,rate:.95})});

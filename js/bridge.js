@@ -12,7 +12,7 @@ export function policeCar(w,P,x,z,ry,o={}){P.car(x,z,ry,'#dfe2e0',{type:'sedan'}
  if(o.lamp){const q=at(-.33,.15),l=w.lamp(q[0],1.75,q[1],0xff3020,10,9,{br:0,bulb:0});const r=at(.33,.15),m=w.lamp(r[0],1.75,r[1],0x3060ff,12,9,{br:0,bulb:0});w.tick.push((d,t)=>{const k=(t*1.3)%1;l.on=k<.28;m.on=k>.5&&k<.78});}}
 export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
  const LIN='林警員',YU='小宇';
- return{name:'第二章　雙園大橋',side:1,at:0,next:1,bounds:[-14,-268,14,20],
+ return{name:'第二章　雙園大橋',side:1,at:0,next:9,bounds:[-14,-268,14,20],
  env:{...NIGHT,lit:0,wet:.18,junk:{},fog:['#141a1f',.0085],moon:['#b9cce0',2.1,[.5,.75,.3]],weather:{k:'ash',o:.3,c:0x8d857a},snd:{wind:.9,sea:.0,night:.3,space:2},
   far:{seed:37,vis:420,lit:.02,ruin:.16,sea:(dx,dz,X,Z)=>Z<40&&Z>-262,town:{R:760,R2:330,step:22,den:.42,apt:.06,shed:.22,tree:.32,palm:.35,ad:40,fl:r=>2+(r()*4|0)},make(o){const{B}=o;for(let i=0;i<7;i++)B.stack(-60+i*34,-560-i%3*40,92+i%2*16,{smoke:.5});for(let i=0;i<4;i++)B.line([o.cx+150,o.cz+300-i*220],[o.cx+190,o.cz+90-i*220],4,46);o.smoke(-90,-520,40,150,.8);o.smoke(70,-640,46,170,.8);B.hill(.1,1.6,1000,110,[.10,.13,.14],3);B.flare(110,-600,80)}}},
  kit:kit(['bat'],[gun('t65',{cur:14},3)],{ammo:{'556':24},heal:3,lamp:true,cur:'t65'}),
@@ -105,7 +105,7 @@ export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
   await G.ev(()=>a&&b);await G.wait(.6);c.mode=k.mode='idle';c.goto(p.pos.x+1.8,p.pos.z+1.2,2.4);k.goto(p.pos.x+2.6,p.pos.z+1.6,2.4);await G.wait(1.3);c.lookT=k.lookT=p;
   await G.say([[Y,'整箱的炸藥。沒有人來得及用。'],[Y,'防彈背心你穿。你帶著小孩。'],[LIN,'你走前面，你穿。我這件夠了。'],[LIN,'省道不能再走了。共軍的車隊都走那條。']],{cine:{look:H(c),fov:46}});
   await G.say([[Y,'那就沿著市區往上。先到港區，再往北。'],[LIN,'順便看看還有沒有成建制的部隊，或是還守著的分局。'],[LIN,'你這樣一個人亂找，找不到你老婆的。要有名冊，要有收容所，要有人在管。'],[Y,'……小宇也需要一個安全的地方。'],[LIN,'對。'],[Q,'那就一起走。四個人比兩個人好。']],{cine:{look:H(c),fov:46}});
-  team(G,S);G.obj('走下雙園大橋',[0,-256]);G.ev(()=>p.pos.z<-232).then(()=>G.say([[YU,'叔叔，你女兒幾歲？'],[Y,'六歲。'],[YU,'那她比我小。'],[YU,'我可以當她哥哥。'],[Y,'……好。']]));await G.reach(0,-255,4.5,null);await G.ev(()=>!document.getElementById('sub').textContent);await G.wait(.4)}]}}
+  team(G,S);G.obj('走下雙園大橋',[0,-256]);G.ev(()=>p.pos.z<-232).then(()=>G.say([[YU,'叔叔，你女兒幾歲？'],[Y,'六歲。'],[YU,'那她比我小。'],[YU,'我可以當她哥哥。'],[Y,'……好。']]));await G.reach(0,-255,4.5,null);await G.ev(()=>!document.getElementById('sub').textContent);await G.say([[Q,'前面的天空……怎麼是紅的？現在又不是傍晚。'],[LIN,'林園。那一整片都是石化廠。'],[Y,'被炸了。管線還在燒。'],[LIN,'往港區只有這條路。……先往前走，看能不能穿過去。']],{cine:{look:V(0,7,-330),fov:44,mood:'tension'}});await G.wait(.4)}]}}
 // 拿家具、招牌、鐵門堆起來的路障。z：中心、f：正面朝向；右邊留一個人能側身過去的縫
 export function heap(w,P,z,f=1,x0=-9,x1=7.2,cx=0,surf='wood'){const B=(x,y,q,W,H,D,m,c,ry=0,rz=0)=>w.box(cx+x,y,z+q*f,W,H,D,m,{solid:false,ry,rz,c});
  const r=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();const W=x1-x0;
