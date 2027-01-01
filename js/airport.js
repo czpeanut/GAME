@@ -67,7 +67,7 @@ export function makeAir({water,NIGHT,kit,gun,props,Y,Q,dyn}){
   // 補給
   P.crate(20.6,-296,.8);P.crate(-40,-70,.8);P.crate(56,-116,.8);P.crate(-52,-256,.8);for(const[x,z]of[[20.6,-296],[-40,-70],[56,-116],[-52,-256]])w.text(x,.55,z+.42,.6,.34,0,'炸藥',{bg:'#59603f',fg:'#e8d9a0'});
   S.P=P;return S},
- stages:[async(G,S)=>{const p=G.player,w=G.world,{z,c,k}=trio(G,S,[[-50,7],[-58,6],[-59,4.6]]),D9=G.save.diff;G.save.air=undefined;delete G.save.air;p.inv.tnt=Math.max(p.inv.tnt||0,4);if(p.mask)p.mask=false;p.inv.suit=0;
+ stages:[async(G,S)=>{const p=G.player,w=G.world,{z,c,k}=trio(G,S,[[-50,7],[-58,6],[-59,4.6]]),D9=G.save.diff;delete G.save.air;delete G.save.airTk;p.inv.tnt=Math.max(p.inv.tnt||0,4);if(p.mask)p.mask=false;p.inv.suit=0;
   for(const n of[z,c,k]){n.mode='idle';n.lookT=p}await G.card('第二章','小港機場','炸得掉的，都炸掉');G.fdv=0;
   await G.say([[Q,'這裡……以前暑假全家都從這裡出國。'],[LIN,'國軍撤退前自己炸的。寧可沒有機場，也不給他們用。'],[Y,'那他們現在在做什麼？']],{cine:{look:V(-6,2,-60),fov:52,mood:'tension'}});
   await G.say([[LIN,'補坑、鋪鋼板。你看，油料車都到了。給他們幾天，運輸機就能降落。'],[Q,'飛機能降落會怎樣？'],[Y,'坦克、火砲、一整個旅。現在是從海上一船一船來，到時候是一小時一架。'],[Y,'台中、大肚山、整個中部，都撐不住。']],{cine:{look:H(c),fov:46,mood:'tension'}});

@@ -164,7 +164,7 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   G.music('calm');G.obj('');z.mode='idle';z.goto(p.pos.x+1.3,p.pos.z+.9,2);for(const o of L)o.free=false;A.lowG=1;await A.order(p.pos.x-Math.sin(p.yaw)*2.0,p.pos.z-Math.cos(p.yaw)*2.0,null,{sp:1.8});A.lookT=p;B.kn=1;D.kn=1;const K={look:H(A),fov:44};
   z.lookT=A;const Z2=()=>({look:H(z),fov:44});
   await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。']],{cine:K});
-  await G.say([[Y,'你們需不需要一些物資？'],[Y,'往南端還很遠，會不會撐不到？'],[SF,'不用。野地裡自己抓東西吃，都能吃飽。'],[SF,'共軍身上也一堆彈藥。我們什麼都不缺。']],{cine:K});
+  await G.say([[Y,'你們需不需要一些物資？'],[Y,'往南端還很遠，會不會撐不到？'],[SF,'不用。野地裡自己抓東西吃，都能吃飽。'],[SF,'共軍身上也一堆彈藥。我們什麼都不缺。'],[SF,'而且這裡是我們的地盤。哪裡有東西能用，我們比他們清楚。']],{cine:K});
   await G.say([[Q,'你們這麼強，怎麼不去幫忙守海岸？'],[Q,'他們枋寮那邊，整個排打到只剩他一個耶。']],{cine:Z2()});
   await G.say([[SF,'……我們擅長的是敵後，跟 CQC 作戰。'],[SF,'灘頭是陣地戰，靠的是火力跟縱深。四個人放上去，跟四十個人放上去——'],[Q,'敵後是什麼東西？']],{cine:K});
   await G.say([[Q,'他們登陸的時候，你們不能從敵後把他們打回去嗎？']],{cine:Z2()});
@@ -173,7 +173,7 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   await G.say([[Q,'……小嵐是電機系的。'],[Q,'她在設備商上班。']],{cine:Z2()});
   await G.say([[Y,'南科我熟。我以前就在那裡面。'],[SF,'那就更不該去。'],[Y,'……'],[SF,'祝好運。'],[Y,'你們也是。祝好運。']],{cine:K});z.lookT=null;
   A.lookT=null;A.lowG=0;A.sign(.8,1);A.say('走。');A.order(20,-196.4,E,{sp:3.4});B.order(24,-195.2,E,{sp:3.4,d:.2});C.order(28,-197,E,{sp:3.4});D.order(18,-194.4,E,{sp:3.2});B.kn=D.kn=0;
-  await G.wait(2.0);z.mode='follow';z.fo=null;z.noFight=false;G.say([[Q,'他們……只有四個人。'],[Y,'四個就夠了。'],[Q,'他們會回來嗎？'],[Y,'……走吧。去南科。']]);G.obj('離開高雄港，往南科',[-8,-200]);await G.reach(-8,-201,2.6,null);await G.ev(()=>!document.getElementById('sub').textContent)}]}}
+  await G.wait(2.0);z.mode='follow';z.fo=null;z.noFight=false;G.say([[Q,'可是他們只有四個人耶。'],[Y,'他們剛剛殺了幾十個。'],[Q,'……也對。'],[Y,'走吧。去南科。']]);G.obj('離開高雄港，往南科',[-8,-200]);await G.reach(-8,-201,2.6,null);await G.ev(()=>!document.getElementById('sub').textContent)}]}}
 // 推開門：與共軍面對面，特戰從後面開槍
 // 牆頂守軍：左右張望，看到人就由上往下短點射
 function post(G,S,i){let t=i*1.7,th=0,cd=1.2,bn=0,bf=0;return(m,dt)=>{const p=G.player,S1={grip:true};t+=dt;m.pos.y=5.2;const dx=p.pos.x-m.pos.x,dz=p.pos.z-m.pos.z,d=Math.hypot(dx,dz);
@@ -205,5 +205,16 @@ async function door(G,S){S.over=1;const p=G.player,w=G.world,z=G.ally;G.obj('');
  await G.say([[SF,'要去就快。聽說六軍團現在也準備要南撤了。'],[Y,'南撤？那北部呢？'],[SF,'整個北部，在封鎖的時候就已經亂了。現在什麼資源都沒有，到處在暴動，每天都有人餓死。'],[SF,'中央的人都跑光了。只剩那個什麼台民黨的主席，說要出來管。'],[SF,'結果問他接下來該怎麼辦，他也說不出來。']],{cine:K()});
  await G.say([[Q,'……台北也變成那樣了？'],[Q,'（小聲）……台中。小嵐說不定也在那裡。']],{cine:K()});
  await G.say([[Y,'你們呢？能不能一起走？'],[SF,'我們可以帶你們穿過這個哨點，把剩下的殘軍處理掉。'],[SF,'但我們有任務。南端現在有大人物，聽說是軍委自己來了。'],[SF,'我們要去碰碰運氣，看能不能打死他。'],[Y,'……四個人？'],[SF,'四個人比較安靜。']],{cine:K()});
- await G.say([[SF,'桌上那把拿去。T112，紅點已經歸零。'],[SF,'你那把 T65 都是鹽鏽，該丟了。'],[Y,'這是你們的槍。'],[SF,'我們本來是五個人。'],[Y,'……'],[SF,'跟好。']],{cine:K()});
+ // 換主角交代一路上看到的事；有沒有破壞機場，對白不同
+ const air=G.save.air||0;await G.say([[SF,'換你講。你們從枋寮一路走到這裡？'],[SF,'看到什麼都告訴我。兵力、車輛、位置，越細越好。']],{cine:K()});
+ await G.say([[Y,'枋寮那晚，先上來的都是輕裝步兵。重裝備還在船上。'],[Y,'台 17 線沿路都是暴民。雙園大橋上有他們的檢查哨，手上有槍，裡面還混了我們的殘兵。'],[Y,'林園的石化廠炸了，整片都是毒氣。大部隊過不去。'],[SF,'嗯。繼續。']],{cine:K()});
+ if(air){
+  await G.say([[Y,'小港機場，他們在補跑道，油料車都到了。'],[Y,air>=5?'能炸的，我都炸了。':air>=3?'我進去炸了幾個地方。':'我進去炸了一點東西，沒有全部炸完。'],[SF,'……你炸的？']],{cine:K()});
+  await G.say([[Q,'真的是他！我在旁邊看的！'],...(G.save.airTk?[[Q,'他還開了他們的戰車！']]:[])],{cine:Z()});
+  A.lowG=0;G.audio.play('radio',{l:.5});await G.say([[SF,'難怪。'],[SF,'共軍最近一直往機場增派人手，高層暴跳如雷，在無線電裡從早罵到晚。'],[SF,'我們還在猜是哪一隊做的。'],[SF,'機場本來就在我們的清單上。這下提前完成了一個。']],{cine:K()});
+  await G.say([[SF,'（無線電）二組，機場那條劃掉。有人先做了。'],['無線電','……誰？'],[SF,'（無線電）一個義務役。']],{cine:K()});A.lowG=1}
+ else await G.say([[Y,'小港機場，他們在補跑道，油料車都到了。再過幾天，運輸機就能降落。'],[SF,'我們知道。那本來就在我們的清單上。'],[SF,'油料車到了這件事，有用。']],{cine:K()});
+ await G.say([[SF,'桌上那把拿去。T112，紅點已經歸零。'],[SF,'比你手上那把好用得多。'],[SF,'好好保槍。你顧好它，它就會顧好你。'],[Y,'……是。']],{cine:K()});
+ await G.say([[Q,'槍給我們，那你們怎麼辦？'],[SF,'補給點都還有。'],[Q,'那最近的在哪裡？能不能跟我們說？']],{cine:Z()});
+ A.lowG=0;await G.say([[SF,'沒受過拷問訓練的，沒資格知道地點。'],[Q,'……'],[SF,'跟好。']],{cine:K()});A.lowG=1;
  A.lookT=null;z.lookT=null;z.mode='follow';if(p.gun('t65'))p.equip('t65',true);const it=G.item('t112',-15.6,-112.7,{y:.80,n:30,mags:4,ry:.5});G.item('ammo',-15.0,-112.9,{y:.79,cal:'556',n:30});G.item('bang',-16.2,-112.9,{y:.79});G.item('heal',-16.4,-112.5,{y:.79});let got=false;if(it?.o)it.o.cb=()=>got=true;S.sd.open(0,0,0,.4);S.sd.b&&(S.sd.b.on=true);w.rebuild();for(const o of L){o.lowG=0}A.order(-14.6,-108.4,PI/2,{sp:2});B.order(-14.4,-110.4,PI/2,{sp:2});CC1.order(-16.4,-106.2,PI/2,{sp:2});G.obj('拿桌上的 T112 步槍',[-15.6,-112.7,.8]);let t=0;await G.ev(d=>(t+=d)>14||got)}

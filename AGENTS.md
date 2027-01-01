@@ -169,6 +169,7 @@
 | 插入林園工業區、小港機場兩關，最終章載具連動 | Claude | `DONE` | `js/linyuan.js`、`js/airport.js`、`js/tank.js`、`js/haz.js`、`js/mad.js`（新增）、`js/levels.js`（`airWave`）、`js/bridge.js`、`js/harbor.js`、`js/bgm.js`、`js/rides.js`；順序：雙園大橋 8 → 9 → 10 → 旗津 1 |  |  |
 | 第四章南科重構、機場讀檔修正、移除風聲、取消效能優化 | Claude | `DONE` | `js/fab.js`（新增）、`js/kport.js`、`js/levels.js`、`js/main.js`、`js/airport.js`、`js/tank.js`、`js/audio.js`、`data/h/{e1,e2,c3,c4}.json`、`data/gi/3*.png`；爆炸判定改用 `world.onBoom(p,r,dmg)`，不要再包裝 `G.explode`（換關後會殘留）；**人物不可用固定包圍球做視錐剔除**：布娃娃會離開原點，遺體與受擊者會消失 |  |  |
 | 旗津動線與林警員段改寫、高雄港哨點守軍移到牆頂、T112 步槍 | Claude | `DONE` | `js/harbor.js`（`LEVELS[1]` 變 5 段：0 招待所、1 沉船、2 繞過營地、3 林警員、4 營地；`horde` 被發現後無限出人、`blackouts` 斷片、`mumble` 碎念）、`js/fury.js`（`A.replan`）、`js/kport.js`（`post` 牆頂守軍）、`js/guns.js`／`js/player.js`（`t112`，紅點高度用 `dy`／`dz`） |  |  |
+| 特戰隊對白改版（情報交代、機場分支、保槍）、最終章任務完成無線電 | Claude | `DONE` | `js/kport.js` 的 `door()` 依 `G.save.air`／`G.save.airTk` 分支；`js/levels.js` 的 `sofWin()`；特戰隊設定：代表末日中的安全感，**沒有陣亡隊友** |  |  |
 
 **效能紅線**：背景群眾不可直接用 `makeChar` 的原始網格做 `InstancedMesh`（每人約 2.8 萬面），一律走 `beach.js` 的 `decimate()`；單一場景總面數請控制在 200 萬以內。
 **光照烘焙**：更動關卡 `bounds` 或靜態幾何後，`data/gi/<章>.png` 與 `<章>l.png` 必須重烘，否則整章間接光會錯位。
