@@ -100,7 +100,7 @@ export function harborStages(LEV,Y,Q){
   F.mute=1;G.obj('');autoWalk(G,.6,-82,{r:.6,v0:.95,v1:1});await G.ev(()=>p.pos.z<-79.8||!G.auto);F.mute=0;G.audio.setMood('combat',{chapter:1});G.audio.bgm?.hit('fury');G.ui.bark('暴民','喂！你誰啊——');for(const e of E)if(!e.dead)e.alert(true);await G.wait(.5);F.roar('剛剛是誰去港務辦公室！！是誰！！');S.lowOff=1;G.auto?.stop();G.obj('殺光他們');G.ui.hint('{attack} 攻擊。倒在地上的人也打得到',6);
   const alive=()=>G.enemies.filter(e=>!e.dead&&!e.gone),stand=()=>alive().filter(e=>!e.crit).length;let wv=0;
   const add=n=>{for(let i=0;i<n;i++){const s=i&1?1:-1,e=G.spawn('thug',s*rand(18,21),rand(-97,-82),{g:'m',aware:true,w:pick(['bat','pipe','machete','cleaver'])});E.push(e)}};
-  await G.ev(()=>stand()<=6);add(5+D);G.ui.bark('暴民','這個當兵的瘋了！全部過來！');await G.ev(()=>stand()<=4);add(4+D);const br=G.spawn('brute',0,-98,{w:'axe',g:'m',aware:true});E.push(br);
+  await G.ev(()=>stand()<=6);add(5+D);G.ui.bark('暴民','這個當兵的瘋了！全部過來！');await G.ev(()=>stand()<=4);add(4+D);const br=G.spawn('brute',-19.6,-93,{w:'axe',g:'m',aware:true});E.push(br);
   // 他們開始怕
   G.ev(()=>stand()<=5).then(async()=>{for(const s of['等、等一下！不是我們！','他打都打不倒……','不是我開的槍！是阿坤他們！']){if(p.dead)return;G.ui.bark('暴民',s);await G.wait(4.5)}});
   // 站著的人剩最後一個時，留他說話
@@ -125,7 +125,7 @@ const opened=(w,S)=>{S.door.m.position.z=-34.6+1.1;if(S.door.b)S.door.b.on=false
 // 被發現：營地的人不斷湧出來，直到倒下為止
 function horde(G,S){const p=G.player,w=G.world;let al=0,t=0,sp=0,rf=0;const act=()=>G.enemies.filter(e=>!e.dead&&!e.gone&&e.aware);
  w.tick.push(dt=>{if(G.world!==w||p.dead||S.over||G.cine)return;
-  if(!S.hord){const a=act().some(e=>!e.crit&&e.st!='flee');al=a?al+dt:Math.max(0,al-dt*.5);if(al>2.6||p.pos.z<-78.7&&p.pos.x<27.2&&p.pos.x>-23.6){S.hord=1;G.ui.bark('暴民','有人！在那邊！全部過來！！');G.obj('被發現了','人太多，擋不住');G.music('battle',1);if(G.ally)G.ally.noFight=false;for(const e of G.enemies)if(!e.dead&&!e.gone&&!e.aware)e.alert(true)}return}
+  if(!S.hord){const a=act().some(e=>!e.crit&&e.st!='flee');al=a?al+dt:Math.max(0,al-dt*.5);if(al>2.6||p.pos.z<-78.7&&p.pos.x<27.2&&p.pos.x>-23.6){S.hord=1;G.ui.bark('暴民','有人！在那邊！全部過來！！');G.obj('被發現了',null,'人太多，擋不住');G.music('battle',1);if(G.ally)G.ally.noFight=false;for(const e of G.enemies)if(!e.dead&&!e.gone&&!e.aware)e.alert(true)}return}
   t+=dt;if((rf-=dt)<0){rf=1.5;for(const e of G.enemies)if(!e.dead&&!e.gone&&!e.crit){if(!e.aware)e.alert(true);e.lost=0}}
   if((sp-=dt)>0||act().length>=Math.min(G.q.low?9:13,7+t/9))return;sp=Math.max(.35,1.3-t*.02);
   const c=[[-14,-84],[-6,-84],[2,-83],[9,-85],[16,-88],[26,-73],[-20,-72]].filter(q=>Math.hypot(q[0]-p.pos.x,q[1]-p.pos.z)>11),q=pick(c),gn=t>12&&Math.random()<Math.min(.6,.2+t*.008);

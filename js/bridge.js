@@ -89,10 +89,10 @@ export function makeBridge({water,NIGHT,kit,gun,props,Y,Q}){
   if(!blown){G.obj('從右側檢修走道繞到檢查哨後方',[10.5,-120],'護欄擋得住視線：蹲低，不要開手電筒');G.ui.hint('{crouch} 蹲低，沿護欄外側走。別開手電筒');await G.ev(()=>blown||Math.hypot(p.pos.x-10.5,p.pos.z+121)<3.4)}
   if(!blown){c.goto(1.2,-146,2.2);G.obj('在油桶堆放火',[...S.fuel,.6]);let fired=0;G.opt(S.fuel[0],.8,S.fuel[1],'點燃油桶',()=>fired=1,{hold:1.6,r:2.3,snd:'click'});await G.ev(()=>blown||fired);
    if(fired){lit=1;const f=V(S.fuel[0],0,S.fuel[1]);G.audio.play('crank',{v:.4});G.burn(f,1.2,60);G.obj('快離開油桶！',[10.5,-207]);await G.wait(2.1);for(const e of[...D,...M])if(!e.dead&&!e.gone){e.lookP=f.clone();e.set&&e.set('alert')}G.ui.bark('暴民','失火了！油桶那邊！');await G.wait(1.5);G.fx.boom(f.clone().setY(.8),2.6);G.burn(f,3.2,70);{const d=Math.hypot(p.pos.x-f.x,p.pos.z-f.z);if(d<5)p.damage(26,f,{gun:1});p.shake(.8*clamp(1-d/40));G.audio.deaf(clamp(.7-d/26))}for(const e of M.slice(5))if(!e.dead&&Math.hypot(e.pos.x-f.x,e.pos.z-f.z)<7)e.hit({dmg:30,stag:4,dir:V(-1,0,0),p:e.chest(V()),kind:'boom'});
-    G.obj('趁亂解決持槍的逃兵','','林警員會從正面開槍');await G.wait(.7);G.ui.bark(LIN,'警察！放下武器！');
+    G.obj('趁亂解決持槍的逃兵',null,'','林警員會從正面開槍');await G.wait(.7);G.ui.bark(LIN,'警察！放下武器！');
     // 林警員一槍一個，先打有槍的
     (async()=>{for(const e of D){await G.wait(rand(.9,1.35));if(p.dead||e.dead||e.gone)continue;c.goto(clamp(e.pos.x*.5,-3,3),Math.max(-153,e.pos.z+14),3.6);await G.wait(.75);if(e.dead||e.gone)continue;c.mode='idle';c.gunMode='aim';c.lookT=e;await G.wait(.4);const m=c.chest(V()).add(V(0,.25,0)),t=e.headP(V());G.audio.play('gun',{g:'pistol',p:c.pos});G.fx.muzzle(m,t.clone().sub(m).normalize(),.7);G.fx.tracer(m,t);G.fx.blood(t,t.clone().sub(m).normalize(),14,1.1);e.hit({dmg:999,stag:2.4,dir:t.clone().sub(m).setY(0).normalize(),p:t,kind:'bullet',head:true,by:'ally'})}})()}}
-  if(blown)G.obj('解決持槍的逃兵','','林警員在正面掩護');
+  if(blown)G.obj('解決持槍的逃兵',null,'','林警員在正面掩護');
   await G.ev(()=>D.every(e=>e.dead||e.gone||e.crit));
   // 沒槍的人投降
   c.mode='idle';c.noFight=true;c.gunMode='aim';const live=M.filter(e=>!e.dead&&!e.gone&&!e.crit);G.audio.play('gun',{g:'pistol',p:c.pos});c.goto(-.4,-160.5,4).then(()=>{c.gunMode='aim';c.lookT=live[0]||p});G.ui.bark(LIN,'全部趴下！手放在頭上！');

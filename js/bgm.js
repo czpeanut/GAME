@@ -1,7 +1,7 @@
 // 作者提供的四首配樂：序幕熱戰 battle、失去理智 fury、平常 calm、潛行 iron；石化廠 pursuit。
 // 每次只留兩首在記憶體；循環時頭尾交疊；沒有指定曲目的戰鬥仍用 music.js 的動態配樂
 import {getBin,clamp} from './util.js';
-const DEF={calm:{v:.80,len:172},fury:{v:1.05,len:171,at:.9,hit:39.6},battle:{v:1,len:174,at:.6,hit:46},iron:{v:.92,len:171},pursuit:{v:1,len:166.5,hit:64.5}};
+const DEF={calm:{v:.80,len:172},fury:{v:1.05,len:171,at:.9,hit:39.6},battle:{v:1,len:174,at:.6,hit:46},iron:{v:.92,len:171},pursuit:{v:1,len:166.5,at:19.6,hit:64.5}};
 export class Bgm{
  constructor(S){this.S=S;const c=this.c=S.ctx;this.G=S.G;this.buf={};this.out=c.createGain();this.out.gain.value=0;this.dk=c.createGain();this.out.connect(this.dk);this.dk.connect(S.master);this.gate=c.createGain();const o=S.score.out;o.disconnect();o.connect(this.gate);this.gate.connect(S.master);this.cur=null;this.want=undefined;this.hold=0;this.vol(S.mvol)}
  vol(v){this.out.gain.setTargetAtTime(v*.58,this.c.currentTime,.1)}
