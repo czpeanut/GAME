@@ -294,7 +294,7 @@ export const LEVELS=[
   find=0;G.mark=null;await G.wait(.8);await G.say([[Y,'還有人嗎——！'],[Y,'……誰都好……回我一聲……']],{cine:{look:V(-24,1.2,30),fov:62}});
   // 7. 無線電：只有雜訊
   const R=B.radio;G.obj('用無線電回報',[R.x,R.z,.6]);await G.use(R.x,.55,R.z,'拿起無線電話筒',{hold:.7,r:2.3,snd:'click'});G.obj('');
-  const hiss=v=>G.audio.loop('hiss',v,{f:2100,t:'bandpass',q:.8,lfo:.7});hiss(.16);G.audio.play('radio',{l:2});
+  const hiss=()=>{};hiss(.16);G.audio.play('radio',{l:2});
   const rc={pos:V(R.x+.62,.86,R.z-.80),look:V(R.x+.03,.36,R.z),fov:52};B.handset(rc.pos,rc.look);
   await G.say([[Y,'這裡是枋寮海岸……三排……有沒有人收到？'],['無線電','（沙沙——沙————）'],[Y,'連部？營部？……任何單位，聽到請回答！']],{cine:rc});G.audio.play('radio',{l:2.4});await G.say([['無線電','（沙————）'],[Y,'拜託……誰都好……']],{cine:rc});hiss(0);G.audio.play('click',{});B.handset();await G.wait(1);
   // 8. 共軍清掃小隊：先看到手電筒，再被照明彈照出人影

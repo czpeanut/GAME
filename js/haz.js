@@ -29,7 +29,7 @@ export class Haz{
    if(go&&j.k>.45){const hit=(q,h)=>{const w0=q.clone().sub(j.p),s=clamp(w0.dot(j.d),0,j.L);const c0=j.p.clone().addScaledVector(j.d,s);return Math.hypot(q.x-c0.x,q.z-c0.z)<j.q&&c0.y>q.y-.1&&c0.y<q.y+h};if(near&&hit(a,p.h+.1)&&(j.ht=(j.ht||0)-dt)<=0){j.ht=.34;this.hurt(j.dmg,j.fire);p.knock.addScaledVector(j.d,1.6);if(!j.fire)p.daze=Math.max(p.daze,.35)}for(const e of G.enemies)if(!e.dead&&!e.gone&&j.fire&&e.pos.distanceTo(j.p)<j.L+1&&hit(e.pos,1.7)&&!(e.burn>.5))e.burn=2.4}}
   // 火海
   let ni=0;for(const f of this.F){if(!f.on)continue;const dx=Math.max(f.x0-a.x,0,a.x-f.x1),dz=Math.max(f.z0-a.z,0,a.z-f.z1),d=Math.hypot(dx,dz);ni=Math.max(ni,clamp(1-d/13));if(near&&d<.05&&a.y<1.1&&(this.ft-=dt)<=0){this.ft=.32;this.hurt(f.dmg*.42,1);p.fireB=.5}}
-  G.audio.loop('hzfire',ni*.32,{f:520,b:1});
+  
   // 漏電
   let en=0;for(const e of this.E){if(!e.on)continue;const inn=a.x>e.x0&&a.x<e.x1&&a.z>e.z0&&a.z<e.z1,d=Math.hypot(a.x-(e.x0+e.x1)/2,a.z-(e.z0+e.z1)/2);en=Math.max(en,clamp(1-d/12));if(d<22&&Math.random()<dt*7){const q=V(rand(e.x0,e.x1),.05,rand(e.z0,e.z1));G.fx.sparks(q,V(0,1,0),7,.8,[2.5,4,7]);if(Math.random()<.4){G.fx.flash(q.setY(.6),0x9ac8ff,18,.09,8);G.audio.play('spark',{p:q,v:.35})}}if(near&&inn&&a.y<.3&&(this.et-=dt)<=0){this.et=.45;this.hurt(16);p.stun=.35;p.shake(.8);p.daze=Math.max(p.daze,.6);G.audio.play('spark',{v:.8});p.vel.multiplyScalar(-.7)}}
   G.audio.loop('hzel',en*.05,{f:120,osc:'sawtooth'});
