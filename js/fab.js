@@ -192,7 +192,7 @@ export function makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}){
   take(-17.6,.9,-219,'拿走 軍用口糧 ×6',()=>{g1.visible=false;p.inv.heal=Math.min(6,(p.inv.heal||0)+1)});take(-16.4,.9,-219,'拿走 罐頭與飲水',()=>{g2.visible=false;p.hp=100});take(-14.8,1.1,-216.4,'拿走 急救包',()=>{g3.visible=false;p.inv.heal=Math.min(6,(p.inv.heal||0)+2)});G.item('ammo',-20.4,-220.6,{y:1.02,cal:'58',n:30});G.item('ammo',-13.4,-220.6,{y:.92,cal:'9mm',n:30});G.item('bang',-22,-220.4,{y:.82,n:2});if(!p.gun('qbz'))G.item('qbz',-16.8,-219.1,{y:.80,n:30,mags:3});
   await G.ev(()=>k>=3);G.say([[Q,'這麼多罐頭。他們自己倉庫有，卻只給裡面的人喝稀飯。'],[Y,'不夠吃的時候，倉庫的門會先鎖起來。每個地方都一樣。']]);
   G.obj('從北側閘門離開南科',[0,-234.4]);await G.use(0,1.2,-235.6,'撬開閘門',{hold:2,r:2.4});S.gate.open(4,0,0,1.6);G.audio.play('clank',{p:V(0,1,-236),v:1});await G.wait(.6);
-  await G.say([[Q,'往北。安全區。'],[Y,'先到民雄。我家在那裡。接了她們，再一起往北。'],[Q,'好。……陳大哥，那張紙你收好。'],[Y,'嗯。'],[Q,'等我們找到安全區，要讓所有人都看到。']],{cine:{look:H(z),fov:46,mood:'emotion'}});await G.reach(0,-238,1.8,'離開南科')}]}}
+  await G.say([[Q,'往北。安全區。'],[Y,'先到民雄。我家在那裡。接了她們，再一起往北。'],[Q,'台1線不能走。剛剛那些車隊全部往那邊去。'],[Y,'走17線，沿著海邊上去。到布袋再切進去。'],[Q,'好。……陳大哥，那張紙你收好。'],[Y,'嗯。'],[Q,'等我們找到安全區，要讓所有人都看到。']],{cine:{look:H(z),fov:46,mood:'emotion'}});await G.reach(0,-238,1.8,'離開南科')}]}}
 // ---- 共用小工具 ----
 const ally=(G,x,z)=>{if(!G.ally||G.ally.gone)G.ally=G.npc('zhi',x,z,PI);G.ally.mode='follow';G.ally.lookT=null;return G.ally};
 const rmv=(G,L)=>{for(const n of L){n.dispose?.();const i=G.npcs.indexOf(n);if(i>=0)G.npcs.splice(i,1)}};
@@ -205,7 +205,7 @@ let HD;function worker(G,x,z,y,i,L){const n=G.npc('fab',x,z,y);n.noFight=true;n.
  n.pose=T0=>{if(!n.busy)return;const t=G.time*1.7+i*2,a=Math.sin(t)*.10,b=Math.sin(t*1.37+1)*.10;T0.spine=[.12,0,0];T0.neck=[.10,Math.sin(t*.23)*.12,0];T0.head=[.12,0,0];T0.uaL=[-.95+a,-.12,.14];T0.faL=[-.75-a*2,0,0];T0.uaR=[-.95+b,.12,-.14];T0.faR=[-.75-b*2,0,0]};if(L)chat(G,n,L);return n}
 
 // 隨時可以搭話：每次換一段，最後一段會重複
-function chat(G,n,L){let k=0,on=0;const nm=L[0],T9=L.slice(1);G.opt(n.pos.x,1.25,n.pos.z,'和'+nm+'說話',async()=>{if(on||n.gone)return;if(G.enemies.some(e=>!e.dead&&!e.gone&&e.aware)){G.ui.bark(nm,'你瘋了！他們在找你，不要站在我旁邊！');return}on=1;const b=n.busy;n.busy=0;n.lookT=G.player;await G.say(T9[Math.min(k++,T9.length-1)].map(t=>Array.isArray(t)?t:[nm,t]));n.lookT=null;n.busy=b;on=0},{r:1.75})}
+function chat(G,n,L){let k=0,on=0;const nm=L[0],T9=L.slice(1),it={p:V(n.pos.x,1.25,n.pos.z),r:1.75,label:'和'+nm+'說話',hold:0};it.fn=async()=>{if(!n.gone&&G.inter.indexOf(it)<0)G.inter.push(it);if(on||n.gone)return;if(G.enemies.some(e=>!e.dead&&!e.gone&&e.aware)){G.ui.bark(nm,'你瘋了！他們在找你，不要站在我旁邊！');return}on=1;const b=n.busy;n.busy=0;n.lookT=G.player;await G.say(T9[Math.min(k++,T9.length-1)].map(t=>Array.isArray(t)?t:[nm,t]));n.lookT=null;n.busy=b;on=0};G.inter.push(it)}
 const A1='陳佑任',B1='李致晴';
 // 無塵室八人、出貨區四人
 const CH=[

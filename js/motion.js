@@ -107,11 +107,11 @@ function gunHold(a,S,dt){const M=a.M,b=a.b,W=S.gun,tg=W&&M.arm[1]<=.25&&(a.near?
  b.haR.updateWorldMatrix(true,false);b.haR.getWorldQuaternion(gq1);
  a.wm.quaternion.copy(gq1.invert().multiply(gq2))}
 // 校準後的持槍／瞄準姿態（依肩窩與右手握把距離反算，確保雙肘自然彎曲、槍口正對目標）
-export function gunAim(S,wk,elev=0){const e=clamp(elev,-.65,.65),sy=Math.sin(e),cz=Math.cos(e),p=wk=='pistol',sh=wk=='shotgun';
+export function gunAim(S,wk,elev=0){const e=clamp(elev,-.65,.65),sy=Math.sin(e),cz=Math.cos(e),p=wk=='pistol'||wk=='revolver',sh=wk=='shotgun';
  S.st='gun';S.grip=true;S.hr=[.04,-.16,0];
  S.gun={h:p?[-.03,1.35+sy*.12,.39]:sh?[-.11,1.31+sy*.08,.20]:[-.11,1.32+sy*.08,.22],d:[0,sy,cz],p:p?[-.55,-1,-.1]:[-.88,-.82,-.2],k:18};
  const pv=S.pose;S.pose=(T0,ti)=>{pv&&pv(T0,ti);T0.spine=[.08,-.10,0];T0.chest=[-e*.35,-.24,0];T0.head=[.04,0,0]}}
-export function gunCarry(S,wk){const p=wk=='pistol';
+export function gunCarry(S,wk){const p=wk=='pistol'||wk=='revolver';
  S.st='gun';S.grip=!p;S.hr=[.02,-.08,0];
  S.gun={h:p?[-.14,1.10,.24]:[-.12,1.12,.24],d:p?[.18,-.62,.76]:[.52,-.38,.76],p:[-.65,-1,-.15],roll:p?0:-.24,k:11};
  const pv=S.pose;S.pose=(T0,ti)=>{pv&&pv(T0,ti);T0.spine=[.04,-.06,0];T0.chest=[.03,-.12,0]}}

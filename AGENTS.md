@@ -49,6 +49,9 @@
 | `js/airport.js` | 第二章「小港機場」（`LEVELS[10]`，`next:1`）：六處破壞目標、兩棲突擊車、離開結算 | `makeAir` | `tank.js`, `haz.js` | 破壞數寫入 `G.save.air`，最終章 `airWave` 依此增加裝甲車；無此值時最終章維持原樣；沒有烘焙檔 |
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
 | `js/fab.js` | 第四章「南科」整章（`LEVELS[3]`）：聯外道路、廠內、中央辦公室、集中營；可調閱文件 `DOC` | `makeFab` | `sr.js` 等 | 文件介面用 `G.doc(標題,內文)`；已讀清單存 `G.save.fab` |
+| `js/budai.js` | 第五章「布袋鎮」整章（`LEVELS[4]`）：台17線、小巷、廟口、抽油車 `CARS`、綁人 `snatch`、可選防守 `defend`；進度存 `G.save.bd` | `makeBudai` | `mil.js`, `shield.js` | 改場景後要重烘 `data/gi/4.png`、`4l.png` |
+| `js/mil.js` | 民兵陣營：`Faction`（`G.mil`，狀態 wary/ally/host/cold）、`Mil`、可對話平民 `folk`/`chat` | `Faction`, `Mil`, `folk`, `chat`, `gearUp` | `actors.js` | 敵對時由 `turn()` 換成敵人 `mil`／`milg` |
+| `js/shield.js` | 鎮暴盾 `riot`、重型防彈盾 `bps` 模型；擋傷規則在 `player.damage()`，子彈帶 `rf` 代表步槍彈 | `shieldMesh` | `three` | 低 |
 | `js/haz.js` | 場景傷害：火焰／蒸氣噴口、火海、漏電、墜落管線、毒煙粒子、防毒面具、同行機車 `Escort` | `Haz`, `flames`, `wearMask`, `Escort` | `ride.js` | `p.inv.suit` 為防火衣，火焰傷害剩 18% |
 | `js/mad.js` | 毒煙致瘋的敵人 `mad`：發呆、尖叫、衝刺、撲擊；不逃、不試探 | `initMad`, `madStep` | `actors.js` | 外觀 `w1`（戴安全帽）`w2 w3 w4 w5`；安全帽位置與大小在 `HEAD` |
 | `js/kport.js` | 第三章「高雄港」（`LEVELS[2]`）：貨櫃場、哨點外圍、小門遇特戰、跟隊穿過哨點 | `makePort` | `sof.js` | 貨櫃一律用 `stack()` 由地面往上疊，不可懸空 |
@@ -146,6 +149,7 @@
 
 ### 4.4 共用交接看板（Shared Handoff Board）
 
+- 2027-01-02（Claude）：第五章改為布袋鎮（原民雄老家環節移除，雅涵與念念的重逢移到布袋廟口）。新增民兵陣營、自製武器 `kspear`／`spg`、盾牌（B 鍵）、抽油 10 公升離開、可選三波防守。`env.gif` 可調各關間接光下限（預設 .07）。燒毀車輛材質改用 `burn`。
 - 2027-01-02（Claude）：**生成規則**：`G.spawn` 在遊玩中若目標點在玩家視野內，會自動改到附近看不到的可達點再走到定位（`G.seen`／`G.spot`）；演出需要留在原位時傳 `vis:1` 或 `hold:1`。**燈具**：關卡蓋完後 `world.fixtures()` 依天花板／桌面／牆／空地自動替 `w.lamp` 補吊燈、檯燈、壁燈、燈桿，不要再畫裸露光球。
 - 2027-01-02（Claude）：林園改為五段（續打點 0–4），`js/linyuan.js` 新增維修廠房、蒸餾塔走道、收容站開場、逃生門接應；面具在該關不限時（`inv.mask9`）；發狂者翻牆用 `e.cl9`；主角自言自語用 `mut()`／`fear()`。南科 `js/fab.js` 作業員一律要有工作站（`S.wp`）與 `chat()` 對話；遠景廠房 `far.js fab()` 已縮小加細。`data/gi/3*、9*` 已重烘。
 - 2027-01-01：依作者要求移除**所有環境底噪**（海浪、風、雨、蟲鳴、低鳴、河水、火場轟聲、氣聲）。`audio.ambience()` 只保留殘響設定，**不要再加回任何循環環境音**；載具引擎、人群劇情聲、漏電提示與配樂照舊。人物模型與臉部維持原版（動畫風與臉部美化測試皆已否決）。
