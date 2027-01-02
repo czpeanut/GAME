@@ -164,6 +164,8 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   G.music('calm');G.obj('');z.mode='idle';z.goto(p.pos.x+1.3,p.pos.z+.9,2);for(const o of L)o.free=false;A.lowG=1;await A.order(p.pos.x-Math.sin(p.yaw)*2.0,p.pos.z-Math.cos(p.yaw)*2.0,null,{sp:1.8});A.lookT=p;B.kn=1;D.kn=1;const K={look:H(A),fov:44};
   z.lookT=A;const Z2=()=>({look:H(z),fov:44});
   await G.say([[SF,'到這裡。'],[SF,'過了南科之後，從台 17 線上去。避開台 1 線，就不會遇到大部隊。']],{cine:K});
+  await G.say([[SF,'不過到了接近雲林那一帶，最好準備轉進內陸，從山邊繞上去。'],[SF,'再往北的沿海，會開始有登陸的共軍。'],[Y,'走山路。'],[SF,'嗯。……還有，山區那邊的居民，怪怪的。']],{cine:K});
+  await G.say([[Q,'怪怪的是怎樣？'],[SF,'說不上來。人很客氣，東西也肯給。'],[SF,'我們有一組人去借過水。回來以後，沒有人想再去第二次。']],{cine:K});
   await G.say([[Y,'你們需不需要一些物資？'],[Y,'往南端還很遠，會不會撐不到？'],[SF,'不用。野地裡自己抓東西吃，都能吃飽。'],[SF,'共軍身上也一堆彈藥。我們什麼都不缺。'],[SF,'而且這裡是我們的地盤。哪裡有東西能用，我們比他們清楚。']],{cine:K});
   await G.say([[Q,'你們這麼強，怎麼不去幫忙守海岸？'],[Q,'他們枋寮那邊，整個排打到只剩他一個耶。']],{cine:Z2()});
   await G.say([[SF,'……我們擅長的是敵後，跟 CQC 作戰。'],[SF,'灘頭是陣地戰，靠的是火力跟縱深。四個人放上去，跟四十個人放上去——'],[Q,'敵後是什麼東西？']],{cine:K});

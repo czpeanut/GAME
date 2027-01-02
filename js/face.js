@@ -16,5 +16,5 @@ export class Face{
   const k=1-Math.exp(-(m.fast?16:7)*dt);f[0]=m.dead?Math.max(f[0],.86):Math.max(bl,m.blink||0);f[1]=m.dead?f[1]+(.28-f[1])*k:op;f[2]+=((m.anger||0)-f[2])*k;f[3]+=((m.fear||0)-f[3])*k}
  write(b){const e=b.matrixWorld.elements,f=this.v;e[0]=f[0];e[1]=f[1];e[2]=f[2];e[3]=f[3];e[4]=this.bl||0}}
 // 依說話者名字找到場上的人
-const WHO=[[/致晴/,/^zhi/],[/雅涵/,/^yahan/],[/念念/,/^niannian/],[/老主席/,/^chair/],[/逃兵/,/^deserter/],[/林警員|^警察/,/^police/],[/特戰/,/^sofL/],[/小宇/,/^kid/],[/少校|班長|通訊兵|哨兵|憲兵|排長|國軍|士兵|弟兄/,/^major|^cop/],[/民兵|中隊長|海巡/,/^mil/],[/混混|角頭|幫主/,/^thug|^gunner|^brute/]];
+const WHO=[[/小嵐/,/^xl/],[/周幹事/,/^yg/],[/降兵/,/^pla|^serf/],[/攔路|巡山|食堂|阿哲|居民|治安隊/,/^cult|^mil/],[/致晴/,/^zhi/],[/雅涵/,/^yahan/],[/念念/,/^niannian/],[/老主席/,/^chair/],[/逃兵/,/^deserter/],[/林警員|^警察/,/^police/],[/特戰/,/^sofL/],[/小宇/,/^kid/],[/少校|班長|通訊兵|哨兵|憲兵|排長|國軍|士兵|弟兄/,/^major|^cop/],[/民兵|中隊長|海巡/,/^mil/],[/混混|角頭|幫主/,/^thug|^gunner|^brute/]];
 export function speaker(G,n){const w=WHO.find(a=>a[0].test(n||''));if(!w||!G.player)return null;const P=G.player.pos,L=[...G.npcs,...G.enemies].filter(a=>a.b&&!a.dead&&!a.lying&&!a.gone&&w[1].test(a.kind||'')&&a.pos.distanceToSquared(P)<900).sort((a,b)=>a.pos.distanceToSquared(P)-b.pos.distanceToSquared(P));return L[/通訊兵|角頭/.test(n)?Math.min(1,L.length-1):0]||null}

@@ -110,7 +110,7 @@ export function makeChar(o){if(o.real&&real(o.real)){const bones=BONES.map(n=>{c
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
 let rk=0;
-const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c3','c4','c2'],fab:['e1','e2'],suit:['fs'],cop:['fp'],police:['fq'],kid:['fk'],sofL:['f1'],mad:['w1','w3','w5','w4','w2','w1','w5','w3'],plaE:['s1','s2'],sof:['f2','f1']},ak={};
+const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c3','c4','c2'],fab:['e1','e2'],suit:['fs'],cop:['fp'],police:['fq'],kid:['fk'],sofL:['f1'],mad:['w1','w3','w5','w4','w2','w1','w5','w3'],plaE:['s1','s2'],sof:['f2','f1'],xl:['xl'],yg:['yg'],cult:['y1','y2','y3','y1','y2'],cultm:['y1','y3'],cultf:['y2'],cultn:['y1']},ak={};
 export function look(kind){if(ARMY[kind]){const R=ARMY[kind].filter(k=>real(k));if(R.length){const i=ak[kind]=(ak[kind]||0)+1;return{real:R[i%R.length],scale:real(R[i%R.length]).sc||(kind=='plaH'?1.07:.99+Math.random()*.04)}}}if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
  thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
   const A=[

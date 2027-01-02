@@ -8,6 +8,7 @@ import {prop as scanProp} from './scan.js';
 import {canvasTex,texSet} from './textures.js';
 import {rand,clamp,damp,smooth,lerp} from './util.js';
 import {beach} from './beach.js';
+import {makeHill} from './hill.js';
 import {makeBudai} from './budai.js';
 import {temple,factory,dressCh1,edgeCh1,juma} from './ch1.js';
 import {gunAim} from './motion.js';
@@ -25,8 +26,8 @@ export const FRAGS={
 'K-01':{t:'趁民左黨垮台組和平維持會迎接王師',w:'第二章，招待所',b:'（手寫筆記，寫到一半）\n\n一、聯絡各里長，名單造冊。\n二、會長人選：由本人出任較為妥當。\n三、市長一職，待王師進城後\n\n（以下為血跡）'},
 'A-01':{t:'防水平板：全面停止介入聲明',w:'第二章，海岸貨櫃',tab:1,b:'【即時新聞】北美聯邦總統：台島當局無能、拒絕談判，本國即日起全面停止介入。五十名船員已平安返家。\n\n熱門留言：\n「終於有人說實話了 #NotOurWar」\n「那座島在哪裡？ #NotOurWar」\n（另有 418,206 則）'},
 'T-01':{t:'保四特警密錄器',w:'第三章，貨櫃場西側',tab:1,b:'「主席，對方有槍，請求開火授權。」\n「照 SOP，柔性勸導。」\n「……收到。」\n\n「學長，我們只剩盾牌了。」\n「那就用盾牌。後面還有老百姓。」\n\n（錄影在十一分鐘後中斷）'},
-'M-05':{t:'吉隆坡—廈門第 09 號秘密備忘錄',w:'第六章，南岸堤防',b:'一、流亡方承諾阻撓島內一切停火談判，協助以「平叛」名義清洗濁水溪以北人口。\n\n二、戰後三年內移入八百萬名新住民與建設兵團，進行人口置換。\n\n三、完成後迎回民左黨高層，擔任「新台灣特別自治政府」首長，保障其家族資產百億。'},
-'T-05':{t:'泣血廣播',w:'第六章，北岸防線',tab:1,b:'「全台灣的兄弟姊妹們！他們要清空這座島，換成別人的家！\n\n我們不跑了。台中港的船，今天只載我們的媽媽、老婆跟孩子去澎湖保命。\n\n只要還拿得動槍的台灣人，現在就到台中港集合。這座島是我們的家，誰也別想把我們換掉！」'}};
+'M-05':{t:'吉隆坡—廈門第 09 號秘密備忘錄',w:'第七章，南岸堤防',b:'一、流亡方承諾阻撓島內一切停火談判，協助以「平叛」名義清洗濁水溪以北人口。\n\n二、戰後三年內移入八百萬名新住民與建設兵團，進行人口置換。\n\n三、完成後迎回民左黨高層，擔任「新台灣特別自治政府」首長，保障其家族資產百億。'},
+'T-05':{t:'泣血廣播',w:'第七章，北岸防線',tab:1,b:'「全台灣的兄弟姊妹們！他們要清空這座島，換成別人的家！\n\n我們不跑了。台中港的船，今天只載我們的媽媽、老婆跟孩子去澎湖保命。\n\n只要還拿得動槍的台灣人，現在就到台中港集合。這座島是我們的家，誰也別想把我們換掉！」'}};
 // ---- 動態物件 ----
 function dyn(w,x,y,z,W,H,D,mat,c=[1,1,1],o={}){const g=new T.BoxGeometry(W,H,D),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));const u=g.attributes.uv,s=w.mat(mat).userData.metres,m=new T.Mesh(g,w.mat(mat));for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.max(W,D)/s,u.getY(i)*H/s);m.position.set(x,y+H/2,z);m.castShadow=m.receiveShadow=true;w.add(m);const b=o.solid===false?null:w.col(x,y,z,W,H,D,{surf:o.surf||'metal',...o});return{m,b,open(dx=0,dy=0,dz=0,t=.8){if(b)b.on=false;w.rebuild();let k=0;const p=m.position.clone();w.G.audio.play('door',{p});w.tick.push(d=>{if(k<1){k=Math.min(1,k+d/t);const e=k*k*(3-2*k);m.position.set(p.x+dx*e,p.y+dy*e,p.z+dz*e)}});return this},hide(){if(b)b.on=false;m.visible=false;w.blk&&w.rebuild()}}}
 function oil(w,x,z,cb){const g=new T.Group(),m={};scanProp('barrel').then(p=>{if(!p)return;for(const q of p.parts){const e=new T.Mesh(q.g,q.red||(q.red=Object.assign(new T.MeshStandardMaterial({...q.par,color:0xff5a42}),{_shared:true})));e._sharedGeo=true;e.position.y=-.44;e.castShadow=e.receiveShadow=true;g.add(e)}const s=new T.Mesh(new T.CylinderGeometry(.288,.288,.13,20,1,true),new T.MeshStandardMaterial({color:0xe2b632,roughness:.6}));g.add(s)});g.position.set(x,.44,z);m.castShadow=true;w.add(g);const b=w.col(x,0,z,.56,.9,.56,{surf:'metal',tag:'expl',see:true});b.mesh=g;b.cb=cb;return b}
@@ -415,7 +416,7 @@ makeFab({water,NIGHT,dyn,corpse,kit,gun,props,Y,Q}),
 // ============================== 第五章 ==============================
 makeBudai({water,kit,gun,props,Y,Q,corpse,dyn}),
 // ============================== 第六章 ==============================
-{name:'第六章　濁水溪',bounds:[-32,-168,32,8],env:{sk:'mist',wet:0,lit:.8,sky:{top:'#5a4a34',hor:'#8a7048',glow:'#a07a40',gd:[-1,0,-.2],moon:0,cloud:.4},fog:['#77603f',.026],amb:['#d6bf94','#5f4c32',1.0],moon:['#ffdca0',.9,[-.6,.6,.2]],ex:.92,vm:.5,al:.3,fxa:.65,env:.25,vmc:0xf6dcae,tint:[1.06,.99,.84],weather:{k:'sand',o:.42,c:0xd9bd8a},snd:{wind:1.6,dark:.4,space:.7}},
+{name:'第七章　濁水溪',bounds:[-32,-168,32,8],env:{sk:'mist',wet:0,lit:.8,sky:{top:'#5a4a34',hor:'#8a7048',glow:'#a07a40',gd:[-1,0,-.2],moon:0,cloud:.4},fog:['#77603f',.026],amb:['#d6bf94','#5f4c32',1.0],moon:['#ffdca0',.9,[-.6,.6,.2]],ex:.92,vm:.5,al:.3,fxa:.65,env:.25,vmc:0xf6dcae,tint:[1.06,.99,.84],weather:{k:'sand',o:.42,c:0xd9bd8a},snd:{wind:1.6,dark:.4,space:.7}},
  kit:kit(['axe'],[gun('t112',{cur:30},3),gun('qbz',{cur:30},4)],{ammo:{'556':40,'58':50},heal:4,molo:2,bang:2,nv:true,mask:true}),
  cp:[[0,4,0],[0,-73,0],[0,-138,0]],
  build(w,G){const P=props(w),S={};w.plat(-32,-20,32,8,0,'dirt');w.wall(-32,8,32,8,4,'brick');for(const s of[-1,1])w.wall(s*32,-168,s*32,8,5,'concrete');for(const p of[[-10,3],[12,2],[-20,-4],[21,-6]])P.tree(p[0],p[1],7);
@@ -435,7 +436,7 @@ makeBudai({water,kit,gun,props,Y,Q,corpse,dyn}),
  restore:[()=>{},()=>{}],
  fam(G,x,z){if(!G.yh){}const y=G.npc('yahan',x-1,z,PI),n=G.npc('niannian',x-1.7,z+.2,PI);y.mode=n.mode='idle';return[y,n]},
  stages:[
- async(G,S)=>{const p=G.player;LEVELS[1].ally(G,1.6,5.4);G.ally.arm('mp5');G.sight=24;const[y,n]=LEVELS[5].fam(G,-1.6,6);y.lookP=n.lookP=p.pos;let g=0;G.world.tick.push((d,t)=>{const k=smooth(.55,.9,Math.sin(t*.32));G.gust=k;G.scene.fog.density=.034+k*.05;});await G.card('第六章','北行濁水溪','騰籠換鳥');corpse(G,'major',2.8,-17,1.2,2.25);G.obj('登上堤防',[0,-17,3.4]);G.say([['雅涵','我跟念念躲在這裡。你們先探路，安全了再叫我們。']]);await G.reach(0,-17.2,3.2,null);G.obj('檢查聯絡官的公文包',[2.8,-17,2.8]);if(G.frags.has('M-05'))await G.use(2.4,2.5,-16.8,'重讀備忘錄',{r:2.2});else await G.frag('M-05',2.3,2.27,-16.6);await G.say([[Q,'……原來我們不死乾淨，他們就不敢回來。'],[Q,'陳大哥，我不會死在濁水溪了。我要活到看這群畜生敢不敢踏上台灣土地的那一天。'],[Y,'先把雅涵跟念念送上船去澎湖。這筆帳，我們留在島上慢慢算。']]);
+ async(G,S)=>{const p=G.player;LEVELS[1].ally(G,1.6,5.4);G.ally.arm('mp5');G.sight=24;const[y,n]=LEVELS[5].fam(G,-1.6,6);y.lookP=n.lookP=p.pos;let g=0;G.world.tick.push((d,t)=>{const k=smooth(.55,.9,Math.sin(t*.32));G.gust=k;G.scene.fog.density=.034+k*.05;});await G.card('第七章','北行濁水溪','騰籠換鳥');corpse(G,'major',2.8,-17,1.2,2.25);G.obj('登上堤防',[0,-17,3.4]);G.say([['雅涵','我跟念念躲在這裡。你們先探路，安全了再叫我們。']]);await G.reach(0,-17.2,3.2,null);G.obj('檢查聯絡官的公文包',[2.8,-17,2.8]);if(G.frags.has('M-05'))await G.use(2.4,2.5,-16.8,'重讀備忘錄',{r:2.2});else await G.frag('M-05',2.3,2.27,-16.6);await G.say([[Q,'……原來我們不死乾淨，他們就不敢回來。'],[Q,'陳大哥，我不會死在濁水溪了。我要活到看這群畜生敢不敢踏上台灣土地的那一天。'],[Y,'先把雅涵跟念念送上船去澎湖。這筆帳，我們留在島上慢慢算。']]);
   G.spawn('drone',-6,-32,{y:4.6,route:[[-9,-30],[7,-34],[4,-42],[-8,-40]]});G.spawn('drone',6,-56,{y:4.8,route:[[8,-50],[-6,-48],[-8,-60],[9,-62]]});G.spawn('pla',-6.4,-37.4,{g:'r1',yaw:0});G.spawn('pla',8,-45.4,{g:'r1',route:[[8,-46],[1,-46]]});G.spawn('pla',4,-59.6,{g:'r2',yaw:0});G.spawn('pla',-11,-53.6,{g:'r2',yaw:.6});G.item('ammo',4,-49,{y:1.02,cal:'58',n:30});G.item('heal',-13,-47);G.item('ammo',17,-51.6,{cal:'556',n:15});G.item('bang',9.4,-46.6);G.ui.hint('無人機的紅光照到你就會俯衝。躲進遮蔽物，或直接打下來。強風起時大家都看不遠');await G.reach(0,-73.4,2.8,'越過河床，登上西螺大橋',{y:3.4})},
  async(G,S)=>{const p=G.player,D=G.save.diff;LEVELS[1].ally(G,1.4,-72.6);G.ally.arm('mp5');G.sight=26;G.obj('通過西螺大橋',[0,-134,3.6]);G.spawn('pla',1.4,-90,{g:'b1',yaw:0});G.spawn('pla',-2.4,-96.4,{g:'b1',yaw:0});G.spawn('drone',0,-100,{y:7.4,route:[[-2,-92],[2,-112]]});for(let i=0;i<3+D;i++)G.spawn('pla',-2.6+i*1.7,-132-i,{g:'b2',yaw:0});G.spawn('plaH',2,-135,{g:'b2',yaw:0});G.item('ammo',-3.4,-92,{gy:3,cal:'58',n:30});G.item('heal',3.4,-105.6,{gy:3});G.item('ammo',-3.4,-118.4,{gy:3,cal:'9mm',n:30});await G.ev(()=>p.pos.z<-104||!G.enemies.some(e=>e.g=='b1'&&!e.dead));G.ui.bark('中蘇士兵','橋上有人！封住北端！');for(const e of G.enemies)if(e.g=='b2'&&!e.dead)e.alert(p.pos);await G.clear('b2','突破橋頭封鎖');await G.reach(0,-137.4,2.4,'前往北岸堤防',{y:3.4})},
  async(G,S)=>{const p=G.player,P=props(G.world);LEVELS[1].ally(G,1.4,-137);G.sight=30;G.ally.arm('mp5');
@@ -476,3 +477,4 @@ LEVELS.push(makeRide({water,NIGHT,kit,gun,props,Y,Q,corpse,dyn}));
 LEVELS.push(makeBridge({water,NIGHT,kit,gun,props,Y,Q}));
 LEVELS.push(makeLin({water,NIGHT,kit,gun,props,Y,Q,corpse,dyn}));
 LEVELS.push(makeAir({water,NIGHT,kit,gun,props,Y,Q,dyn}));
+LEVELS.push(makeHill({water,kit,gun,props,Y,Q,corpse,dyn}));LEVELS[4].next=11;

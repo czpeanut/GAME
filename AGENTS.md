@@ -50,6 +50,10 @@
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
 | `js/fab.js` | 第四章「南科」整章（`LEVELS[3]`）：聯外道路、廠內、中央辦公室、集中營；可調閱文件 `DOC` | `makeFab` | `sr.js` 等 | 文件介面用 `G.doc(標題,內文)`；已讀清單存 `G.save.fab` |
 | `js/budai.js` | 第五章「布袋鎮」整章（`LEVELS[4]`）：台17線、小巷、廟口、抽油車 `CARS`、綁人 `snatch`、可選防守 `defend`；進度存 `G.save.bd` | `makeBudai` | `mil.js`, `shield.js` | 改場景後要重烘 `data/gi/4.png`、`4l.png` |
+| `js/hill.js` | 第六章「古坑山區」整章（`LEVELS[11]`，`at:4, next:5`）：開車上山、攔檢、聚落、食堂、配對、溪谷；`Cult` 繼承 `Faction`，玩家動手即圍攻全滅 | `makeHill`, `Cult` | `terra.js`, `flora.js`, `van.js`, `mil.js` | 沒有烘焙檔；屋內地形要用 `hf.cut` 壓低 |
+| `js/terra.js` | 山坡高度場，掛在 `w.hf`，地面高度、碰撞、射線都會跟著它 | `Terra` | `three` | 只有第 11 關使用 |
+| `js/flora.js` | 竹、闊葉、檳榔、蕨、咖啡、茶等植栽（合批） | `Flora` | `three` | 低 |
+| `js/van.js` | 可駕駛廂型車（`p.ride` 介面同機車），V 切換車外視角 | `Van` | `ride.js` | 停車里程由 `S.stop` 決定 |
 | `js/mil.js` | 民兵陣營：`Faction`（`G.mil`，狀態 wary/ally/host/cold）、`Mil`、可對話平民 `folk`/`chat` | `Faction`, `Mil`, `folk`, `chat`, `gearUp` | `actors.js` | 敵對時由 `turn()` 換成敵人 `mil`／`milg` |
 | `js/shield.js` | 鎮暴盾 `riot`、重型防彈盾 `bps` 模型；擋傷規則在 `player.damage()`，子彈帶 `rf` 代表步槍彈 | `shieldMesh` | `three` | 低 |
 | `js/haz.js` | 場景傷害：火焰／蒸氣噴口、火海、漏電、墜落管線、毒煙粒子、防毒面具、同行機車 `Escort` | `Haz`, `flames`, `wearMask`, `Escort` | `ride.js` | `p.inv.suit` 為防火衣，火焰傷害剩 18% |
@@ -149,6 +153,7 @@
 
 ### 4.4 共用交接看板（Shared Handoff Board）
 
+- 2027-01-02（Claude）：新增第六章「古坑山區」（索引 11，布袋之後、濁水溪之前），濁水溪改稱第七章。劇情目前停在降兵對白，標題卡「未完待續」後接濁水溪，後續等作者。過場鏡頭帶 `cut:1` 會直接切鏡、不滑動；`G.sayOff=1` 可中止進行中的對白（換關自動清除）；`G.deadMsg` 可指定死亡訊息。持盾時盾緣依武器位置限制，改槍械大小不需另調。
 - 2027-01-02（Claude）：第五章改為布袋鎮（原民雄老家環節移除，雅涵與念念的重逢移到布袋廟口）。新增民兵陣營、自製武器 `kspear`／`spg`、盾牌（B 鍵）、抽油 10 公升離開、可選三波防守。`env.gif` 可調各關間接光下限（預設 .07）。燒毀車輛材質改用 `burn`。
 - 2027-01-02（Claude）：**生成規則**：`G.spawn` 在遊玩中若目標點在玩家視野內，會自動改到附近看不到的可達點再走到定位（`G.seen`／`G.spot`）；演出需要留在原位時傳 `vis:1` 或 `hold:1`。**燈具**：關卡蓋完後 `world.fixtures()` 依天花板／桌面／牆／空地自動替 `w.lamp` 補吊燈、檯燈、壁燈、燈桿，不要再畫裸露光球。
 - 2027-01-02（Claude）：林園改為五段（續打點 0–4），`js/linyuan.js` 新增維修廠房、蒸餾塔走道、收容站開場、逃生門接應；面具在該關不限時（`inv.mask9`）；發狂者翻牆用 `e.cl9`；主角自言自語用 `mut()`／`fear()`。南科 `js/fab.js` 作業員一律要有工作站（`S.wp`）與 `chat()` 對話；遠景廠房 `far.js fab()` 已縮小加細。`data/gi/3*、9*` 已重烘。
