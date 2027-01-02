@@ -16,7 +16,7 @@ export function gearUp(n,o={}){const b=n.b,add=(p,g,m,x,y,z,rx=0,ry=0,rz=0)=>{co
  add(b.uaL,ge('ab',()=>new T.CylinderGeometry(.064,.060,.085,14,1,true)),new T.MeshStandardMaterial({color:o.arm??(o.cg?0xe8e4d8:0xe8c020),roughness:.9,side:T.DoubleSide}),0,-.13,0);
  if(o.hat){const h=mt('h'+o.hat,o.hat);add(b.head,ge('hd',()=>new T.SphereGeometry(.118,18,8,0,PI*2,0,PI*.5)),h,0,.085,.002).scale.set(1,1.02,1.16);add(b.head,ge('hb',()=>new T.CylinderGeometry(.128,.134,.012,20)),h,0,.085,.014).scale.set(1,1,1.18)}}
 export class Mil extends NPC{
- constructor(G,o){super(G,o.lk||'civ',o.x,o.z,o.yaw||0,o.w);this.kind='mil';this.o=o;this.hp=this.max=o.hp||150;this.allyCombat=!o.calm;this.fr=1;this.tk=rand(.3);this.acd=rand(.5,1.5);this.atk=-1;this.gunner=/^(spg|revolver|t65|shotgun|mp5|pistol)$/.test(o.w||'');gearUp(this,o);
+ constructor(G,o){super(G,o.lk||'civ',o.x,o.z,o.yaw||0,o.w);this.kind='mil';this.o=o;this.hp=this.max=o.hp||150;this.allyCombat=!o.calm;this.fr=1;this.tk=rand(.3);this.acd=rand(.5,1.5);this.atk=-1;this.gunner=/^(spg|xbow|revolver|t65|shotgun|mp5|pistol)$/.test(o.w||'');gearUp(this,o);
   if(o.w=='kspear'||o.w=='spear'){this.wm.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(-1,0,0),V(0,0,1),V(0,1,0))).multiply(new T.Quaternion().setFromEuler(new T.Euler(-PI/2,0,0)));this.pole=1;this.isGun=true;this.grip=V(0,.40,0)}
   if(o.shield){const s=this.shM=shieldMesh(o.shield);s.position.set(.10,1.06,.40);s.rotation.y=PI;this.fall.add(s)}}
  dropS(){if(!this.shM)return;this.fall.remove(this.shM);this.shM=null;this.G.item(this.o.shield,this.pos.x+rand(-.4,.4),this.pos.z+rand(-.4,.4),{gy:this.pos.y+.5})}
@@ -74,7 +74,7 @@ export class Faction{
    e.far9=e.aware&&(e.tgt&&e.tgt!==p&&pd>13||pd>34);if(e.aware&&!e.o.hunt&&pd>30&&nd>17&&!W.los(e.headP(V()),p.eye(V()))){e.cool=(e.cool||0)+.35;if(e.cool>3){e.cool=0;e.aware=false;e.aw=0;e.far9=false;e.pa=null;e.tok=false;if(!e.rd)e.set(e.o.route?'patrol':'idle')}}else e.cool=0}}
 }
 // 平民：可以搭話，被主角攻擊就會引來民兵
-export function folk(G,x,z,yaw,o={}){const n=G.npc(o.k||'civ',x,z,yaw);n.fr=1;n.noFight=true;n.mode='idle';n.hit=h=>{if(h.by==='player'||h.melee)G.mil?.provoke(n,h);return{}};if(o.sit)n.sit=1;n.pose=o.pose||POSE[o.p||'stand'](G,n);if(o.L)chat(G,n,o.L);return n}
+export function folk(G,x,z,yaw,o={}){const n=G.npc(o.k||'civ',x,z,yaw);n.fr=1;n.noFight=true;n.mode='idle';n.hit=h=>{if(h.by==='player'||h.melee)G.mil?.provoke(n,h);return{}};if(o.sit)n.sit=1;if(o.seat)n.seat=o.seat;n.pose=o.pose||POSE[o.p||'stand'](G,n);if(o.L)chat(G,n,o.L);return n}
 export const POSE={
  stand:(G,n)=>{const s=n.idleS;return T0=>{const t=G.time+s;T0.spine=[.03+Math.sin(t*.9)*.015,Math.sin(t*.4)*.08,0];T0.head=[Math.sin(t*.7)*.06,Math.sin(t*.5)*.35,0];T0.uaL=[-.10,0,.12];T0.faL=[-.25,0,0];T0.uaR=[-.12,0,-.12];T0.faR=[-.30,0,0]}},
  arms:(G,n)=>{const s=n.idleS;return T0=>{const t=G.time+s;T0.spine=[.02,Math.sin(t*.4)*.06,0];T0.head=[.04,Math.sin(t*.45)*.4,0];T0.uaL=[-.72,-.42,.10];T0.faL=[-1.62,0,0];T0.uaR=[-.66,.42,-.10];T0.faR=[-1.70,0,0]}},
@@ -85,5 +85,5 @@ export const POSE={
  drag:(G,n)=>T0=>{const t=G.time*9,a=Math.sin(t)*.14;T0.spine=[-.10+a*.4,a,0];T0.head=[-.1,a*2,0];T0.uaR=[-1.35,.1,-.1];T0.faR=[-.35+a,0,0];T0.uaL=[-.8+a*2,.2,.5];T0.faL=[-1.1,0,0]},
  cower:()=>T0=>{T0.spine=[.5,0,0];T0.head=[.5,0,0];T0.uaL=[-2.2,0,.2];T0.faL=[-1.9,0,0];T0.uaR=[-2.2,0,-.2];T0.faR=[-1.9,0,0]}};
 // 搭話：每次換一段，講到最後一段就重複
-export function chat(G,n,L){let k=0,on=0;const nm=L[0],T9=L.slice(1);const it={p:V(n.pos.x,1.25,n.pos.z),r:1.9,label:'和'+nm+'說話',hold:0};it.fn=async()=>{if(!n.gone&&!n.dead&&G.inter.indexOf(it)<0)G.inter.push(it);if(on||n.gone||n.dead)return;if(G.mil?.st=='host'){G.ui.bark(nm,'走開！不要過來！');return}if(G.combat>.3){G.ui.bark(nm,'先躲起來！等一下再說！');return}on=1;const b=n.pose,lp=n.lookP;n.lookT=G.player;n.lookP=null;await G.say(T9[Math.min(k++,T9.length-1)].map(t=>Array.isArray(t)?t:[nm,t]));n.lookT=null;n.lookP=lp;on=0};G.inter.push(it);const w=G.world;w.tick.push(()=>{if(G.world===w&&!n.gone)it.p.set(n.pos.x,n.pos.y+(n.sit?.95:1.25),n.pos.z)});n.talk=it;return it}
+export function chat(G,n,L){let k=0,on=0;const nm=L[0],T9=L.slice(1);const it={p:V(n.pos.x,1.25,n.pos.z),r:1.9,label:'和'+nm+'說話',hold:0};it.fn=async()=>{if(!n.gone&&!n.dead&&G.inter.indexOf(it)<0)G.inter.push(it);if(on||n.gone||n.dead)return;if(G.mil?.st=='host'){G.ui.bark(nm,'走開！不要過來！');return}if(G.combat>.3){G.ui.bark(nm,'先躲起來！等一下再說！');return}on=1;const b=n.pose,lp=n.lookP;n.lookT=G.player;n.lookP=null;await G.say(T9[Math.min(k++,T9.length-1)].map(t=>Array.isArray(t)?t:[nm,t]));n.lookT=null;n.lookP=lp;on=0};G.inter.push(it);const w=G.world;w.tick.push(()=>{if(G.world===w&&!n.gone)it.p.set(n.pos.x,n.pos.y+(n.sit?.95:n.seat?1.05:1.25),n.pos.z)});n.talk=it;return it}
 export const hush=(G,n)=>{if(n.talk){const i=G.inter.indexOf(n.talk);if(i>=0)G.inter.splice(i,1)}};

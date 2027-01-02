@@ -20,10 +20,10 @@ export class Sound{
   case'bat':return m(A('wood',3),{v:.6,rate:1.2,wet:.25});
   case'block':m(A('blade',3),{v:.75,wet:.2,rate:.9});return m(A('wood',3),{v:.8,wet:.2,rate:1.1});
   case'parry':return m(A('blade',3),{v:1,wet:.45});
-  case'gun':{const n=o.g=='mg'||!o.g?'qbz':o.g=='t112'?'t65':o.g;if(o.g=='cannon')return false;const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0,dl=Math.min(.22,L/340),V={t65:1.5,qbz:1.35,mp5:1.05,pistol:1.2,shotgun:1.6}[n]||1.3;
+  case'gun':{const n=o.g=='mg'||!o.g?'qbz':o.g=='t112'?'t65':o.g=='k3'?'pistol':o.g;if(o.g=='cannon')return false;const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0,dl=Math.min(.22,L/340),V={t65:1.5,qbz:1.35,mp5:1.05,pistol:1.2,shotgun:1.6}[n]||1.3;
    if(!p){if(!m(['g_'+n,'g_'+n+1,'g_'+n+2],{v:V,wet:.3,jit:.03}))return false;const g=this.out({v:1}),t=this.ctx.currentTime;this.tone(g,t,.3*V,1.15*V,'sine',78,25,.002);this.noise(g,t,.018,1.1,'highpass',2600,1200,.7,0,.0004);return true}
    const ok=L<16?m(['g_'+n,'g_'+n+1],{v:V*1.2,wet:.5,r:26,d:dl,jit:.04}):m('f_'+n,{v:V*1.5,wet:.6,r:34,d:dl,jit:.05});if(ok&&L<30){const g=this.out({v:.8,p,r:20});this.tone(g,this.ctx.currentTime+dl,.24,1,'sine',84,30,.002)}return ok}
-  case'sup':{const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0;m(['g_mp5','g_mp51'],{v:.42*(L>18?.6:1),wet:.35,r:14,lp:1500,rate:1.12,jit:.05});m('cock0',{v:.20,rate:1.9,wet:.1,r:8});const g=this.out({v:.7,p,r:12});this.noise(g,this.ctx.currentTime,.05,.7,'bandpass',900,300,.8,0,.0006);return true}
+  case'sup':{const L=p&&this.G?Math.hypot(p.x-this.G.cam.position.x,p.z-this.G.cam.position.z):0;m(['g_mp5','g_mp51'],{v:.42*(L>18?.6:1)*(o.v||1),wet:.35,r:14,lp:1500,rate:1.12,jit:.05});m('cock0',{v:.20,rate:1.9,wet:.1,r:8});const g=this.out({v:.7,p,r:12});this.noise(g,this.ctx.currentTime,.05,.7,'bandpass',900,300,.8,0,.0006);return true}
   case'boom':{const ok=m('boom0',{v:2.6,wet:.6,r:40,rate:.85});if(ok)m('boomfar0',{v:1.2,r:60,rate:.9,d:d+.05});return false}
   case'magout':return m('magout0',{v:.9});
   case'magin':return m('magin0',{v:1});
@@ -63,7 +63,7 @@ export class Sound{
   case'block':g=this.out({v:1,wet:.2});N(g,t,.07,1.2,'bandpass',1300*r(),500,1.2);T(g,t,.14,.9,'square',190*r(),60);for(const f of[830,1740])T(g,t,.2,.16,'triangle',f*r(),f);break;
   case'parry':g=this.out({v:1,wet:.5});for(const f of[1318,2093,3136,4700])T(g,t,.5,.22,'sine',f,f*.99);N(g,t,.04,1,'highpass',3000);break;
   case'gun':{// 分層：爆音、槍身、低頻衝擊、機件、空間尾音、遠處回音
-   const K={t112:[1.05,1700,155,42,.15,1.35],t65:[1.15,1500,150,40,.17,1.5],mp5:[.62,2300,175,62,.1,.7],qbz:[1,1800,160,44,.14,1.25],pistol:[.82,2100,190,58,.13,.95],shotgun:[1.6,900,120,30,.27,2],mg:[1.05,1500,150,44,.13,1.2],cannon:[2.1,620,95,24,.42,2.4]}[o.g]||[1,1700,150,42,.16,1.3];
+   const K={t112:[1.05,1700,155,42,.15,1.35],t65:[1.15,1500,150,40,.17,1.5],mp5:[.62,2300,175,62,.1,.7],qbz:[1,1800,160,44,.14,1.25],k3:[.86,2200,195,58,.12,.9],pistol:[.82,2100,190,58,.13,.95],shotgun:[1.6,900,120,30,.27,2],mg:[1.05,1500,150,44,.13,1.2],cannon:[2.1,620,95,24,.42,2.4]}[o.g]||[1,1700,150,42,.16,1.3];
    const own=!o.p,dist=o.p&&this.G?Math.hypot(o.p.x-this.G.cam.position.x,o.p.z-this.G.cam.position.z):0,t1=t+Math.min(.22,dist/340),V0=K[0];g=this.out({v:(own?1.5:1.35)*V0,p:o.p,wet:own?.5:.75,r:26});const h=this.drive(g,own?3.2:2);
    N(h,t1,.022,2.6,'highpass',1800,900,.7,0,.0004);N(h,t1,.05*(1+V0*.4),2.1,'bandpass',K[1]*2.1,K[1]*.6,.8,0,.0006);N(h,t1+.003,K[4],1.9,'lowpass',K[1]*2.6,190,1.1);T(h,t1,K[4]*1.5,2.3,'sine',K[2]*1.7,K[3],.001);T(h,t1+.004,K[4]*.8,.9,'triangle',K[2]*2.6,K[3]*1.8,.001);
    if(own){T(g,t1,.34*V0,1.5,'sine',74,24,.002);N(g,t1+.035,.05,.5,'bandpass',3100,1500,3);N(g,t1+.075,.04,.42,'bandpass',2100,900,3)}

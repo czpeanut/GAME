@@ -56,6 +56,15 @@ export const WEAPON={
  spg(m){// 氣動魚槍：長管、氣瓶握把、露在前端的倒鉤魚叉
   m.cyl('dark','#1c1f22',0,.045,-.34,.019,.82,'z',.019,14);m.cyl('paint','#d8a51c',0,.045,-.02,.0215,.10,'z',.0215,14);m.cyl('paint','#d8a51c',0,.045,-.72,.023,.05,'z',.023,14);m.cyl('steel','#8d9498',0,.012,-.20,.015,.30,'z',.015,12);
   m.box('poly','#15181a',0,-.045,.012,.030,.12,.045);m.box('poly','#15181a',0,-.01,-.055,.012,.012,.09);m.box('steel','#9aa0a4',0,-.02,-.045,.008,.035,.010);m.cyl('steel','#c6cbce',0,.045,-.92,.0048,.42,'z',.0048,8);m.cyl('steel','#dfe3e5',0,.045,-1.145,.0075,.05,'z',.0012,8);for(const s of[-1,1])m.box('steel','#c6cbce',s*.012,.045,-1.075,.018,.003,.05);m.cyl('cloth','#c8452a',0,.020,-.55,.005,.34,'z',.005,6)},
+ estick(m){// 電擊棍：黑色橡膠握把、護手環、絕緣棍身、前端兩片電極
+  m.cyl('poly','#15171a',0,-.02,0,.0185,.20,'y',.0185,16);for(let i=0;i<7;i++)m.cyl('poly','#0c0d0f',0,-.10+i*.026,0,.0198,.008,'y',.0198,14);m.cyl('steel','#8c9196',0,.088,0,.030,.010,'y',.030,18);m.cyl('poly','#1d2024',0,.27,0,.0165,.36,'y',.0155,16);m.cyl('steel','#b88a2a',0,.455,0,.0172,.012,'y',.0172,16);for(const y of[.40,.425])m.cyl('steel','#b9bec3',0,y,0,.0176,.006,'y',.0176,16);
+  for(const s of[-1,1])m.box('steel','#d3d8dc',s*.010,.475,0,.005,.034,.014);m.box('paint','#b0241c',.018,.05,0,.006,.022,.010)},
+ xbow(m){// 十字弓：木托、鋁軌、玻璃纖維弓臂、弦與箭
+  m.ext('wood','#4a3423',[[.30,.060],[.30,-.055],[.24,-.060],[.08,.006],[.02,.004],[-.06,.008],[-.34,.018],[-.34,.046],[.02,.052],[.10,.062]],.034,0,.004);m.box('poly','#15181a',0,-.040,.018,.030,.105,.040,.28);m.box('steel','#777d82',0,.053,-.20,.018,.010,.44);m.box('steel','#9aa0a4',0,-.006,-.040,.007,.030,.009);
+  m.box('dark','#1d2023',0,.030,-.405,.050,.040,.030);for(const s of[-1,1]){for(let i=0;i<6;i++){const u=i/6,x=s*(.02+u*.30+.025),z=-.41+Math.pow(u+.08,2)*.15;m.box('poly',i%2?'#20252a':'#272d33',x,.036,z,.060,.030-.010*u,.011,0,-s*(.08+u*.55))}m.cyl('steel','#c9ccce',s*.332,.036,-.235,.007,.030,'y',.007,10);m.bar?0:0}
+  for(const s of[-1,1])for(let i=0;i<12;i++){const u=(i+.5)/12;m.box('cloth','#d9d4c2',s*u*.332,.058,-.02-(.215)*u,.030,.0035,.0035,0,s*.575)}
+  m.cyl('dark','#2b2f33',0,.066,-.24,.0038,.44,'z',.0038,8);m.cyl('steel','#c6cbce',0,.066,-.472,.0068,.030,'z',.0010,8);for(const a of[0,2.1,4.2])m.box('cloth','#b0341f',Math.sin(a)*.007,.066+Math.cos(a)*.007,-.045,.003,.010,.036,0,0,-a);m.cyl('dark','#15181a',0,.098,.00,.0125,.15,'z',.0125,16);for(const z of[-.03,.035])m.box('dark','#1d2023',0,.078,z,.014,.026,.012);
+  for(const s of[-1,1])m.cyl('steel','#8b9095',s*.030,.030,-.455,.0045,.085,'z',.0045,8);m.cyl('steel','#8b9095',0,.030,-.498,.0045,.064,'x',.0045,8)},
  fork(m){// 警用防暴鋼叉：不鏽鋼長桿、防滑發泡握把、伸縮鎖定旋鈕、Y型補強叉頸、彎月雙叉臂＋防脫鎖頭
   m.cyl('steel','#aeb4ba',0,.46,0,.0165,1.38,'y',.0165,16);
   for(const y of[-.02,-.24])m.cyl('poly','#1c1f24',0,y,0,.020,.20,'y',.020,14);
@@ -93,9 +102,11 @@ export const WEAPON={
 };
 WEAPON.cleaver=WEAPON.machete;extendMB(MB);addGuns(WEAPON);
 const wcache={};
-export function weaponGroup(k){const sc=scanWeapon(k);if(sc)return sc;const m=new MB();WEAPON[k](m);return m.build()}
+// T75K3：承襲 92 系列外形，黑色複合材料槍身、戰術滑軌、外露的槍管螺紋
+const K3M=new Map();const k3=()=>{const g=weaponGroup('pistol');g.traverse(o=>{if(!o.isMesh)return;let m=K3M.get(o.material);if(!m){m=o.material.clone();m.color.multiplyScalar(.50);m.roughness=Math.min(1,(m.roughness??.5)*1.12);m._shared=true;K3M.set(o.material,m)}o.material=m});const q=new MB();q.rail('gm','#1a1c1e',-.150,-.088,.0115,5);q.cyl('gm','#55595d',0,.042,-.182,.0066,.012,'z',.0066,16);for(let i=0;i<4;i++)q.cyl('gm','#2a2c2f',0,.042,-.1785-i*.0026,.0071,.0011,'z',.0071,16);q.cyl('gm','#050505',0,.042,-.1882,.0043,.0012,'z',.0043,12);for(const[z,x]of[[-.158,0],[.012,-.0062],[.012,.0062]])q.cyl('glow','#8dffb0',x,.0655,z,.0013,.0022,'z',.0013,8);g.add(q.build());return g};
+export function weaponGroup(k){if(k=='k3')return k3();const sc=scanWeapon(k);if(sc)return sc;const m=new MB();WEAPON[k](m);return m.build()}
 // 敵人手上的武器：單一網格
-export function weaponMesh(k){const sc=scanWeapon(k);if(sc)return sc;if(!wcache[k]){const m=new MB();WEAPON[k](m);if(WEAPON[k+'_mag'])WEAPON[k+'_mag'](m);const a=new MB();a.g.paint={p:[],n:[],c:[],u:[],i:[]};const b=a.g.paint;m.gun=!!m.g.gm;for(const n in m.g){if(n=='gd'||n=='glow')continue;const s=m.g[n],q=b.p.length/3;for(const f of['p','n','c','u'])for(const v of s[f])b[f].push(v);for(const v of s.i)b.i.push(v+q)}wcache[k]=a.geo('paint');wcache[k]._gun=m.gun}const o=new T.Mesh(wcache[k],wmat(wcache[k]._gun?'gx':'paint'));o.castShadow=true;return o}
+export function weaponMesh(k){if(k=='k3')return k3();const sc=scanWeapon(k);if(sc)return sc;if(!wcache[k]){const m=new MB();WEAPON[k](m);if(WEAPON[k+'_mag'])WEAPON[k+'_mag'](m);const a=new MB();a.g.paint={p:[],n:[],c:[],u:[],i:[]};const b=a.g.paint;m.gun=!!m.g.gm;for(const n in m.g){if(n=='gd'||n=='glow')continue;const s=m.g[n],q=b.p.length/3;for(const f of['p','n','c','u'])for(const v of s[f])b[f].push(v);for(const v of s.i)b.i.push(v+q)}wcache[k]=a.geo('paint');wcache[k]._gun=m.gun}const o=new T.Mesh(wcache[k],wmat(wcache[k]._gun?'gx':'paint'));o.castShadow=true;return o}
 // ---------- 人物 ----------
 export const BONES=['hips','spine','chest','neck','head','uaL','faL','haL','uaR','faR','haR','thL','shL','ftL','thR','shR','ftR'];
 const BI=Object.fromEntries(BONES.map((b,i)=>[b,i]));
@@ -110,7 +121,7 @@ export function makeChar(o){if(o.real&&real(o.real)){const bones=BONES.map(n=>{c
  return{root,mesh,bones,B:Object.fromEntries(BONES.map((n,i)=>[n,bones[i]])),geo}}
 const SK=['#dba784','#c98f6a','#e8b998','#b87c58'];const cacheL={};
 let rk=0;
-const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c3','c4','c2'],fab:['e1','e2'],suit:['fs'],cop:['fp'],police:['fq'],kid:['fk'],sofL:['f1'],mad:['w1','w3','w5','w4','w2','w1','w5','w3'],plaE:['s1','s2'],sof:['f2','f1'],xl:['xl'],yg:['yg'],cult:['y1','y2','y3','y1','y2'],cultm:['y1','y3'],cultf:['y2'],cultn:['y1']},ak={};
+const ARMY={deserter:['d1','d2'],pla:['s1','s2'],plaH:['h1'],major:['r1','r2','r3'],yahan:['fy'],niannian:['fn'],chair:['fc'],civ:['c1','c3','c4','c2'],fab:['e1','e2'],suit:['fs'],cop:['fp'],police:['fq'],kid:['fk'],sofL:['f1'],mad:['w1','w3','w5','w4','w2','w1','w5','w3'],plaE:['s1','s2'],sof:['f2','f1'],xl:['xl'],yg:['yg'],cult:['y1','y2','y3','y1','y2'],cultm:['y1','y3'],cultf:['y2'],cultn:['y1'],kg:['k1'],kb:['k2'],kp:['k3'],cult3:['y3'],off:['c3']},ak={};
 export function look(kind){if(ARMY[kind]){const R=ARMY[kind].filter(k=>real(k));if(R.length){const i=ak[kind]=(ak[kind]||0)+1;return{real:R[i%R.length],scale:real(R[i%R.length]).sc||(kind=='plaH'?1.07:.99+Math.random()*.04)}}}if(kind=='brute'&&real('b1'))return{real:'b1',scale:1.09};if((kind=='thug'||kind=='gunner')&&realList().length){const R=realList();return{real:R[rk++%R.length],scale:.97+Math.random()*.06}}const M=()=>pick([[],[],['mask'],['gaiter'],['half'],['half','mask'],['cap'],['cap','mask']]);const L={
  thug:()=>{// 台灣街頭人物，遠遠看輪廓和顏色就能分辨
   const A=[

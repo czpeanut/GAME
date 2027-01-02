@@ -31,7 +31,7 @@ export function stripeTex(){if(cs)return cs;cs=canvasTex(256,256,g=>{const c=['#
 function face(w,m,P,N,U,c=[1,1,1]){const b=w.B(m),q=b.p.length/3,ys=w.ys||1;for(let i=0;i<4;i++){b.p.push(P[i][0],P[i][1]*ys,P[i][2]);b.n.push(...N);b.u.push(...U[i]);b.c.push(...c)}b.i.push(q,q+1,q+2,q,q+2,q+3)}
 function quad(w,x,y,z,ry,W,H,uv,m='signs',c){if(w.mute)return;const C=Math.cos(ry),S=Math.sin(ry),[a,b,d,e]=uv;face(w,m,[[-.5,0],[.5,0],[.5,1],[-.5,1]].map(([i,j])=>[x+C*i*W,y+j*H,z-S*i*W]),[S,0,C],[[a,b],[d,b],[d,e],[a,e]],c)}
 const px=(x,y,W,H)=>[(x+2)/2048,1-(y+H-2)/2048,(x+W-2)/2048,1-(y+2)/2048];
-export const small=(w,x,y,z,ry,k,W,H,sub)=>quad(w,x,y,z,ry,W,H,k===0?px((sub%6)*42+2,1880,40,168):k===1?px(256,1880+(sub&1)*84,256,84):px(k*256,1880,256,168));
+export const small=(w,x,y,z,ry,k,W,H,sub)=>w.hf&&k>1&&k<7?0:quad(w,x,y,z,ry,W,H,k===0?px((sub%6)*42+2,1880,40,168):k===1?px(256,1880+(sub&1)*84,256,84):px(k*256,1880,256,168));
 export const vsign=(w,x,y,z,ry,i,H=2.6,lit)=>{const W=H/4,C=Math.cos(ry),S=Math.sin(ry);i%=12;w.box(x,y,z,W+.06,H+.06,.2,'metal',{ry,solid:false,c:[.5,.49,.46]});for(const f of[1,-1])quad(w,x+S*f*.108,y+.03,z+C*f*.108,ry+(f<0?PI:0),W,H,px(i*170,1200,170,680),lit?'signl':'signs')};
 export const hsign=(w,x,y,z,ry,i,W=3,H=W/5.12,lit)=>{const C=Math.cos(ry),S=Math.sin(ry);i%=12;w.box(x,y,z,W+.08,H+.08,.2,'metal',{ry,solid:false,c:[.5,.49,.46]});quad(w,x+S*.108,y+.04,z+C*.108,ry,W,H,px((i&1)*1024,(i>>1)*200,1024,200),lit?'signl':'signs')};
 // ---------- 速克達 ----------

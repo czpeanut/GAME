@@ -136,7 +136,7 @@ return{name:'第三章　高雄港',bounds:[-42,-206,42,10],
   await G.use(-20,1.1,-103.6,'輕輕推開門',{hold:.9,r:2.1});p.want=false;S.spot.hot=0;await door(G,S)},
  // ---- 2：跟著特戰穿過哨點 ----
  async(G,S)=>{const p=G.player,w=G.world;LEV(G,-21.4,-106.4);const z=G.ally;z.noFight=true;z.fo=[1.6,.7];G.sight=0;for(const e of G.enemies)if(!e.dead){e.gone=true;e.root.visible=false}
-  if(!S.L){S.sd.open(0,0,0,.1);S.sd.b&&(S.sd.b.on=true);S.L=[op(G,'sofL',-14.6,-108.4,PI/2),op(G,'sof',-14.4,-111,PI/2),op(G,'sof',-16.6,-106.4,PI/2),op(G,'sof',-19.6,-111.6,0)];if(!p.gun('t112')){if(p.gun('t65'))p.cur='t65';p.giveGun?.('t112',30,4);p.equip('t112',true)}}
+  if(!S.L){S.sd.open(0,0,0,.1);S.sd.b&&(S.sd.b.on=true);S.L=[op(G,'sofL',-14.6,-108.4,PI/2),op(G,'sof',-14.4,-111,PI/2),op(G,'sof',-16.6,-106.4,PI/2),op(G,'sof',-19.6,-111.6,0)];if(!p.gun('t112')){if(p.gun('t65'))p.cur='t65';p.giveGun?.('t112',150,5);p.equip('t112',true)}if((G.save.air||0)>=4&&!p.gun('k3'))p.giveGun('k3',45,3);}
   const L=S.L,[A,B,C,D]=L;for(const o of L){o.lookT=null;o.free=true;o.lowG=0}G.music('iron',1);const sp=(x,q,yaw,o={})=>{const e=G.spawn('pla',x,q,{g:'in',yaw,...o});e.at=9;G.wait(o.dl||0).then(()=>{if(!e.dead)e.alert(true)});return e};
   G.obj('跟著特戰隊穿過哨點',null);A.say('四個人的距離，跟在最後面。手離開扳機。');await G.wait(2.2);const E=PI/2,N=PI,W1=-PI/2;
   // 門邊疊隊 → 走廊
@@ -216,7 +216,8 @@ async function door(G,S){S.over=1;const p=G.player,w=G.world,z=G.ally;G.obj('');
   A.lowG=0;G.audio.play('radio',{l:.5});await G.say([[SF,'難怪。'],[SF,'共軍最近一直往機場增派人手，高層暴跳如雷，在無線電裡從早罵到晚。'],[SF,'我們還在猜是哪一隊做的。'],[SF,'機場本來就在我們的清單上。這下提前完成了一個。']],{cine:K()});
   await G.say([[SF,'（無線電）二組，機場那條劃掉。有人先做了。'],['無線電','……誰？'],[SF,'（無線電）一個義務役。']],{cine:K()});A.lowG=1}
  else await G.say([[Y,'小港機場，他們在補跑道，油料車都到了。再過幾天，運輸機就能降落。'],[SF,'我們知道。那本來就在我們的清單上。'],[SF,'油料車到了這件事，有用。']],{cine:K()});
- await G.say([[SF,'桌上那把拿去。T112，紅點已經歸零。'],[SF,'比你手上那把好用得多。'],[SF,'好好保槍。你顧好它，它就會顧好你。'],[Y,'……是。']],{cine:K()});
+ await G.say([[SF,'桌上那把拿去。T112，紅點已經歸零，消音器也鎖上了。'],[SF,'四個彈匣，全滿。逃兵手上的 T65 跟它吃一樣的子彈，看到就退下來帶走。'],[SF,'好好保槍。你顧好它，它就會顧好你。'],[Y,'……是。']],{cine:K()});
+ if(air>=4)await G.say([[SF,'還有這個。T75K3，我的備用槍。'],[SF,'機場那條算你的，這是工錢。'],[SF,'進到屋子裡就換它，舉槍比步槍快得多。街上那些改造手槍的子彈，它都吃。'],[SF,'卡彈不用拉滑套，再扣一次就好。']],{cine:K()});
  await G.say([[Q,'槍給我們，那你們怎麼辦？'],[SF,'補給點都還有。'],[Q,'那最近的在哪裡？能不能跟我們說？']],{cine:Z()});
  A.lowG=0;await G.say([[SF,'沒受過拷問訓練的，沒資格知道地點。'],[Q,'……'],[SF,'跟好。']],{cine:K()});A.lowG=1;
- A.lookT=null;z.lookT=null;z.mode='follow';if(p.gun('t65'))p.equip('t65',true);const it=G.item('t112',-15.6,-112.7,{y:.80,n:30,mags:4,ry:.5});G.item('ammo',-15.0,-112.9,{y:.79,cal:'556',n:30});G.item('bang',-16.2,-112.9,{y:.79});G.item('heal',-16.4,-112.5,{y:.79});let got=false;if(it?.o)it.o.cb=()=>got=true;S.sd.open(0,0,0,.4);S.sd.b&&(S.sd.b.on=true);w.rebuild();for(const o of L){o.lowG=0}A.order(-14.6,-108.4,PI/2,{sp:2});B.order(-14.4,-110.4,PI/2,{sp:2});CC1.order(-16.4,-106.2,PI/2,{sp:2});G.obj('拿桌上的 T112 步槍',[-15.6,-112.7,.8]);let t=0;await G.ev(d=>(t+=d)>14||got)}
+ A.lookT=null;z.lookT=null;z.mode='follow';if(p.gun('t65'))p.equip('t65',true);const it=G.item('t112',-15.6,-112.7,{y:.80,n:150,mags:5,ry:.5,keep:1});if(air>=4)G.item('k3',-14.75,-112.5,{y:.79,n:45,mags:3,ry:-.4,keep:1,eq:0});G.item('ammo',-15.0,-112.9,{y:.79,cal:'556',n:30});G.item('bang',-16.2,-112.9,{y:.79});G.item('heal',-16.4,-112.5,{y:.79});let got=false;if(it?.o)it.o.cb=()=>got=true;S.sd.open(0,0,0,.4);S.sd.b&&(S.sd.b.on=true);w.rebuild();for(const o of L){o.lowG=0}A.order(-14.6,-108.4,PI/2,{sp:2});B.order(-14.4,-110.4,PI/2,{sp:2});CC1.order(-16.4,-106.2,PI/2,{sp:2});G.obj(air>=4?'拿桌上的 T112 步槍和 T75K3 手槍':'拿桌上的 T112 步槍',[-15.6,-112.7,.8]);let t=0;await G.ev(d=>(t+=d)>14||got)}
