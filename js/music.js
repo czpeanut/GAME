@@ -86,7 +86,7 @@ export class CrysisScore {
     const c = this.c;
     // 獨立配樂匯流排：柔化飽和 -> 閃避 -> 音量 -> 主輸出
     this.out = c.createGain();
-    this.out.gain.value = this.vol * 0.56;
+    this.out.gain.value = this.vol * 1.5;
     this.duck = c.createGain();
     this.duck.gain.value = 1;
     this.sat = c.createWaveShaper();
@@ -192,7 +192,7 @@ export class CrysisScore {
 
   setVol(v) {
     this.vol = v;
-    if (this.out) this.out.gain.setTargetAtTime(v * 0.56, this.c.currentTime, 0.08);
+    if (this.out) this.out.gain.setTargetAtTime(v * 1.5, this.c.currentTime, 0.08);
   }
 
   setMood(mood, opt = {}) {
@@ -211,7 +211,7 @@ export class CrysisScore {
 
   duckMusic(k) {
     this.duckK = Math.max(0, Math.min(1, k));
-    if (this.duck) this.duck.gain.setTargetAtTime(1 - this.duckK * 0.48, this.c.currentTime, 0.22);
+    if (this.duck) this.duck.gain.setTargetAtTime(1 - this.duckK * 0.3, this.c.currentTime, 0.22);
   }
 
   activeMode() {
