@@ -30,7 +30,7 @@ const kit9=(w,P)=>{const B=(x,y,z,W,H,D,m,c,o={})=>w.box(x,y,z,W,H,D,m,{solid:fa
  mark9:(x,y,z,s,ry)=>w.sign(x,y,z,s,s,ry,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='rgba(244,240,226,.94)';g.lineWidth=W*.055;g.lineCap='round';g.lineJoin='round';g.beginPath();g.arc(W/2,H/2,W*.38,.15,6.2);g.stroke();g.beginPath();g.moveTo(W*.24,H*.64);g.lineTo(W*.43,H*.34);g.lineTo(W*.55,H*.52);g.lineTo(W*.63,H*.42);g.lineTo(W*.77,H*.65);g.stroke()},{alpha:true,px:120}),
  cloth:(a,b,n,r)=>{w.bar(a,b,.008,'fabric',{c:[.8,.78,.7]});for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(a[0],b[0],t),y=lerp(a[1],b[1],t),z=lerp(a[2],b[2],t),h=.34+r()*.5;B(x,y-h,z,.07,h,.012,'fabric',[.90,.88,.80],{ry:r()*.8})}}}};
 export function makeHill({water,kit,gun,props,Y,Q,corpse,dyn}){
- return{name:'第六章　古坑山區',side:1,at:4,next:5,bounds:[-62,-286,62,574],
+ return{name:'第六章　古坑山區',side:1,at:4,next:12,bounds:[-62,-286,62,574],
  env:{sk:'mist',wet:.10,lit:0,grime:.5,sky:{top:'#6f8a94',hor:'#cfd2c8',glow:'#d8c49a',gd:[1,0,.2],moon:0,cloud:.55},fog:['#b4bab0',.0105],amb:['#c9d3d0','#6f7358',1.75],moon:['#ffe9c6',3.5,[.55,.85,.35]],ex:.86,vm:.66,al:.42,fxa:.6,env:.3,vmc:0xf2f0e2,tint:[1.0,1.01,.97],sat:.98,snd:{space:.8},
   far:{seed:64,smooth:1,vis:330,br:.7,lit:0,ruin:0,haze:.9,ground:0,gcol:[.3,.34,.24],make(o){const{B}=o;B.hill(-2.6,-.2,430,210,[.30,.38,.36],11,150);B.hill(-.5,1.0,470,150,[.34,.42,.42],23,130);B.hill(1.1,2.7,520,92,[.40,.47,.48],31,130)}}},
  kit:kit(['axe'],[gun('t112',{cur:30},5),gun('revolver',{cur:6},1)],{ammo:{'556':110,'38':12},heal:3,molo:1,bang:2,nv:true}),

@@ -50,8 +50,10 @@
 | `js/tank.js` | 可駕駛的兩棲突擊車（`p.ride` 介面同機車，另有 `isTank`、`armor`） | `Tank`, `amph` | `models.js` | 主砲會走 `G.explode`，破壞判定需傷害 ≥140 |
 | `js/fab.js` | 第四章「南科」整章（`LEVELS[3]`）：聯外道路、廠內、中央辦公室、集中營；可調閱文件 `DOC` | `makeFab` | `sr.js` 等 | 文件介面用 `G.doc(標題,內文)`；已讀清單存 `G.save.fab` |
 | `js/budai.js` | 第五章「布袋鎮」整章（`LEVELS[4]`）：台17線、小巷、廟口、抽油車 `CARS`、綁人 `snatch`、可選防守 `defend`；進度存 `G.save.bd` | `makeBudai` | `mil.js`, `shield.js` | 改場景後要重烘 `data/gi/4.png`、`4l.png` |
-| `js/hill.js` | 第六章「古坑山區」整章（`LEVELS[11]`，`at:4, next:5`）：開車上山、攔檢、聚落、食堂、配對、溪谷；`Cult` 繼承 `Faction`，玩家動手即圍攻全滅 | `makeHill`, `Cult` | `terra.js`, `flora.js`, `van.js`, `mil.js` | 沒有烘焙檔；屋內地形要用 `hf.cut` 壓低 |
+| `js/hill.js` | 第六章「古坑山區」整章（`LEVELS[11]`，`at:4, next:12`）：開車上山、攔檢、聚落、食堂、配對、溪谷；`Cult` 繼承 `Faction`，玩家動手即圍攻全滅 | `makeHill`, `Cult` | `terra.js`, `flora.js`, `van.js`, `mil.js` | 沒有烘焙檔；屋內地形要用 `hf.cut` 壓低 |
 | `js/hill2.js` | 第六章後半（段落 4–11）與新增場景：小木屋、托育營、兌換所、舞台、後山；積分簿 `LG`、巡邏 `sneak`、被發現 `raid`、陣型 `phalanx`、追車 `Hunt`、綁人 `tie` | `extra`, `more`, `tie` | `hill.js`, `van.js`, `mil.js` | 每段開頭用 `base()` 清場並切換時段 `LT` |
+| `js/drive.js` | 第六章尾聲「往北的路」（`LEVELS[12]`，`next:13`）：清晨開車、車內對話。道路每 360 公尺循環（`Belt`），一次性的廢車與路標用 `put()` 依前方距離放置 |
+| `js/taichung.js` | 第七章「台中市區」（`LEVELS[13]`，`at:5, next:6`）：老街、台灣大道、百貨公司、綠園道、圓環會合五段；國軍 `class Roc extends Faction`、遠處戰鬥 `war()`、共軍先打國軍 `busy()` |
 | `js/terra.js` | 山坡高度場，掛在 `w.hf`，地面高度、碰撞、射線都會跟著它 | `Terra` | `three` | 只有第 11 關使用 |
 | `js/flora.js` | 竹、闊葉、檳榔、蕨、咖啡、茶等植栽（合批） | `Flora` | `three` | 低 |
 | `js/van.js` | 可駕駛廂型車（`p.ride` 介面同機車），V 切換車外視角 | `Van` | `ride.js` | 停車里程由 `S.stop` 決定 |
@@ -154,6 +156,7 @@
 
 ### 4.4 共用交接看板（Shared Handoff Board）
 
+- 2027-01-02（Claude）：**主線順序改為** 古坑 → 往北的路（12）→ 台中市區（13）→ 最終章（6）。濁水溪（5）移出主線（`hide:1`，程式保留），碎片 M-05／T-05 移到台中。小嵐改為同行（古坑段 9 起），持 `xbow`；雅涵持 `revolver`，兩人用 NPC `follow` 模式還擊，射擊節奏在 `actors.js` 的 `NW`。車內固定鏡位 `van.cutTo({p,y,t,fov})`，後座乘客 `new Van(...,{rear:[...]})`，`van.auto=1` 自動駕駛。敵人 `o.war:1` 會先打國軍，被主角打中才轉身。劇情停在與國軍小隊會合，會合後直接接最終章，中間等作者補。
 - 2027-01-02（Claude）：第六章補完到逃離山區（12 段），小嵐留在山上；最終章兩句「小嵐在船上」的舊台詞已改掉。新 API：`n.seat=.45` 坐在椅子上（舊的 `n.sit` 是蹲跪）、`G.relight(E)` 換時段、`p.hol=1` 收起武器、`p.zap()` 觸電、敵人 `o.frm` 指定站位、`w.hf` 關卡不貼街景廣告。新武器 `estick` 電擊棍、`xbow` 十字弓（敵用）、`k3` T75K3（9mm，`tap` 卡彈再扣一次排除）。
 - 2027-01-02（Claude）：槍械平衡：T112 加消音器（`sup`，`snd` 15）並附滿四個備用彈匣；`qbz` 威力、準度、後座下調；手槍舉槍 .30–.40 秒。地上的槍點按「蒐集子彈」、長按換槍，口徑用得上時走過自動退彈；劇情必拿的槍要加 `keep:1`。
 - 2027-01-02（Claude）：新增第六章「古坑山區」（索引 11，布袋之後、濁水溪之前），濁水溪改稱第七章。劇情目前停在降兵對白，標題卡「未完待續」後接濁水溪，後續等作者。過場鏡頭帶 `cut:1` 會直接切鏡、不滑動；`G.sayOff=1` 可中止進行中的對白（換關自動清除）；`G.deadMsg` 可指定死亡訊息。持盾時盾緣依武器位置限制，改槍械大小不需另調。
