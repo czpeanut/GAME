@@ -113,6 +113,7 @@ export class Sound{
   // 滑翔炸彈：由高往低的長嘯，越近越大聲
   case'whistle':{const l=o.l||2.5;g=this.out({v:.8,p:o.p,r:34,wet:.5});N(g,t,l,.9,'bandpass',2600,620,7,0,l*.86);T(g,t,l,.13,'sine',2300,520,l*.86);N(g,t+l*.45,l*.55,1.3,'bandpass',900,260,1.4,1,l*.45);break}
   case'bigboom':this.S&&this.rec('boom',{p:o.p});g=this.out({v:1.7*(o.v||1),wet:.8});T(g,t,2.4,1.7,'sine',62,14);T(g,t,.5,1.5,'sine',130,28);N(g,t,.05,2,'highpass',1800,900);N(g,t,.5,2,'lowpass',4200,160);N(g,t+.03,2.9,1.9,'lowpass',620,45,1,1);for(let i=0;i<16;i++)N(g,t+.5+i*rand(.05,.13),.07,.16,'bandpass',rand(500,2600),0,3);break;
+  case'jet':g=this.out({v:1.5,p:o.p,wet:.7,r:90});N(g,t,3.6,2.1,'bandpass',260,2100,.7,1,1.35);N(g,t+1.1,2.6,1.6,'lowpass',2600,140,.8,1,.25);T(g,t+.5,2.6,.5,'sawtooth',210,62,.9);break;
   case'rocket':g=this.out({v:1.6,wet:.7});N(g,t,.9,2,'bandpass',900,2600,.8);N(g,t,.25,2,'lowpass',3000,200);T(g,t,.4,1.4,'sine',110,30);break;
   }}
  drive(dst,k){const w=this.ctx.createWaveShaper(),q=this._dv||(this._dv={});if(!q[k]){const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=Math.tanh(x*k)}q[k]=c}w.curve=q[k];const g=this.ctx.createGain();g.gain.value=.62;g.connect(w);w.connect(dst);return g}

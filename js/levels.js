@@ -1,4 +1,5 @@
 import {makeCity} from './taichung.js';
+import {makeSafe} from './taichung2.js';
 import {makeDrive} from './drive.js';
 import {home,clinic,roadGap,own} from './sr.js';
 // 七章關卡：場景、敵人配置、劇情流程。座標單位為公尺，往北為 -z
@@ -29,7 +30,7 @@ export const FRAGS={
 'A-01':{t:'防水平板：全面停止介入聲明',w:'第二章，海岸貨櫃',tab:1,b:'【即時新聞】北美聯邦總統：台島當局無能、拒絕談判，本國即日起全面停止介入。五十名船員已平安返家。\n\n熱門留言：\n「終於有人說實話了 #NotOurWar」\n「那座島在哪裡？ #NotOurWar」\n（另有 418,206 則）'},
 'T-01':{t:'保四特警密錄器',w:'第三章，貨櫃場西側',tab:1,b:'「主席，對方有槍，請求開火授權。」\n「照 SOP，柔性勸導。」\n「……收到。」\n\n「學長，我們只剩盾牌了。」\n「那就用盾牌。後面還有老百姓。」\n\n（錄影在十一分鐘後中斷）'},
 'M-05':{t:'吉隆坡—廈門第 09 號秘密備忘錄',w:'第七章，百貨公司',b:'一、流亡方承諾阻撓島內一切停火談判，協助以「平叛」名義清洗濁水溪以北人口。\n\n二、戰後三年內移入八百萬名新住民與建設兵團，進行人口置換。\n\n三、完成後迎回民左黨高層，擔任「新台灣特別自治政府」首長，保障其家族資產百億。'},
-'T-05':{t:'泣血廣播',w:'第七章，圓環的無線電旁',tab:1,b:'「全台灣的兄弟姊妹們！他們要清空這座島，換成別人的家！\n\n我們不跑了。台中港的船，今天只載我們的媽媽、老婆跟孩子去澎湖保命。\n\n只要還拿得動槍的台灣人，現在就到台中港集合。這座島是我們的家，誰也別想把我們換掉！」'}};
+'T-05':{t:'泣血廣播',w:'第七章，安全區指揮所',tab:1,b:'「全台灣的兄弟姊妹們！他們要清空這座島，換成別人的家！\n\n我們不跑了。台中港的船，今天只載我們的媽媽、老婆跟孩子去澎湖保命。\n\n只要還拿得動槍的台灣人，現在就到台中港集合。這座島是我們的家，誰也別想把我們換掉！」'}};
 // ---- 動態物件 ----
 function dyn(w,x,y,z,W,H,D,mat,c=[1,1,1],o={}){const g=new T.BoxGeometry(W,H,D),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));const u=g.attributes.uv,s=w.mat(mat).userData.metres,m=new T.Mesh(g,w.mat(mat));for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.max(W,D)/s,u.getY(i)*H/s);m.position.set(x,y+H/2,z);m.castShadow=m.receiveShadow=true;w.add(m);const b=o.solid===false?null:w.col(x,y,z,W,H,D,{surf:o.surf||'metal',...o});return{m,b,open(dx=0,dy=0,dz=0,t=.8){if(b)b.on=false;w.rebuild();let k=0;const p=m.position.clone();w.G.audio.play('door',{p});w.tick.push(d=>{if(k<1){k=Math.min(1,k+d/t);const e=k*k*(3-2*k);m.position.set(p.x+dx*e,p.y+dy*e,p.z+dz*e)}});return this},hide(){if(b)b.on=false;m.visible=false;w.blk&&w.rebuild()}}}
 function oil(w,x,z,cb){const g=new T.Group(),m={};scanProp('barrel').then(p=>{if(!p)return;for(const q of p.parts){const e=new T.Mesh(q.g,q.red||(q.red=Object.assign(new T.MeshStandardMaterial({...q.par,color:0xff5a42}),{_shared:true})));e._sharedGeo=true;e.position.y=-.44;e.castShadow=e.receiveShadow=true;g.add(e)}const s=new T.Mesh(new T.CylinderGeometry(.288,.288,.13,20,1,true),new T.MeshStandardMaterial({color:0xe2b632,roughness:.6}));g.add(s)});g.position.set(x,.44,z);m.castShadow=true;w.add(g);const b=w.col(x,0,z,.56,.9,.56,{surf:'metal',tag:'expl',see:true});b.mesh=g;b.cb=cb;return b}
@@ -482,3 +483,4 @@ LEVELS.push(makeAir({water,NIGHT,kit,gun,props,Y,Q,dyn}));
 LEVELS.push(makeHill({water,kit,gun,props,Y,Q,corpse,dyn}));LEVELS[4].next=11;
 LEVELS.push(makeDrive({water,kit,gun,props,Y,Q}));
 LEVELS.push(makeCity({kit,gun,props,Y,Q,corpse,dyn}));
+LEVELS.push(makeSafe({kit,gun,props,Y,Q,corpse}));
